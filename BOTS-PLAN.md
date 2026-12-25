@@ -25,10 +25,10 @@ Bez nowych botów: przygotować wspólny kod pod trzy porty z fazy 1.
 1. `Cl0udTide/BUAA-SE-Hanamikoji@77820423267ab94bfa805e7eef090b274636fc1d` — własny bot w `src/T3/t3-as` (AssemblyScript) + gotowy `src/T3/classmate/release.wasm` i `release.js` (bot innej drużyny, eksportuje `hanamikoji_action(history, cards, board)`).
 2. `lazyfish-lc/hanamikoji-pair@185eeab4f02a0ed08d0bd7b00143c0e8114f3d97` — własny bot w `src/T3/t3-as` (AssemblyScript).
 
-- [ ] Skrypt `bots/setup_buaa_family.sh`: klon obu repo z przypiętym commitem, `npm install` + build AssemblyScript (`t3-as`), kopia `classmate/release.{js,wasm}`.
-- [ ] Trzy boty: `buaa_classmate` (release.wasm), `cl0udtide_buaa`, `lazyfish_buaa`.
-- [ ] Testy jednostkowe konwersji wspólne z BUAA + po jednej partii integracyjnej na bota.
-- [ ] Bramka wyjścia: wszystkie trzy boty grają legalnie, testy przechodzą, wpisy w `bots.json` i `UPSTREAM.md`.
+- [x] Skrypt `bots/setup_buaa_family.sh`: klon obu repo z przypiętym commitem, `npm install` + build AssemblyScript (`t3-as`), kopia `classmate/release.{js,wasm}`.
+- [x] Trzy boty: `buaa_classmate` (release.wasm), `cl0udtide_buaa`, `lazyfish_buaa`.
+- [x] Testy jednostkowe konwersji wspólne z BUAA + po jednej partii integracyjnej na bota.
+- [x] Bramka wyjścia: wszystkie trzy boty grają legalnie, testy 21/21 przechodzą, wpisy w `bots.json` i `UPSTREAM.md`; smoke `results/t3-smoke/standings.md` (1. `buaa_classmate` 6 pkt, 2. `cl0udtide_buaa` 6 pkt, 3. `greedy` 5 pkt).
 
 ## Faza 2 — heurystyki WillDinauera
 

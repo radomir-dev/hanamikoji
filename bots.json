@@ -65,5 +65,23 @@
     "language": "python + Go/Wasm",
     "timeout": 4.0,
     "source": "adapter for Rosalind-savona/BUAA-2026-SE-PairProgramming-public@66c0b245 (build via bots/setup_buaa.sh)"
+  },
+  {
+    "name": "buaa_classmate",
+    "command": ["python3", "-m", "bots.buaa_classmate_bot"],
+    "language": "python + AssemblyScript/Wasm",
+    "source": "prebuilt classmate release.wasm from Cl0udTide/BUAA-SE-Hanamikoji@77820423 (setup via bots/setup_buaa_family.sh)"
+  },
+  {
+    "name": "cl0udtide_buaa",
+    "command": ["python3", "-m", "bots.cl0udtide_buaa_bot"],
+    "language": "python + AssemblyScript/Wasm",
+    "source": "port/adapter for Cl0udTide/BUAA-SE-Hanamikoji@77820423 src/T3/t3-as (setup via bots/setup_buaa_family.sh)"
+  },
+  {
+    "name": "lazyfish_buaa",
+    "command": ["python3", "-m", "bots.lazyfish_buaa_bot"],
+    "language": "python + AssemblyScript/Wasm",
+    "source": "port/adapter for lazyfish-lc/hanamikoji-pair@185eeab4 src/T3/t3-as (setup via bots/setup_buaa_family.sh)"
   }
 ]

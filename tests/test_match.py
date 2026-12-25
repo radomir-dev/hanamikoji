@@ -8,7 +8,12 @@ from hanamikoji.replay import load_replay, replay_moves
 from hanamikoji.tournament import load_registry, run_tournament
 
 ROOT = Path(__file__).resolve().parent.parent
-BUAA_BUILT = (ROOT / "bots/vendor/buaa/src/T3/t3-go/bridge.js").exists()
+VENDOR_CHECKS = {
+    "buaa_montecarlo": ROOT / "bots/vendor/buaa/src/T3/t3-go/bridge.js",
+    "buaa_classmate": ROOT / "bots/vendor/cl0udtide/src/T3/classmate/release.js",
+    "cl0udtide_buaa": ROOT / "bots/vendor/cl0udtide/src/T3/t3-as/build/release.js",
+    "lazyfish_buaa": ROOT / "bots/vendor/lazyfish/src/T3/t3-as/build/release.js",
+}
 
 
 class MatchTest(unittest.TestCase):
@@ -25,7 +30,8 @@ class MatchTest(unittest.TestCase):
         for index, entry in enumerate(entries):
             if entry["name"] == "random":
                 continue
-            if entry["name"] == "buaa_montecarlo" and not BUAA_BUILT:
+            required = VENDOR_CHECKS.get(entry["name"])
+            if required is not None and not required.exists():
                 continue
             result = play_match([baseline, entry], 20 + index, 10.0, str(ROOT), max_rounds=30)
             self.assertEqual(result["reason"], "normal", f"{entry['name']}: {result['detail']}")
