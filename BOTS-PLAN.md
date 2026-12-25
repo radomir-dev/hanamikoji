@@ -36,10 +36,10 @@ Bez nowych botów: przygotować wspólny kod pod trzy porty z fazy 1.
 
 Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgent`, `RandomAgent` (pełna gra; `RandomAgent` można pominąć, jeśli duplikuje `random`, albo dodać pod własną nazwą).
 
-- [ ] Przeanalizować `HanamikojiEnvironment.py`/`Board.py` i sposób wyboru akcji w każdym agencie.
-- [ ] Port logiki decyzyjnej do `bots/will_agents.py` z wyborem przez argument, tak jak `felix_bots.py`.
-- [ ] Testy legalności + smoke; wpisać, które porty są warte zachowania.
-- [ ] Bramka wyjścia: wybrane heurystyki grają legalnie i są zarejestrowane w `bots.json`.
+- [x] Przeanalizować `HanamikojiEnvironment.py`/`Board.py` i sposób wyboru akcji w każdym agencie.
+- [x] Port logiki decyzyjnej do `bots/will_agents.py` z wyborem przez argument, tak jak `felix_bots.py`; `DiverseAgent` pominięty (zachowuje się identycznie jak `RandomAgent`).
+- [x] Testy legalności + smoke `results/will-smoke/standings.md` (1. `greedy` 7 pkt, 2. `will_max` 6 pkt); zostały `will_max`, `will_min`, `will_clever`, `will_random`.
+- [x] Bramka wyjścia: cztery heurystyki grają legalnie, testy 25/25, wpisy w `bots.json` i `UPSTREAM.md`.
 
 ## Faza 3 — DQN WillDinauera
 

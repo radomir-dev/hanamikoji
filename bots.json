@@ -83,5 +83,29 @@
     "command": ["python3", "-m", "bots.lazyfish_buaa_bot"],
     "language": "python + AssemblyScript/Wasm",
     "source": "port/adapter for lazyfish-lc/hanamikoji-pair@185eeab4 src/T3/t3-as (setup via bots/setup_buaa_family.sh)"
+  },
+  {
+    "name": "will_max",
+    "command": ["python3", "-m", "bots.will_agents", "max"],
+    "language": "python",
+    "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 MaxAgent"
+  },
+  {
+    "name": "will_min",
+    "command": ["python3", "-m", "bots.will_agents", "min"],
+    "language": "python",
+    "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 MinAgent"
+  },
+  {
+    "name": "will_clever",
+    "command": ["python3", "-m", "bots.will_agents", "clever"],
+    "language": "python",
+    "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 CleverAgent"
+  },
+  {
+    "name": "will_random",
+    "command": ["python3", "-m", "bots.will_agents", "random"],
+    "language": "python",
+    "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 RandomAgent"
   }
 ]
