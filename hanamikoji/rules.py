@@ -2,16 +2,12 @@
 from __future__ import annotations
 
 import random
-from collections import Counter
 
 from .cards import ACTIONS, FULL_DECK, GEISHA_VALUES
+from .validation import IllegalMove, card_int, card_list, take
 from .views import player_view
 
 MAX_ROUNDS_DEFAULT = 100
-
-
-class IllegalMove(Exception):
-    pass
 
 
 class Game:
@@ -41,6 +37,7 @@ class Game:
         self.used: list[set[str]] = [set(), set()]
         self.turns_taken = 0
         self.pending = None
+        self.history: list[dict] = []
         self._draw_and_wait()
 
     def _draw_and_wait(self) -> None:
@@ -71,29 +68,35 @@ class Game:
         if name in self.used[player]:
             raise IllegalMove(f"action already used: {name}")
         if name == "secret":
-            card = self._card_int(action.get("card"))
-            self._take(player, [card])
+            card = card_int(action.get("card"))
+            take(self.hands, player, [card])
             self.secrets[player] = card
+            self.history.append({"seat": player, "action": name, "cards": [card]})
         elif name == "trade_off":
-            cards = self._card_list(action.get("cards"), 2)
-            self._take(player, cards)
+            cards = card_list(action.get("cards"), 2)
+            take(self.hands, player, cards)
             self.discards[player] = list(cards)
+            self.history.append({"seat": player, "action": name, "cards": list(cards)})
         elif name == "gift":
-            cards = self._card_list(action.get("cards"), 3)
-            self._take(player, cards)
+            cards = card_list(action.get("cards"), 3)
+            take(self.hands, player, cards)
             self.used[player].add(name)
             self.pending = {"kind": "gift", "cards": cards, "active": player}
             self.waiting = ("choice", 1 - player)
+            self.history.append({"seat": player, "action": name, "cards": cards, "choice": None})
             return
         else:
             groups = action.get("groups")
             if not isinstance(groups, list) or len(groups) != 2:
                 raise IllegalMove("competition needs two groups")
-            groups = [self._card_list(group, 2) for group in groups]
-            self._take(player, groups[0] + groups[1])
+            groups = [card_list(group, 2) for group in groups]
+            take(self.hands, player, groups[0] + groups[1])
             self.used[player].add(name)
             self.pending = {"kind": "competition", "groups": groups, "active": player}
             self.waiting = ("choice", 1 - player)
+            self.history.append(
+                {"seat": player, "action": name, "groups": groups, "choice": None}
+            )
             return
         self.used[player].add(name)
         self._finish_turn()
@@ -120,6 +123,7 @@ class Game:
                 self._place(player, card)
             for card in groups[1 - choice]:
                 self._place(active, card)
+        self.history[-1]["choice"] = choice
         self.pending = None
         self._finish_turn()
 
@@ -178,22 +182,3 @@ class Game:
         if g0 != g1:
             return 0 if g0 > g1 else 1
         return -1
-
-    def _card_int(self, value: object) -> int:
-        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < 7:
-            raise IllegalMove(f"invalid card: {value!r}")
-        return value
-
-    def _card_list(self, value: object, size: int) -> list[int]:
-        if not isinstance(value, list) or len(value) != size:
-            raise IllegalMove(f"expected {size} cards")
-        return [self._card_int(card) for card in value]
-
-    def _take(self, player: int, cards: list[int]) -> None:
-        needed = Counter(cards)
-        hand = Counter(self.hands[player])
-        for card, count in needed.items():
-            if hand[card] < count:
-                raise IllegalMove(f"player {player} does not hold enough cards of {card}")
-        for card in cards:
-            self.hands[player].remove(card)

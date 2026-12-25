@@ -37,7 +37,7 @@ Stack: Python 3 (stdlib) na silnik reguł i runner turniejowy; boty w dowolnym j
 - [x] Struktura z przypiętym commitem i informacją o licencji (`UPSTREAM.md`, `bots.json`).
 - [x] Baseline: `random` i `greedy`.
 - [x] Adaptery: `felix_robert`, `felix_keri`, `felix_smarter_keri`, `felix_pink5`, `claude_ai`, `prologin_champion`, `auto_bot`, `pyhanamikoji`.
-- [ ] Adapter `BUAA-2026` Monte Carlo (Go/Wasm) — wymaga tłumaczenia historii ruchów na format Prologin; odłożone jako trudniejsze.
+- [x] Adapter `buaa_montecarlo` (Go/Wasm) — historia bieżącej rundy w `round_history`, konwersja na format BUAA, build przez `bots/setup_buaa.sh`.
 
 ### 5. Runner turniejowy
 - [x] Round-robin, K seedowanych partii na parę z zamianą pierwszego gracza.
@@ -49,6 +49,8 @@ Stack: Python 3 (stdlib) na silnik reguł i runner turniejowy; boty w dowolnym j
 - [x] Smoke test: baseline'y i wszystkie porty (brak walkowerów).
 - [x] Zamrożenie protokołu jako v1.
 - [x] Pełny turniej: 20 partii na parę, seed 1, wynik w `results/round-robin-20/standings.md` (1. `claude_ai` 151 pkt, 2. `greedy` 149 pkt).
+- [x] Turniej z `buaa_montecarlo`: wszystkie 11 botów, 2 partie na parę (`results/round-robin-2-all/standings.md` — 1. `greedy` 19 pkt, 2. `buaa_montecarlo` 18 pkt, 3. `claude_ai` 10 pkt).
+- [x] Playoff top 3: 6 partii na parę (`results/playoff-top3/standings.md` — 1. `buaa_montecarlo` 9 pkt, 2. `claude_ai` 6 pkt, 3. `greedy` 3 pkt).
 
 ## Szacunek
 Silnik + protokół + runner: ok. 1 dzień. Adapter jednego bota: 1–3 h zależnie od jakości kodu źródłowego.

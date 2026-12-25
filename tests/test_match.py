@@ -8,6 +8,7 @@ from hanamikoji.replay import load_replay, replay_moves
 from hanamikoji.tournament import load_registry, run_tournament
 
 ROOT = Path(__file__).resolve().parent.parent
+BUAA_BUILT = (ROOT / "bots/vendor/buaa/src/T3/t3-go/bridge.js").exists()
 
 
 class MatchTest(unittest.TestCase):
@@ -24,7 +25,9 @@ class MatchTest(unittest.TestCase):
         for index, entry in enumerate(entries):
             if entry["name"] == "random":
                 continue
-            result = play_match([baseline, entry], 20 + index, 5.0, str(ROOT), max_rounds=30)
+            if entry["name"] == "buaa_montecarlo" and not BUAA_BUILT:
+                continue
+            result = play_match([baseline, entry], 20 + index, 10.0, str(ROOT), max_rounds=30)
             self.assertEqual(result["reason"], "normal", f"{entry['name']}: {result['detail']}")
 
     def test_missing_bot_is_forfeit(self):

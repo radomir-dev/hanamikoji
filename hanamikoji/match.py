@@ -64,7 +64,7 @@ def play_match(
     outcome: dict | None = None
     for seat, spec in enumerate(bot_specs):
         try:
-            proc = BotProcess(spec["name"], spec["command"], cwd, timeout)
+            proc = BotProcess(spec["name"], spec["command"], cwd, spec.get("timeout", timeout))
             procs[seat] = proc
             proc.start()
         except BotError as exc:

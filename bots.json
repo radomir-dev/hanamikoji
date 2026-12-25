@@ -58,5 +58,12 @@
     "command": ["python3", "-m", "bots.pyhanamikoji_bot"],
     "language": "python",
     "source": "port of peter-seres/pyhanamikoji@0dd970e5 arcade_game/gui_agent.py (MIT)"
+  },
+  {
+    "name": "buaa_montecarlo",
+    "command": ["python3", "-m", "bots.buaa_bot"],
+    "language": "python + Go/Wasm",
+    "timeout": 4.0,
+    "source": "adapter for Rosalind-savona/BUAA-2026-SE-PairProgramming-public@66c0b245 (build via bots/setup_buaa.sh)"
   }
 ]

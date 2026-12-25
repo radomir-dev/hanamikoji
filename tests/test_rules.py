@@ -86,6 +86,24 @@ class RulesTest(unittest.TestCase):
         with self.assertRaises(rules.IllegalMove):
             game.apply_action(0, {"action": "secret", "card": card})
 
+    def test_round_history_masks_hidden_cards_and_resolves_choices(self):
+        game = rules.Game(12)
+        game.hands[0] = [5, 1, 2, 3, 4, 6, 6]
+        game.hands[1] = [0, 0, 1, 1, 2, 2]
+        game.draw_pile = [0, 1]
+        game.apply_action(0, {"action": "secret", "card": 5})
+        self.assertEqual(game.view(0)["round_history"][0]["cards"], [5])
+        self.assertEqual(game.view(1)["round_history"][0]["cards"], [None])
+        offer = game.hands[1][:3]
+        game.apply_action(1, {"action": "gift", "cards": offer})
+        self.assertIsNone(game.view(0)["round_history"][-1]["choice"])
+        game.apply_choice(0, 1)
+        for player in (0, 1):
+            entry = game.view(player)["round_history"][-1]
+            self.assertEqual(entry["action"], "gift")
+            self.assertEqual(entry["choice"], 1)
+            self.assertEqual(entry["cards"], offer)
+
     def test_scoring_flips_marks_and_keeps_ties(self):
         game = rules.Game(6)
         game.marks = [0, 1, -1, -1, -1, -1, -1]

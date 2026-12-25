@@ -41,5 +41,10 @@ For `respond_offer`:
 | `actions_used`, `actions_available` | action tokens per seat and own unused actions |
 | `draw_pile_remaining` | cards left in this round's draw pile |
 | `unseen_counts` | counts per geisha of cards this player cannot see (opponent hand/secret/discards, removed card, draw pile), excluding face-up offers |
+| `round_history` | ordered actions of the current round: `{seat, action, cards, choice?}` or `{seat, action, groups, choice?}`; opponent `secret`/`trade_off` cards are masked as `null`; `choice` is the index selected for Gift/Competition offers (`null` while pending) |
 
 Scoring: after both players take four turns, each geisha won this round moves to the player with more cards (ties leave the marker unchanged). First player to 4 geishas or 11 points wins; if one has 4 geishas and the other 11+ points, the points leader wins. A `max_rounds` safety cap resolves remaining rounds by points, then geishas, then draw.
+
+## Registry
+
+`bots.json` lists `name`, `command`, `language`, `source` and optional `timeout` (seconds, overrides CLI `--timeout` for that bot; used by `buaa_montecarlo`, whose Monte Carlo budget is 1.8 s per move).

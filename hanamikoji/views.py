@@ -28,6 +28,20 @@ def _unseen_counts(game, player: int) -> list[int]:
     return unseen
 
 
+def _round_history(game, player: int) -> list[dict]:
+    entries = []
+    for entry in game.history:
+        item = {**entry}
+        if "cards" in item:
+            item["cards"] = list(item["cards"])
+            if item["seat"] != player and item["action"] in ("secret", "trade_off"):
+                item["cards"] = [None] * len(item["cards"])
+        if "groups" in item:
+            item["groups"] = [list(group) for group in item["groups"]]
+        entries.append(item)
+    return entries
+
+
 def player_view(game, player: int) -> dict:
     active = game.first_player ^ (game.turns_taken % 2)
     return {
@@ -48,4 +62,5 @@ def player_view(game, player: int) -> dict:
         "actions_available": sorted(set(ACTIONS) - game.used[player]),
         "draw_pile_remaining": len(game.draw_pile),
         "unseen_counts": _unseen_counts(game, player),
+        "round_history": _round_history(game, player),
     }
