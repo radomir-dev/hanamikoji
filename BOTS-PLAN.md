@@ -68,17 +68,6 @@ Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgen
 - [ ] Sprawdzić, czy `algos/Algo_dénombrement_finaux/champion.c` jest pełnym botem, i ewentualnie dodać drugi port.
 - [ ] Testy + turniej.
 
-## Odrzucone / poza zakresem
-
-1. `Pyrexiaa/Hanamikoji_bot` — polityki Nasha tylko dla wariantu Tiny Hanamikoji (3 gejsze, neutralne znaczniki); nie gra pełnej gry.
-2. `dfomin/hanamikoji-ai` + engine — tylko `RandomPlayer` i szkielet treningu na `DummyEnv`; brak wytrenowanego modelu.
-3. `ANekhai/blossom-view-rl` — `AiAgent.choose` to `pass`, brak wag; tylko `RandomAgent`.
-4. `JHunter101/hanamikoji-assistant` — asystent UI/kafelków, nie przeciwnik.
-5. `maxjiang216/hanamikoji-ai` — narzędzia kombinatoryczne i analiza osiągalnych stanów, nie bot.
-6. `Vikeromeister/Hanamikoji`, `kshps92-cpu/Hanamikoji`, `tk211020/Hanamikoji`, `clark726/hanamikoji` — gry/UI bez bota.
-7. `dForDeveloper/hanamikoji` — online multiplayer, brak AI.
-8. `Hanamikoji Digital` (itch.io) — nadal opcjonalny cel ekstrakcji AI z builda przeglądarkowego.
-
 ## Szacunki i kolejność
 
 1. Rodzina T3 (3 boty): 1–2 h.
