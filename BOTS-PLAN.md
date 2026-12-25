@@ -13,10 +13,10 @@ Cel: rozszerzyć turniej o dalszych kandydatów znalezionych w audycie GitHub z 
 
 Bez nowych botów: przygotować wspólny kod pod trzy porty z fazy 1.
 
-- [ ] Wydzielić wspólną konwersję formatu T3 (`view_to_input`, `parse_reply`) z `bots/buaa_bot.py` do `bots/t3_format.py`.
-- [ ] Zostawić `buaa_montecarlo` jako pierwszego użytkownika wspólnego modułu; testy BUAA muszą dalej przechodzić.
-- [ ] Uogólnić `bots/buaa_worker.mjs` na przyjmowanie ścieżki mostka (`bridge.js` albo `release.js`).
-- [ ] Bramka wyjścia: testy 20/20, partia `buaa_montecarlo` bez walkowera.
+- [x] Wydzielić wspólną konwersję formatu T3 (`view_to_input`, `parse_reply`) z `bots/buaa_bot.py` do `bots/t3_format.py`.
+- [x] Zostawić `buaa_montecarlo` jako pierwszego użytkownika wspólnego modułu; testy BUAA muszą dalej przechodzić.
+- [x] Uogólnić `bots/buaa_worker.mjs` na przyjmowanie ścieżki mostka (`bridge.js` albo `release.js`).
+- [x] Bramka wyjścia: testy 20/20, partia `buaa_montecarlo` bez walkowera.
 
 ## Faza 1 — boty z formatu T3/BUAA
 

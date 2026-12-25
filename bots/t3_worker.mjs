@@ -1,11 +1,17 @@
 import readline from "node:readline";
 
-const bridgePath = process.argv[2];
+const modulePath = process.argv[2];
 let hanamikojiAction;
 try {
-  ({ hanamikoji_action: hanamikojiAction } = await import(bridgePath));
+  const mod = await import(modulePath);
+  hanamikojiAction =
+    mod.hanamikoji_action ?? mod.HanamikojiAction ?? mod.hanamikojiAction ??
+    (typeof mod.default === "function" ? mod.default : null);
+  if (typeof hanamikojiAction !== "function") {
+    throw new Error("module has no hanamikoji_action export");
+  }
 } catch (error) {
-  console.error(`failed to load BUAA bridge: ${error?.stack ?? error}`);
+  console.error(`failed to load T3 bridge: ${error?.stack ?? error}`);
   process.exit(1);
 }
 
