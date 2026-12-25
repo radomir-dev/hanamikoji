@@ -1,0 +1,62 @@
+[
+  {
+    "name": "random",
+    "command": ["python3", "-m", "bots.random_bot"],
+    "language": "python",
+    "source": "built-in baseline (uniform random legal moves)"
+  },
+  {
+    "name": "greedy",
+    "command": ["python3", "-m", "bots.greedy_bot"],
+    "language": "python",
+    "source": "built-in baseline (one-ply heuristic)"
+  },
+  {
+    "name": "felix_robert",
+    "command": ["python3", "-m", "bots.felix_bots", "robert"],
+    "language": "python",
+    "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.RobertRandom"
+  },
+  {
+    "name": "felix_keri",
+    "command": ["python3", "-m", "bots.felix_bots", "keri"],
+    "language": "python",
+    "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.KeriRandom"
+  },
+  {
+    "name": "felix_smarter_keri",
+    "command": ["python3", "-m", "bots.felix_bots", "smarter_keri"],
+    "language": "python",
+    "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.SlightlySmarterKeri"
+  },
+  {
+    "name": "felix_pink5",
+    "command": ["python3", "-m", "bots.felix_bots", "pink5"],
+    "language": "python",
+    "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.ExampleGreedyPlayer"
+  },
+  {
+    "name": "claude_ai",
+    "command": ["python3", "-m", "bots.claude_bot"],
+    "language": "python",
+    "source": "port of probablynotmagic/HanamikojiClaude@b448d594 src/ai.js"
+  },
+  {
+    "name": "prologin_champion",
+    "command": ["python3", "-m", "bots.prologin_champion_bot"],
+    "language": "python",
+    "source": "port of AntoninLoubiere/Hanamikoji@a2c4642f players/python/Champion.py (AGPL-3.0)"
+  },
+  {
+    "name": "auto_bot",
+    "command": ["python3", "-m", "bots.auto_bot"],
+    "language": "python",
+    "source": "port of ChrisBrooksbank/autoHanamikoji@f4d2626e src/app/bots/bot-base.ts"
+  },
+  {
+    "name": "pyhanamikoji",
+    "command": ["python3", "-m", "bots.pyhanamikoji_bot"],
+    "language": "python",
+    "source": "port of peter-seres/pyhanamikoji@0dd970e5 arcade_game/gui_agent.py (MIT)"
+  }
+]

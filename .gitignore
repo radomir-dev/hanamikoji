@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+bots/vendor/
+results/**/replays/
+results/**/results.json

@@ -1,0 +1,69 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from hanamikoji.match import play_match
+from hanamikoji.replay import load_replay, replay_moves
+from hanamikoji.tournament import load_registry, run_tournament
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class MatchTest(unittest.TestCase):
+    def test_greedy_vs_random(self):
+        registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
+        result = play_match([registry["greedy"], registry["random"]], 1, 5.0, str(ROOT))
+        self.assertEqual(result["reason"], "normal")
+        self.assertIn(result["winner_seat"], (-1, 0, 1))
+        self.assertGreater(len(result["moves"]), 0)
+
+    def test_all_registered_bots_play_legally(self):
+        entries = load_registry(ROOT / "bots.json")
+        baseline = next(entry for entry in entries if entry["name"] == "random")
+        for index, entry in enumerate(entries):
+            if entry["name"] == "random":
+                continue
+            result = play_match([baseline, entry], 20 + index, 5.0, str(ROOT), max_rounds=30)
+            self.assertEqual(result["reason"], "normal", f"{entry['name']}: {result['detail']}")
+
+    def test_missing_bot_is_forfeit(self):
+        bad = {"name": "missing", "command": ["definitely-not-a-real-binary-xyz"]}
+        other = {"name": "greedy", "command": ["python3", "-m", "bots.greedy_bot"]}
+        result = play_match([bad, other], 1, 1.0, str(ROOT))
+        self.assertEqual(result["reason"], "forfeit")
+        self.assertEqual(result["winner_seat"], 1)
+
+    def test_timeout_is_forfeit(self):
+        slow = {"name": "slow", "command": ["python3", "-c", "import time; time.sleep(5)"]}
+        other = {"name": "greedy", "command": ["python3", "-m", "bots.greedy_bot"]}
+        result = play_match([slow, other], 1, 0.2, str(ROOT))
+        self.assertEqual(result["reason"], "forfeit")
+        self.assertEqual(result["winner_seat"], 1)
+
+    def test_tournament_outputs_and_replay(self):
+        registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
+        bots = [registry["greedy"], registry["random"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            outcome = run_tournament(bots, 2, 10, 5.0, str(ROOT), out, max_rounds=30)
+            self.assertEqual(len(outcome["results"]), 2)
+            self.assertTrue((out / "standings.md").exists())
+            self.assertTrue((out / "standings.csv").exists())
+            self.assertTrue((out / "results.json").exists())
+            replays = sorted((out / "replays").glob("*.jsonl"))
+            self.assertEqual(len(replays), 2)
+            for path in replays:
+                header, moves = load_replay(path)
+                result_line = json.loads(path.read_text().splitlines()[-1])
+                self.assertEqual(result_line["event"], "result")
+                if result_line["reason"] == "normal":
+                    game = replay_moves(header["seed"], moves, header["max_rounds"])
+                    self.assertEqual(game.winner, result_line["winner_seat"])
+            saved = json.loads((out / "results.json").read_text())
+            self.assertEqual(len(saved), 2)
+            self.assertNotIn("moves", saved[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
