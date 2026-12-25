@@ -45,11 +45,11 @@ Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgen
 
 Źródło jak wyżej. 5 checkpointów: `Models/DQN_Model.pth`, `DQN_Model2.pth`, `DQN_Model6.pth`, `DQN_Model_baseline.pth`, `DQN_Model_vs_rand.pth`.
 
-- [ ] Zainstalować PyTorcha w osobnym venv (nie w systemowym Pythonie) i sprawdzić, czy checkpointy ładują się do `DeepQNetwork`.
-- [ ] Odtworzyć budowę wektora cech wejściowych z `HanamikojiEnvironment`/`Board` dla naszego widoku gracza.
-- [ ] Adapter `bots/will_dqn_bot.py` z wyborem checkpointu przez argument; porównać wszystkie 5 i zarejestrować najlepszy lub każdy jako osobnego bota.
-- [ ] Ustawić `timeout` w `bots.json`, jeśli inferencja jest wolniejsza.
-- [ ] Bramka wyjścia: co najmniej jeden checkpoint gra legalnie; testy i smoke przechodzą.
+- [x] Zainstalować PyTorcha w osobnym venv (`bots/vendor/dqn-venv`, `torch==2.16.0+cpu` przez `bots/setup_will.sh`) i sprawdzić ładowanie checkpointów do `DeepQNetwork`.
+- [x] Odtworzyć budowę wektora cech 40 wymiarów z `HanamikojiEnvironment`/`Board` dla naszego widoku gracza (`bots/will_dqn_format.py`).
+- [x] Adapter `bots/will_dqn.py` + `bots/will_dqn_bot.sh` z wyborem checkpointu; zarejestrowane `will_dqn_baseline`, `will_dqn2`, `will_dqn6`, `will_dqn_vs_rand`. `DQN_Model.pth` pominięty: ma 512 wyjść zamiast 273 w tabeli akcji.
+- [x] `timeout: 5.0` w `bots.json` dla botów DQN.
+- [x] Bramka wyjścia: cztery checkpointy grają legalnie, testy 28/28; smoke `results/will-dqn-smoke/standings.md` (1. `greedy` 9 pkt, 2. `will_dqn_baseline` 7 pkt, 3. `random` 5 pkt).
 
 ## Faza 4 — EastDetective fuzzy AI
 

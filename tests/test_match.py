@@ -14,6 +14,9 @@ VENDOR_CHECKS = {
     "cl0udtide_buaa": ROOT / "bots/vendor/cl0udtide/src/T3/t3-as/build/release.js",
     "lazyfish_buaa": ROOT / "bots/vendor/lazyfish/src/T3/t3-as/build/release.js",
 }
+DQN_READY = (ROOT / "bots/vendor/dqn-venv/bin/python").exists() and (
+    ROOT / "bots/vendor/will/Models/DQN_Model_baseline.pth"
+).exists()
 
 
 class MatchTest(unittest.TestCase):
@@ -32,6 +35,8 @@ class MatchTest(unittest.TestCase):
                 continue
             required = VENDOR_CHECKS.get(entry["name"])
             if required is not None and not required.exists():
+                continue
+            if entry["name"].startswith("will_dqn_") and not DQN_READY:
                 continue
             result = play_match([baseline, entry], 20 + index, 10.0, str(ROOT), max_rounds=30)
             self.assertEqual(result["reason"], "normal", f"{entry['name']}: {result['detail']}")
