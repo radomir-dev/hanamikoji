@@ -8,70 +8,80 @@ Cel: rozszerzyć turniej o dalszych kandydatów znalezionych w audycie GitHub z 
 - [ ] Adapter w `bots/`, a dla kodu kompilowanego skrypt `bots/setup_<nazwa>.sh` budujący do `bots/vendor/` (katalog ignorowany).
 - [ ] Testy konwersji/legalności + partia integracyjna bez walkowera; cały zestaw testów przechodzi.
 - [ ] Smoke z `random`/`greedy`, wpis w `bots.json`, pełny test `test_all_registered_bots_play_legally`.
-- [ ] Turniej zbiorczy i wpis wyniku w `PLAN.md`/wynikach.
 
-## Fala 1 — szybkie zyski
+## Faza 0 — wspólna infrastruktura T3
 
-### 1. Rodzina formatu BUAA/T3
+Bez nowych botów: przygotować wspólny kod pod trzy porty z fazy 1.
+
+- [ ] Wydzielić wspólną konwersję formatu T3 (`view_to_input`, `parse_reply`) z `bots/buaa_bot.py` do `bots/t3_format.py`.
+- [ ] Zostawić `buaa_montecarlo` jako pierwszego użytkownika wspólnego modułu; testy BUAA muszą dalej przechodzić.
+- [ ] Uogólnić `bots/buaa_worker.mjs` na przyjmowanie ścieżki mostka (`bridge.js` albo `release.js`).
+- [ ] Bramka wyjścia: testy 20/20, partia `buaa_montecarlo` bez walkowera.
+
+## Faza 1 — boty z formatu T3/BUAA
 
 Źródła (brak pliku licencji w obu repo):
 
 1. `Cl0udTide/BUAA-SE-Hanamikoji@77820423267ab94bfa805e7eef090b274636fc1d` — własny bot w `src/T3/t3-as` (AssemblyScript) + gotowy `src/T3/classmate/release.wasm` i `release.js` (bot innej drużyny, eksportuje `hanamikoji_action(history, cards, board)`).
 2. `lazyfish-lc/hanamikoji-pair@185eeab4f02a0ed08d0bd7b00143c0e8114f3d97` — własny bot w `src/T3/t3-as` (AssemblyScript).
 
-Kroki:
-
-- [ ] Wydzielić wspólną konwersję formatu T3 (`view_to_input`, `parse_reply`) z `bots/buaa_bot.py` do `bots/t3_format.py`; BUAA ma zostać jednym z użytkowników (2+ wywołań).
-- [ ] Rozszerzyć `bots/buaa_worker.mjs` lub dodać wariant przyjmujący ścieżkę ładowanego mostka (`bridge.js` albo `release.js`).
 - [ ] Skrypt `bots/setup_buaa_family.sh`: klon obu repo z przypiętym commitem, `npm install` + build AssemblyScript (`t3-as`), kopia `classmate/release.{js,wasm}`.
-- [ ] Adaptery/worker do trzech botów: `buaa_classmate` (release.wasm), `cl0udtide_buaa`, `lazyfish_buaa`.
+- [ ] Trzy boty: `buaa_classmate` (release.wasm), `cl0udtide_buaa`, `lazyfish_buaa`.
 - [ ] Testy jednostkowe konwersji wspólne z BUAA + po jednej partii integracyjnej na bota.
-- [ ] Turniej i wpis wyników.
+- [ ] Bramka wyjścia: wszystkie trzy boty grają legalnie, testy przechodzą, wpisy w `bots.json` i `UPSTREAM.md`.
 
-### 2. `WillDinauer/Hanamikoji-Game` — agenci heurystyczni
+## Faza 2 — heurystyki WillDinauera
 
 Źródło: `WillDinauer/Hanamikoji-Game@f4aa0182c76600eb2849a512bdb501ad45ca3bfd` (brak licencji).
 
 Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgent`, `RandomAgent` (pełna gra; `RandomAgent` można pominąć, jeśli duplikuje `random`, albo dodać pod własną nazwą).
 
 - [ ] Przeanalizować `HanamikojiEnvironment.py`/`Board.py` i sposób wyboru akcji w każdym agencie.
-- [ ] Port logiki decyzyjnej do jednego pliku `bots/will_agents.py` z wyborem przez argument, tak jak `felix_bots.py`.
-- [ ] Testy legalności + turniej; wpisać, które porty są warte zachowania.
+- [ ] Port logiki decyzyjnej do `bots/will_agents.py` z wyborem przez argument, tak jak `felix_bots.py`.
+- [ ] Testy legalności + smoke; wpisać, które porty są warte zachowania.
+- [ ] Bramka wyjścia: wybrane heurystyki grają legalnie i są zarejestrowane w `bots.json`.
 
-## Fala 2 — modele neuronowe
-
-### 3. `WillDinauer/Hanamikoji-Game` — `DQNAgent`
+## Faza 3 — DQN WillDinauera
 
 Źródło jak wyżej. 5 checkpointów: `Models/DQN_Model.pth`, `DQN_Model2.pth`, `DQN_Model6.pth`, `DQN_Model_baseline.pth`, `DQN_Model_vs_rand.pth`.
 
 - [ ] Zainstalować PyTorcha w osobnym venv (nie w systemowym Pythonie) i sprawdzić, czy checkpointy ładują się do `DeepQNetwork`.
 - [ ] Odtworzyć budowę wektora cech wejściowych z `HanamikojiEnvironment`/`Board` dla naszego widoku gracza.
-- [ ] Adapter `bots/will_dqn_bot.py` (albo skrypt w venv) z wyborem checkpointu przez argument; porównać wszystkie 5 i zarejestrować najlepszy lub każdy jako osobnego bota.
-- [ ] Ustawić `timeout` w `bots.json`, jeśli inferencja jest wolniejsza; testy + turniej.
+- [ ] Adapter `bots/will_dqn_bot.py` z wyborem checkpointu przez argument; porównać wszystkie 5 i zarejestrować najlepszy lub każdy jako osobnego bota.
+- [ ] Ustawić `timeout` w `bots.json`, jeśli inferencja jest wolniejsza.
+- [ ] Bramka wyjścia: co najmniej jeden checkpoint gra legalnie; testy i smoke przechodzą.
 
-## Fala 3 — trudniejsze porty
-
-### 4. `EastDetective/ProjectHanamikoji` — fuzzy logic AI
+## Faza 4 — EastDetective fuzzy AI
 
 Źródło: `EastDetective/ProjectHanamikoji@e98e66864ed77c1da259eb9b26837c058c72a613` (brak licencji; Java, głównie `AiBrain.java` i `PlayerFightAi.java`, ok. 3,5 tys. linii z GUI JavaFX).
 
 - [ ] Wyciąć `AiBrain` z zależności JavaFX; sprawdzić, jak `PlayerFightAi` inicjalizuje tablice i odczytuje decyzję.
 - [ ] Wariant A: lekki wrapper Java CLI tłumaczący nasz widok na `sentGift`/`artistStatus`/`hands` itd. i wywoływany z workera jak BUAA.
 - [ ] Wariant B: port logiki rozmytej do Pythona, jeśli wrapper okaże się zbyt kruchy.
-- [ ] Testy + turniej.
+- [ ] Testy + smoke.
+- [ ] Bramka wyjścia: bot gra legalnie i jest zarejestrowany w `bots.json`.
 
-### 5. `Triw-12/hanamikoji_solve` — `Algo_normal` / `champion.c`
+## Faza 5 — Triw-12 Algo_normal / champion.c
 
 Źródło: `Triw-12/hanamikoji_solve@e5c4d06832ea5e5a3f7fb46182bc6577f4bc3def` (brak licencji).
 
 - [ ] Przenieść `algos/Algo_normal/algo_normal.py` z API Prologin na nasz widok (`round_history`, `public`, `marks`, `actions_used`) albo uruchomić przez silnik Prologin z `AntoninLoubiere/Hanamikoji`.
 - [ ] Sprawdzić, czy `algos/Algo_dénombrement_finaux/champion.c` jest pełnym botem, i ewentualnie dodać drugi port.
-- [ ] Testy + turniej.
+- [ ] Testy + smoke.
+- [ ] Bramka wyjścia: bot gra legalnie i jest zarejestrowany w `bots.json`.
+
+## Faza 6 — turniej zbiorczy i domknięcie
+
+- [ ] Pełny test `test_all_registered_bots_play_legally` na wszystkich botach.
+- [ ] Turniej wszystkich botów (co najmniej 2 partie na parę, z zamianą miejsc).
+- [ ] Playoff top botów z większą liczbą partii.
+- [ ] Aktualizacja `UPSTREAM.md`, `PLAN.md`, wyników w `results/` i commit.
 
 ## Szacunki i kolejność
 
-1. Rodzina T3 (3 boty): 1–2 h.
-2. WillDinauer heurystyki (4–5 botów): 1–2 h.
-3. WillDinauer DQN (1 adapter, 5 checkpointów): 2–3 h + instalacja PyTorcha.
-4. EastDetective fuzzy Java: 3–5 h.
-5. Triw-12 Algo_normal / champion.c: 3–5 h.
+1. Faza 0 + faza 1 (3 boty): 1–2 h.
+2. Faza 2 (4–5 botów): 1–2 h.
+3. Faza 3 (DQN): 2–3 h + instalacja PyTorcha.
+4. Faza 4 (EastDetective): 3–5 h.
+5. Faza 5 (Triw-12): 3–5 h.
+6. Faza 6 (turniej): 0,5–1 h + czas partii z wolnymi botami.
