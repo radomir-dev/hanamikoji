@@ -1,3 +1,4 @@
+import { CONTAINER, FORM_ERROR } from "./classes.ts";
 import { ReviewBoard } from "./review-board.tsx";
 import { UploadPanel } from "./review-upload.tsx";
 import { useLogSource } from "./use-log-source.ts";
@@ -6,10 +7,10 @@ import { useUploadLog } from "./use-upload-log.ts";
 import type { UploadLog } from "./use-upload-log.ts";
 
 const UploadScreen = ({ loadError, upload }: { loadError: string; upload: UploadLog }) => (
-  <div className="shell">
-    <main className="upload-only">
+  <div className={CONTAINER}>
+    <main className="mx-auto max-w-[820px]">
       {loadError ? (
-        <p className="form-error" role="alert">
+        <p className={FORM_ERROR} role="alert">
           {loadError}
         </p>
       ) : null}
@@ -33,7 +34,7 @@ export const ReviewerApp = () => {
   const upload = useUploadLog(query, log);
 
   if (log.loading) {
-    return <div className="loading">Ładowanie…</div>;
+    return <div className="px-6 py-16 text-center text-text-2">Ładowanie…</div>;
   }
   if (!log.data) {
     return <UploadScreen loadError={log.loadError} upload={upload} />;

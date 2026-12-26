@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 import type { PromptBodyProps, SessionSnapshot } from "./types.ts";
+import { PromptActions, PromptLead } from "./ui.tsx";
 
 const winnerTitle = (winner: number | null) => {
   if (winner === -1) {
@@ -23,11 +24,13 @@ const winnerDetail = (session: SessionSnapshot) => {
 const ErrorPrompt = ({ session, handlers }: PromptBodyProps) => (
   <>
     <h2>Bot zgłosił błąd</h2>
-    <p className="prompt-lead">Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</p>
-    <pre className="error-box">{session.error}</pre>
-    <div className="prompt-actions">
+    <PromptLead>Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</PromptLead>
+    <pre className="m-0 max-h-40 overflow-auto rounded-lg bg-danger-soft px-3 py-2.5 font-mono text-[11.5px] leading-normal [overflow-wrap:anywhere] break-words whitespace-pre-wrap text-ink-red">
+      {session.error}
+    </pre>
+    <PromptActions>
       <Button onClick={handlers.handleNewGame}>Nowa gra</Button>
-    </div>
+    </PromptActions>
   </>
 );
 
@@ -38,13 +41,13 @@ export const EndPrompt = ({ session, handlers }: PromptBodyProps) => {
   return (
     <>
       <h2>Koniec gry — {winnerTitle(session.winner)}</h2>
-      <p className="prompt-lead">
+      <PromptLead>
         {winnerDetail(session)} Wynik: {session.score[0]} : {session.score[1]} pkt, gejsze {session.geishas[0]} :{" "}
         {session.geishas[1]}.
-      </p>
-      <div className="prompt-actions">
+      </PromptLead>
+      <PromptActions>
         <Button onClick={handlers.handleNewGame}>Nowa gra</Button>
-      </div>
+      </PromptActions>
     </>
   );
 };

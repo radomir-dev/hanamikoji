@@ -14,9 +14,9 @@ const GroupBox = ({
   offset: number;
   onRemove: (index: number) => void;
 }) => (
-  <div className="group-box">
-    <span className="group-title">{title}</span>
-    <div className="group-slots">
+  <div className="rounded-xl border border-dashed border-line bg-raised px-1.5 pt-1.5 pb-2">
+    <span className="mb-1 block text-center text-[9px] font-bold tracking-[0.08em] text-text-2 uppercase">{title}</span>
+    <div className="grid grid-cols-[repeat(2,44px)] gap-1.5">
       <RemoveSlots cards={cards} slots={2} offset={offset} onRemove={onRemove} />
     </div>
   </div>
@@ -35,14 +35,14 @@ export const SelectionBox = ({
 }) => {
   if (action === "competition") {
     return (
-      <div className="comp-groups">
+      <div className="grid grid-cols-[repeat(2,auto)] items-start gap-2">
         <GroupBox title="Grupa A" cards={selected.slice(0, 2)} offset={0} onRemove={onRemove} />
         <GroupBox title="Grupa B" cards={selected.slice(2, 4)} offset={2} onRemove={onRemove} />
       </div>
     );
   }
   return (
-    <div className="selected-row">
+    <div className="flex min-h-[54px] items-center gap-2">
       <RemoveSlots cards={selected} slots={needs} offset={0} onRemove={onRemove} />
     </div>
   );
@@ -58,7 +58,7 @@ interface ActionPoolProps {
 export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolProps) => {
   const picked = countCards(selected);
   return (
-    <div className="pool-grid">
+    <div className="pool-grid flex flex-wrap items-stretch gap-2">
       {counts.map((count, card) => {
         if (count === 0) {
           return null;

@@ -9,7 +9,7 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
     return null;
   }
   return (
-    <div className="upload-drawer">
+    <div className="upload-drawer absolute top-[70px] right-5 z-30 max-h-[calc(100vh-90px)] w-[min(560px,calc(100%-40px))] overflow-y-auto rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
       <UploadPanel
         file={upload.file}
         text={upload.text}
@@ -26,11 +26,11 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
 
 export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
   <>
-    <header className="topbar">
-      <div className="topbar-info">
+    <header className="mb-3.5 flex flex-wrap items-center justify-between gap-x-[22px] gap-y-3">
+      <div className="topbar-info rounded-[9px] bg-accent-soft px-[11px] py-[7px] font-mono text-xs text-primary">
         Runda {review.step.round} · krok {review.index + 1} / {review.total}
       </div>
-      <div className="topbar-nav">
+      <div className="flex gap-[7px]">
         <Button variant="outline" onClick={upload.handleToggle}>
           {upload.open ? "Ukryj wczytywanie" : "Wczytaj log"}
         </Button>

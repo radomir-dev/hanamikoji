@@ -1,5 +1,8 @@
+import { cn } from "@/lib/utils";
+
 import { CARD_INFO, CardFace, cardName } from "../components/cards.tsx";
 import type { Card, HiddenGroup as HiddenGroupData, HiddenStats, SessionSnapshot } from "./types.ts";
+import { Panel, SectionTitle } from "./ui.tsx";
 
 const GROUP_LABELS: Record<string, string> = {
   hand: "Ręka przeciwnika",
@@ -18,8 +21,11 @@ const groupsFor = (hidden: HiddenStats | null): HiddenGroupData[] => {
 };
 
 const PlaceholderChip = ({ card }: { card: Card }) => (
-  <span className="hidden-chip placeholder" aria-hidden="true">
-    <CardFace card={card} mini />
+  <span
+    className="invisible inline-flex items-center gap-1 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
+    aria-hidden="true"
+  >
+    <CardFace card={card} size="sm" />
     <b>0.0</b>
   </span>
 );
@@ -35,9 +41,12 @@ const HiddenChip = ({ card, group }: { card: Card; group: HiddenGroupData }) => 
     `${cardName(card)}: ${(probability * 100).toFixed(1)}% szansy na choć jedną kartę ` +
     `w tej grupie, oczekiwane ${expected.toFixed(2)} szt.`;
   return (
-    <span className={`hidden-chip card-${card}`} title={title}>
-      <CardFace card={card} mini />
-      <b>{value}</b>
+    <span
+      className="inline-flex items-center gap-1 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
+      title={title}
+    >
+      <CardFace card={card} size="sm" />
+      <b className="font-bold text-foreground">{value}</b>
     </span>
   );
 };
@@ -47,15 +56,17 @@ const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
   const label = groupLabel === undefined || groupLabel === "" ? group.key : groupLabel;
   const count = `${group.capacity} ${group.capacity === 1 ? "karta" : "karty"}`;
   return (
-    <div className={`hidden-group${group.capacity === 0 ? " empty" : ""}`}>
-      <div className="hidden-group-head">
-        <strong>{label}</strong>
-        <span>{count}</span>
+    <div
+      className={cn("rounded-[10px] border border-line bg-raised px-2 py-2", group.capacity === 0 && "opacity-[0.65]")}
+    >
+      <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[11.5px]">
+        <strong className="font-bold">{label}</strong>
+        <span className="font-mono text-[10px] whitespace-nowrap text-text-2">{count}</span>
       </div>
-      <div className="hidden-chips">
+      <div className="grid grid-cols-4 items-center gap-1.5">
         {CARD_INFO.map((_, card) =>
           group.capacity === 0 && card === 0 ? (
-            <span key={card} className="hidden-empty empty">
+            <span key={card} className="self-center text-text-2 opacity-[0.65]">
               —
             </span>
           ) : (
@@ -71,19 +82,16 @@ export const HiddenPanel = ({ session }: { session: SessionSnapshot }) => {
   const hidden: HiddenStats | null = session.hidden;
   const total = hidden === null ? "—" : `${hidden.total} nieznanych`;
   return (
-    <section className="side-section hidden-section">
-      <div className="section-title">
-        <h2>Ukryte karty bota</h2>
-        <span className="table-hint">{total}</span>
-      </div>
-      <p className="hidden-note">
+    <Panel className="p-4">
+      <SectionTitle title="Ukryte karty bota" hint={total} />
+      <p className="-mt-1 mb-2.5 text-[11px] leading-normal text-text-2">
         Rozkład równomierny względem wiedzy bota. Dla grup 1-kartowych procent, dla pozostałych oczekiwana liczba kart.
       </p>
-      <div className="hidden-groups">
+      <div className="flex flex-col gap-2">
         {groupsFor(hidden).map((group) => (
           <HiddenGroup key={group.key} group={group} />
         ))}
       </div>
-    </section>
+    </Panel>
   );
 };

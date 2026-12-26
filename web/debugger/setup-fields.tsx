@@ -3,6 +3,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 import type { BotOption } from "./types.ts";
 
+const FIELD_LABEL = "mb-2 block text-[11px] font-bold tracking-[0.09em] text-text-2 uppercase";
+
 interface BotFieldProps {
   setupBot: string;
   bots: BotOption[];
@@ -36,8 +38,8 @@ const BotField = ({ setupBot, bots, onBotChange }: BotFieldProps) => {
     }
   };
   return (
-    <div className="field-group">
-      <Label className="field-label" htmlFor="bot-select">
+    <div>
+      <Label className={FIELD_LABEL} htmlFor="bot-select">
         Bot
       </Label>
       <Select items={items} value={setupBot} onValueChange={handleBotChange}>
@@ -61,29 +63,44 @@ interface FirstPlayerFieldProps {
   onFirstChange: (value: number) => void;
 }
 
-const FirstPlayerField = ({ setupFirst, onFirstChange }: FirstPlayerFieldProps) => {
-  const pickOpponent = () => {
-    onFirstChange(0);
-  };
-  const pickBot = () => {
-    onFirstChange(1);
-  };
-  return (
-    <div className="field-group">
-      <span className="field-label">Pierwszy gracz</span>
-      <div className="segmented">
-        <Label>
-          <input type="radio" name="setup-first" value="0" checked={setupFirst === 0} onChange={pickOpponent} />
-          <span>Przeciwnik</span>
-        </Label>
-        <Label>
-          <input type="radio" name="setup-first" value="1" checked={setupFirst === 1} onChange={pickBot} />
-          <span>Bot</span>
-        </Label>
-      </div>
+const SEGMENT_SPAN =
+  "block rounded-[7px] px-[18px] py-[7px] text-[13px] font-semibold peer-checked:bg-surface peer-checked:text-primary peer-checked:shadow-[0_1px_4px_rgba(0,0,0,0.18)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-primary";
+
+const SegmentOption = ({
+  value,
+  label,
+  checked,
+  onPick,
+}: {
+  value: number;
+  label: string;
+  checked: boolean;
+  onPick: (value: number) => void;
+}) => (
+  <Label className="relative cursor-pointer">
+    <input
+      type="radio"
+      name="setup-first"
+      value={String(value)}
+      className="peer absolute inset-0 cursor-pointer opacity-0"
+      checked={checked}
+      onChange={() => {
+        onPick(value);
+      }}
+    />
+    <span className={SEGMENT_SPAN}>{label}</span>
+  </Label>
+);
+
+const FirstPlayerField = ({ setupFirst, onFirstChange }: FirstPlayerFieldProps) => (
+  <div>
+    <span className={FIELD_LABEL}>Pierwszy gracz</span>
+    <div className="inline-flex gap-[3px] rounded-[10px] border border-line bg-raised p-[3px]">
+      <SegmentOption value={0} label="Przeciwnik" checked={setupFirst === 0} onPick={onFirstChange} />
+      <SegmentOption value={1} label="Bot" checked={setupFirst === 1} onPick={onFirstChange} />
     </div>
-  );
-};
+  </div>
+);
 
 interface FieldsProps {
   setupBot: string;
@@ -94,7 +111,7 @@ interface FieldsProps {
 }
 
 export const Fields = ({ setupBot, bots, setupFirst, onBotChange, onFirstChange }: FieldsProps) => (
-  <div className="setup-fields">
+  <div className="mb-5 grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5 max-sm:grid-cols-1 max-sm:gap-4">
     <BotField setupBot={setupBot} bots={bots} onBotChange={onBotChange} />
     <FirstPlayerField setupFirst={setupFirst} onFirstChange={onFirstChange} />
   </div>
@@ -103,7 +120,7 @@ export const Fields = ({ setupBot, bots, setupFirst, onBotChange, onFirstChange 
 export const RoundNote = ({ round, firstPlayer }: { round: number; firstPlayer: number }) => {
   const starter = firstPlayer === 1 ? "Bot" : "Przeciwnik";
   return (
-    <div className="round-note">
+    <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-accent-soft px-3.5 py-3 font-semibold text-primary [&_span+span]:font-medium [&_span+span]:opacity-80">
       <span>Runda {round}</span>
       <span>Zaczyna: {starter}</span>
     </div>

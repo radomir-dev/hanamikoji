@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { ActionNode, LogSummaryNode, OfferChoiceNode, historyAction, offerOf } from "./round-log-nodes.tsx";
 import type { HistoryEntry, LogEntry, Offer, SessionSnapshot } from "./types.ts";
 
@@ -9,6 +11,17 @@ interface Decisions {
   botActions: LogEntry[];
   botResponses: LogEntry[];
 }
+
+const ActorChip = ({ seat }: { seat: number }) => (
+  <span
+    className={cn(
+      "inline-flex flex-[0_0_72px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tracking-[0.04em] whitespace-nowrap uppercase",
+      seat === 0 ? "bg-primary text-primary-foreground" : "bg-text-2 text-surface"
+    )}
+  >
+    {OWNER_LABEL[seat]}
+  </span>
+);
 
 const DecisionRow = ({
   seat,
@@ -21,13 +34,20 @@ const DecisionRow = ({
 }) => {
   const time =
     decision && decision.latency_ms !== null && decision.latency_ms !== undefined ? (
-      <span className="decision-time">{decision.latency_ms} ms</span>
+      <span className="ml-auto flex-none font-mono text-[10.5px] whitespace-nowrap text-text-2">
+        {decision.latency_ms} ms
+      </span>
     ) : null;
   return (
-    <li className={`decision-row ${seat === 0 ? "human" : "bot"}`}>
-      <div className="decision-main">
-        <span className={`actor-chip ${seat === 0 ? "human" : "bot"}`}>{OWNER_LABEL[seat]}</span>
-        <div className="decision-body">{children}</div>
+    <li
+      className={cn(
+        "rounded-[10px] border border-line bg-raised px-2 py-2",
+        seat === 0 ? "border-l-4 border-l-primary" : "border-l-4 border-l-text-2"
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-2">
+        <ActorChip seat={seat} />
+        <div className="min-w-0 flex-1 basis-auto text-xs leading-[1.75]">{children}</div>
         {time}
       </div>
     </li>
@@ -44,10 +64,11 @@ const offerChoiceRow = (key: string, entry: HistoryEntry, offer: Offer) => (
   <DecisionRow key={key} seat={0}>
     {Number.isInteger(entry.choice) ? (
       <>
-        <span className="choice-label">Wybiera:</span> <OfferChoiceNode offer={offer} choice={entry.choice ?? null} />
+        <span className="font-semibold text-text-2">Wybiera:</span>{" "}
+        <OfferChoiceNode offer={offer} choice={entry.choice ?? null} />
       </>
     ) : (
-      <span className="muted">czeka na wybór</span>
+      <span className="text-text-2">czeka na wybór</span>
     )}
   </DecisionRow>
 );
@@ -80,7 +101,7 @@ const botOfferRows = (entry: HistoryEntry, offer: Offer, key: string, decisions:
   }
   return (
     <DecisionRow key={key} seat={1}>
-      <span className="muted">czeka na wybór</span>
+      <span className="text-text-2">czeka na wybór</span>
     </DecisionRow>
   );
 };
@@ -124,7 +145,7 @@ export const RoundLog = ({ session }: { session: SessionSnapshot }) => {
   const historyRows = session.history.flatMap((entry, index) => historyEntryRows(entry, index, decisions));
   const rows = pendingRows(historyRows, decisions);
   if (!rows.length) {
-    return <p className="empty-note">Brak ruchów w tej rundzie.</p>;
+    return <p className="text-xs text-text-2">Brak ruchów w tej rundzie.</p>;
   }
-  return <ol className="decision-list">{rows.toReversed()}</ol>;
+  return <ol className="m-0 flex list-none flex-col gap-1.5 p-0">{rows.toReversed()}</ol>;
 };

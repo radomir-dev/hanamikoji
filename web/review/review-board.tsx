@@ -1,5 +1,7 @@
+import { CONTAINER } from "./classes.ts";
+import { Evaluation } from "./review-evaluation.tsx";
 import { ReviewHeader } from "./review-header.tsx";
-import { Evaluation, Knowledge } from "./review-panels.tsx";
+import { Knowledge } from "./review-knowledge.tsx";
 import { TableScene } from "./review-table.tsx";
 import { StepCard } from "./step-card.tsx";
 import { StepList } from "./step-list.tsx";
@@ -20,7 +22,7 @@ const ReviewInsights = ({ review, data }: { review: ReviewContext; data: ReviewD
 );
 
 const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: ReviewData; query: ReviewQuery }) => (
-  <main>
+  <main className="flex min-w-0 flex-col gap-3">
     <StepCard
       review={review}
       data={data}
@@ -46,12 +48,12 @@ const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: Revi
 export const ReviewBoard = ({ data, query, upload }: { data: ReviewData; query: ReviewQuery; upload: UploadLog }) => {
   const review = useReviewContext(data, query);
   return (
-    <div className="shell">
+    <div className={`${CONTAINER} relative`}>
       <ReviewHeader review={review} upload={upload} />
-      <div className="layout">
+      <div className="grid grid-cols-[minmax(0,1fr)_280px] items-start gap-4 max-[1000px]:grid-cols-1">
         <ReviewMain review={review} data={data} query={query} />
-        <aside className="sidebar">
-          <h2>Kroki</h2>
+        <aside className="sticky top-3 rounded-2xl border border-line bg-surface px-2.5 py-3 shadow-card max-[1000px]:static max-[1000px]:order-2">
+          <h2 className="px-1.5 pb-2 font-serif text-lg font-semibold">Kroki</h2>
           <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
         </aside>
       </div>

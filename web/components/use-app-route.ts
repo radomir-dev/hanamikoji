@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 
-import { ROUTES, isRoutePath, normalizedPath, rawPath, setViewCss, syncTabs } from "./routing.ts";
+import { isRoutePath, normalizedPath, rawPath } from "./routing.ts";
 import type { RoutePath } from "./routing.ts";
 
 export const usePopstate = (onChange: (pathname: RoutePath) => void): void => {
@@ -16,12 +16,4 @@ export const usePopstate = (onChange: (pathname: RoutePath) => void): void => {
       window.removeEventListener("popstate", onPop);
     };
   }, []);
-};
-
-export const useRouteView = (pathname: RoutePath): void => {
-  useLayoutEffect(() => {
-    const route = ROUTES[pathname];
-    setViewCss(route.view);
-    syncTabs(route.view);
-  }, [pathname]);
 };

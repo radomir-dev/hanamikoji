@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CardFace, cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import type { Card, PromptBodyProps } from "./types.ts";
@@ -5,14 +7,25 @@ import type { Card, PromptBodyProps } from "./types.ts";
 const GIFT_TITLE = "Bot oferuje Kompromis - Co wybiera przeciwnik?";
 const COMPETITION_TITLE = "Bot oferuje Podwójny Podarunek - co wybiera przeciwnik?";
 
-const PickCard = ({ card, title, onPick }: { card: Card | null; title: string; onPick: () => void }) => (
-  <button type="button" className="pick-card" title={title} onClick={onPick}>
-    <CardFace card={card} />
+const PickButton = ({ title, onPick, children }: { title: string; onPick: () => void; children: ReactNode }) => (
+  <button
+    type="button"
+    className="block border-0 bg-transparent p-0 transition-transform hover:-translate-y-[3px]"
+    title={title}
+    onClick={onPick}
+  >
+    {children}
   </button>
 );
 
+const PickCard = ({ card, title, onPick }: { card: Card | null; title: string; onPick: () => void }) => (
+  <PickButton title={title} onPick={onPick}>
+    <CardFace card={card} size="xl" />
+  </PickButton>
+);
+
 const PoolPick = ({ counts, title, onPick }: { counts: number[]; title: string; onPick: (card: Card) => void }) => (
-  <div className="draw-grid">
+  <div className="flex flex-wrap items-start gap-4 px-0.5 py-1">
     {counts.map((count, card) =>
       count > 0 ? (
         <PickCard
@@ -51,20 +64,18 @@ const GroupPick = ({
   index: number;
   onPick: (i: number) => void;
 }) => (
-  <button
-    type="button"
-    className="pick-card"
+  <PickButton
     title="Przyjmij tę grupę"
-    onClick={() => {
+    onPick={() => {
       onPick(index);
     }}
   >
-    <span className="offer-group decision-cards">
+    <span className="inline-flex gap-2">
       {group.map((card, i) => (
-        <CardFace key={i} card={card} />
+        <CardFace key={i} card={card} size="xl" />
       ))}
     </span>
-  </button>
+  </PickButton>
 );
 
 export const OfferPrompt = ({ session, handlers }: PromptBodyProps) => {
@@ -76,7 +87,7 @@ export const OfferPrompt = ({ session, handlers }: PromptBodyProps) => {
   return (
     <>
       <h2>{pending.kind === "gift" ? GIFT_TITLE : COMPETITION_TITLE}</h2>
-      <div className="offer-row">
+      <div className="offer-row flex flex-wrap items-stretch gap-4">
         {pending.kind === "gift"
           ? pending.cards.map((card, index) => (
               <PickCard
