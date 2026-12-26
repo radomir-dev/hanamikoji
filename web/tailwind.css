@@ -63,7 +63,6 @@
 }
 
 @layer base {
-  html { scrollbar-gutter: stable; }
   body {
     @apply min-h-screen font-sans text-sm text-foreground;
     background:

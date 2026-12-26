@@ -7,7 +7,9 @@ export const Panel = ({ className, ...props }: ComponentProps<"section">) => (
 );
 
 export const SetupShell = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto max-w-[860px] px-5 pt-4 pb-10">{children}</div>
+  <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10">
+    <div className="[zoom:1] lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">{children}</div>
+  </div>
 );
 
 export const SectionTitle = ({ title, hint }: { title: ReactNode; hint?: string }) => (

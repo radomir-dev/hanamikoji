@@ -32,12 +32,12 @@ const App = () => {
 
   const Route = ROUTES[pathname].component;
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <AppNav pathname={pathname} onNavigate={navigate} onToggleTheme={toggle} />
-      <div id="view" className="min-h-[calc(100vh-58px)]">
+      <div id="view" className="flex-1">
         <Route />
       </div>
-    </>
+    </div>
   );
 };
 

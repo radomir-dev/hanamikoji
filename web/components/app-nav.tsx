@@ -78,7 +78,7 @@ export const AppNav = ({
   onNavigate: Navigate;
   onToggleTheme: () => void;
 }) => (
-  <header className="mx-auto flex max-w-[1460px] items-center gap-3.5 px-5 pt-3.5 pb-1 max-sm:gap-2 max-sm:px-2.5">
+  <header className="mx-auto flex w-full max-w-[1460px] items-center gap-3.5 px-5 pt-3.5 pb-1 max-sm:gap-2 max-sm:px-2.5">
     <BrandLink onNavigate={onNavigate} />
     <div id={NAV_SLOT_ID} className="flex flex-wrap items-center gap-x-2.5 gap-y-2" />
     <RouteTabs pathname={pathname} onNavigate={onNavigate} />
