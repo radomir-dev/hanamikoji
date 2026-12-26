@@ -8,6 +8,8 @@ from hanamikoji.debug_game import BOT, HUMAN, card_counts
 
 from .hidden import deck_remaining, hidden_stats
 
+ACTION_COSTS = {"secret": 1, "trade_off": 2, "gift": 3, "competition": 4}
+
 
 def offer_payload(pending: dict | None) -> dict | None:
     if pending is None:
@@ -29,6 +31,24 @@ def _active_player(game) -> int | None:
     if game.winner is not None or game.waiting[0] in ("setup", "reveal"):
         return None
     return game.first_player ^ (game.turns_taken % 2)
+
+
+def _hand_counts(game, phase: str) -> dict:
+    if phase == "setup":
+        return {"human": 6, "bot": 6}
+    spent = [0, 0]
+    started = [0, 0]
+    for entry in game.history:
+        seat = entry["seat"]
+        started[seat] += 1
+        spent[seat] += ACTION_COSTS[entry["action"]]
+    draws = list(started)
+    if game.waiting is not None and game.waiting[0] == "action":
+        draws[game.first_player ^ (game.turns_taken % 2)] += 1
+    return {
+        "human": 6 + draws[HUMAN] - spent[HUMAN],
+        "bot": len(game.hands[BOT]),
+    }
 
 
 def _percentages(counts: list[int]) -> list[int]:
@@ -97,6 +117,7 @@ def build_snapshot(
         "geishas": [game.geisha_count(HUMAN), game.geisha_count(BOT)],
         "public": {"human": list(game.public[HUMAN]), "bot": list(game.public[BOT])},
         "hands": {"human": sorted(game.hands[HUMAN]), "bot": sorted(game.hands[BOT])},
+        "hand_counts": _hand_counts(game, phase),
         "secrets": {"human": game.secrets[HUMAN], "bot": game.secrets[BOT]},
         "discards": {"human": sorted(game.discards[HUMAN]), "bot": sorted(game.discards[BOT])},
         "unknown": {"secret": bool(game.secret_pending), "trade_off": game.unknown_trade_off},

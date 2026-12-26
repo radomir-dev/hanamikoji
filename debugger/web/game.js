@@ -62,6 +62,12 @@ function discardContent(session, side) {
   return `<span class="empty">—</span>`;
 }
 
+function cardCountLabel(count) {
+  if (count === 1) return "1 karta";
+  if (count >= 2 && count <= 4) return `${count} karty`;
+  return `${count} kart`;
+}
+
 function pile(label, value, count = "", extra = "") {
   const badge = count ? `<span class="pile-count">${count}</span>` : "";
   return `<div class="pile${extra ? ` ${extra}` : ""}">` +
@@ -75,7 +81,7 @@ function renderSeatZone(side, session) {
   const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
   const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
   const piles = side === "human"
-    ? pile("Ręka", `<span class="pool-size">${session.hands.human.length} kart</span>`, "", "hand-count") +
+    ? pile("Ręka", `<span class="pool-size">${cardCountLabel(session.hand_counts.human)}</span>`, "", "hand-count") +
       pile("Sekret", secretContent(session.secrets.human, session.unknown.secret), `${secretCount}/1`) +
       pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`)
     : pile("Sekret", secretContent(session.secrets.bot, false)) +
