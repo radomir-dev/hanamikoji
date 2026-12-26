@@ -41,7 +41,9 @@ const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: Revi
         opponentSeat={review.opponentSeat}
         activeSeat={review.activeSeat}
       />
-      <PendingOffer pending={review.projected.pending} data={data} names={review.names} choice={choice} />
+      <div className="pending-slot">
+        <PendingOffer pending={review.projected.pending} data={data} names={review.names} choice={choice} />
+      </div>
       <ReviewInsights review={review} data={data} />
     </main>
   );

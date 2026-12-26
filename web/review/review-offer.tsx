@@ -13,19 +13,18 @@ interface OfferCardsProps {
   list: number[];
   cards: readonly CardInfo[];
   chosen?: number | null;
+  labels?: boolean;
 }
 
-const OfferCards = ({ list, cards, chosen = null }: OfferCardsProps) => (
+const OfferCards = ({ list, cards, chosen = null, labels = false }: OfferCardsProps) => (
   <span className="offer-cards">
     {list
       .map((card, index) => ({ card, index }))
       .toSorted((a, b) => a.card - b.card)
       .map(({ card, index }) => (
         <span key={index} className={`offer-card${chosen === index ? " chosen" : ""}`}>
-          <CardFace card={card} cards={cards} />
-          {chosen === null ? null : (
-            <span className={`offer-picked${chosen === index ? "" : " placeholder"}`}>wybrano</span>
-          )}
+          <CardFace card={card} cards={cards} mini />
+          {labels ? <span className={`offer-picked${chosen === index ? "" : " placeholder"}`}>wybrano</span> : null}
         </span>
       ))}
   </span>
@@ -44,7 +43,7 @@ const GiftOffer = ({
 }) => (
   <div className="pending-offer">
     <strong>{offerer} oferuje Kompromis</strong>
-    <OfferCards list={pending.cards} cards={data.cards} chosen={choice} />
+    <OfferCards list={pending.cards} cards={data.cards} chosen={choice} labels />
     {choice === null ? <span className="muted">Drugi gracz wybiera 1 kartę.</span> : null}
   </div>
 );
@@ -65,9 +64,7 @@ const CompetitionOffer = ({ offerer, pending, data, choice }: CompetitionOfferPr
           {index > 0 ? <span className="offer-albo">albo</span> : null}
           <span className={`offer-group${choice === index ? " chosen" : ""}`}>
             <OfferCards list={group} cards={data.cards} />
-            {choice === null ? null : (
-              <span className={`offer-picked${choice === index ? "" : " placeholder"}`}>wybrany zestaw</span>
-            )}
+            <span className={`offer-picked${choice === index ? "" : " placeholder"}`}>wybrany zestaw</span>
           </span>
         </Fragment>
       ))}

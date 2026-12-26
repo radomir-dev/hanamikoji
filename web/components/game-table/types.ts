@@ -1,8 +1,6 @@
-export type PileSize = "mini" | "tiny";
-
 export type PileContent =
   | { kind: "empty" }
-  | { kind: "cards"; cards: readonly number[]; size: PileSize }
+  | { kind: "cards"; cards: readonly number[] }
   | { kind: "unknown"; count: number };
 
 export interface SeatPiles {

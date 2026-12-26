@@ -23,12 +23,12 @@ const UsedActions = ({ used, player }: { used: readonly string[]; player: "opp" 
     );
   });
 
-const Cards = ({ cards, size }: { cards: readonly number[]; size: "mini" | "tiny" }) => (
+const Cards = ({ cards }: { cards: readonly number[] }) => (
   <span className="card-stack">
     {cards
       .toSorted((a, b) => a - b)
       .map((card, index) => (
-        <CardFace key={index} card={card} tiny={size === "tiny"} mini={size === "mini"} />
+        <CardFace key={index} card={card} mini />
       ))}
   </span>
 );
@@ -48,7 +48,7 @@ const PileBody = ({ content }: { content: PileContent }) => {
   if (content.kind === "unknown") {
     return <Unknown count={content.count} />;
   }
-  return <Cards cards={content.cards} size={content.size} />;
+  return <Cards cards={content.cards} />;
 };
 
 const pileCount = (content: PileContent): number => {

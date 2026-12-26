@@ -2,20 +2,20 @@ import { TableScene as GameTable } from "../components/game-table/table.tsx";
 import type { PileContent, TableSeat } from "../components/game-table/types.ts";
 import type { Card, SessionSnapshot } from "./types.ts";
 
-const cardsPile = (cards: readonly Card[], size: "mini" | "tiny"): PileContent =>
-  cards.length ? { kind: "cards", cards, size } : { kind: "empty" };
+const cardsPile = (cards: readonly Card[]): PileContent =>
+  cards.length ? { kind: "cards", cards } : { kind: "empty" };
 
 const unknownPile = (count: number): PileContent => (count > 0 ? { kind: "unknown", count } : { kind: "empty" });
 
 const secretPile = (card: Card | null, unknown: boolean): PileContent => {
   if (card !== null && card !== undefined) {
-    return { kind: "cards", cards: [card], size: "mini" };
+    return { kind: "cards", cards: [card] };
   }
   return unknown ? { kind: "unknown", count: 1 } : { kind: "empty" };
 };
 
 const humanDiscards = (session: SessionSnapshot): PileContent => {
-  const known = cardsPile(session.discards.human, "tiny");
+  const known = cardsPile(session.discards.human);
   return known.kind === "empty" && session.unknown.trade_off > 0 ? unknownPile(session.unknown.trade_off) : known;
 };
 
@@ -42,8 +42,8 @@ const botSeat = (session: SessionSnapshot): TableSeat => ({
   active: session.active_player === 1,
   piles: {
     secret: secretPile(session.secrets.bot, false),
-    discards: cardsPile(session.discards.bot, "tiny"),
-    hand: cardsPile(session.hands.bot, "tiny"),
+    discards: cardsPile(session.discards.bot),
+    hand: cardsPile(session.hands.bot),
   },
 });
 

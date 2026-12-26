@@ -2,8 +2,8 @@ import { TableScene } from "../components/game-table/table.tsx";
 import type { PileContent, TableSeat } from "../components/game-table/types.ts";
 import type { Projection, ReviewData, SeatProjection } from "./types.ts";
 
-const cardsPile = (cards: readonly number[], size: "mini" | "tiny"): PileContent =>
-  cards.length ? { kind: "cards", cards, size } : { kind: "empty" };
+const cardsPile = (cards: readonly number[]): PileContent =>
+  cards.length ? { kind: "cards", cards } : { kind: "empty" };
 
 const unknownPile = (count: number): PileContent => (count > 0 ? { kind: "unknown", count } : { kind: "empty" });
 
@@ -14,19 +14,19 @@ const secretPile = (own: SeatProjection): PileContent => {
   if (own.secret === null || own.secret === undefined) {
     return { kind: "empty" };
   }
-  return { kind: "cards", cards: [own.secret], size: "mini" };
+  return { kind: "cards", cards: [own.secret] };
 };
 
 const discardsPile = (own: SeatProjection): PileContent => {
   if (own.seenDiscards) {
-    return cardsPile(own.discards, "tiny");
+    return cardsPile(own.discards);
   }
   return unknownPile(own.hiddenDiscards);
 };
 
 const handPile = (own: SeatProjection): PileContent => {
   if (own.seenHand) {
-    return cardsPile(own.hand ?? [], "tiny");
+    return cardsPile(own.hand ?? []);
   }
   return unknownPile(own.handCount);
 };
