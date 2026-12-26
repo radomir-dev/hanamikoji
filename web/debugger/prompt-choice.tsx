@@ -10,7 +10,7 @@ const COMPETITION_TITLE = "Bot oferuje Podwójny Podarunek - co wybiera przeciwn
 const PickButton = ({ title, onPick, children }: { title: string; onPick: () => void; children: ReactNode }) => (
   <button
     type="button"
-    className="block border-0 bg-transparent p-0 transition-transform hover:-translate-y-[3px]"
+    className="pick-card block transition-transform hover:-translate-y-[3px]"
     title={title}
     onClick={onPick}
   >

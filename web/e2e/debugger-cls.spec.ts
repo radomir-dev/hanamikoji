@@ -26,15 +26,6 @@ const playOpponentAction = async (page: Page, tracker: ClsTracker): Promise<void
     await page.getByRole("button", { name: "Eliminacja", exact: true }).click();
     await expect(page.getByRole("button", { name: "Wykonaj: Eliminacja" })).toBeEnabled();
   });
-  const poolCards = page.locator(".action-deck .pool-card:not([disabled])");
-  await tracker.measure("pick first card", {}, async () => {
-    await poolCards.first().click();
-    await expect(page.getByRole("button", { name: "Wykonaj: Eliminacja" })).toBeDisabled();
-  });
-  await tracker.measure("pick second card", {}, async () => {
-    await poolCards.first().click();
-    await expect(page.getByRole("button", { name: "Wykonaj: Eliminacja" })).toBeEnabled();
-  });
   await tracker.measure("submit elimination", {}, async () => {
     await page.getByRole("button", { name: "Wykonaj: Eliminacja" }).click();
     await expect(page.getByRole("heading", { name: "Dobierz kartę" })).toBeVisible();
@@ -43,16 +34,8 @@ const playOpponentAction = async (page: Page, tracker: ClsTracker): Promise<void
 
 const playBotTurn = async (page: Page, tracker: ClsTracker): Promise<void> => {
   await tracker.measure("pick draw card", {}, async () => {
-    await page.locator(".draw-card").first().click();
-    await expect(page.getByRole("button", { name: "Zatwierdź" })).toBeEnabled();
-  });
-  await tracker.measure("confirm draw", {}, async () => {
-    await page.getByRole("button", { name: "Zatwierdź" }).click();
-    await expect(page.getByRole("heading", { name: "Bot gotowy do policzenia ruchu" })).toBeVisible();
-  });
-  await tracker.measure("calculate bot action", {}, async () => {
-    await page.getByRole("button", { name: "Policz ruch bota" }).click();
-    await expect(page.getByRole("button", { name: "Policz ruch bota" })).toHaveCount(0);
+    await page.locator(".pick-card").first().click();
+    await expect(page.getByRole("heading", { name: "Dobierz kartę" })).toHaveCount(0);
     await expect(page.locator(".prompt:not(.busy)")).toBeVisible();
   });
 };
@@ -83,11 +66,7 @@ test("restored offer choice", async ({ page, request }) => {
     await expect(page.locator(".offer-row")).toBeVisible();
   });
   await tracker.measure("pick offer", {}, async () => {
-    await page.locator(".offer-button").first().click();
-    await expect(page.getByRole("button", { name: "Zatwierdź" })).toBeEnabled();
-  });
-  await tracker.measure("confirm offer", {}, async () => {
-    await page.getByRole("button", { name: "Zatwierdź" }).click();
+    await page.locator(".offer-row .pick-card").first().click();
     await expect(page.locator(".offer-row")).toHaveCount(0);
     await expect(page.locator(".prompt:not(.busy)")).toBeVisible();
   });

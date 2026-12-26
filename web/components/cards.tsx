@@ -23,6 +23,7 @@ export interface CardFaceProps {
 export interface CardStackProps {
   cards?: readonly (number | null | undefined)[];
   size?: CardSize;
+  nowrap?: boolean;
 }
 
 export type ActionKey = "secret" | "trade_off" | "gift" | "competition";
@@ -89,7 +90,7 @@ const SIZE_CLASS: Record<CardSize, string> = {
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
 const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
 const FACE_BASE =
-  "relative inline-flex aspect-[2/3] max-w-full shrink-0 flex-col items-center justify-between align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
+  "relative inline-flex aspect-[2/3] max-w-full overflow-hidden shrink-0 flex-col items-center justify-between align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
 const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => (
   <span
@@ -120,19 +121,19 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
       title={title}
     >
       <span className="pt-[6%] leading-none">{info.value}</span>
-      {size === "sm" ? null : <Icon className="size-1/2" strokeWidth={1.6} aria-hidden="true" />}
+      {size === "sm" ? null : <Icon className="aspect-square h-auto w-1/2" strokeWidth={1.6} aria-hidden="true" />}
       <span className="rotate-180 pb-[6%] leading-none">{size === "sm" ? null : info.value}</span>
     </span>
   );
 };
 
-export const CardStack = ({ cards, size = "sm" }: CardStackProps) => {
+export const CardStack = ({ cards, size = "sm", nowrap = false }: CardStackProps) => {
   if (!cards || cards.length === 0) {
     return <span className="text-text-2 opacity-65">—</span>;
   }
   const sorted = [...cards].toSorted((a, b) => (a ?? -1) - (b ?? -1));
   return (
-    <span className="inline-flex flex-wrap items-center gap-1 align-middle">
+    <span className={cn("inline-flex items-center gap-1 align-middle", nowrap ? "flex-nowrap gap-0.5" : "flex-wrap")}>
       {sorted.map((card, index) => (
         <CardFace key={index} card={card} size={size} />
       ))}

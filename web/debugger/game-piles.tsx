@@ -15,7 +15,7 @@ const PILE_WIDTH: Record<PileKind, string> = {
 };
 
 const UnknownCards = ({ count }: { count: number }) => (
-  <CardStack cards={Array.from({ length: count }, () => null)} size="sm" />
+  <CardStack cards={Array.from({ length: count }, () => null)} size="sm" nowrap />
 );
 
 const SecretContent = ({ card, unknown }: { card: Card | null; unknown?: boolean }) => {
@@ -105,7 +105,7 @@ export const BotPiles = ({ session }: { session: SessionSnapshot }) => (
       <DiscardContent session={session} side="bot" />
     </Pile>
     <Pile label="Ręka bota" kind="hand">
-      <CardStack cards={session.hands.bot} size="sm" />
+      <CardStack cards={session.hands.bot} size="sm" nowrap />
     </Pile>
   </div>
 );
