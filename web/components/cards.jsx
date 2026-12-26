@@ -32,40 +32,45 @@ export function cardName(card, cards) {
   return `${info.color} gejsza · ${info.item} · ${info.value} pkt`;
 }
 
-export function CardFace({ card, cards, tiny = false, muted = false, mini = false }) {
-  const info = card === null || card === undefined ? null : cards ? cards[card] : CARD_INFO[card];
+function cardInfo(card, cards) {
+  return card === null || card === undefined ? null : cards ? cards[card] : CARD_INFO[card];
+}
+
+function faceClass(card, info, { tiny, mini, muted }) {
   const base = ["card-face"];
   if (tiny) base.push("tiny");
   if (mini) base.push("mini");
   if (!info) {
     base.push("card-unknown");
-    const label = "Karta nieznana";
-    if (mini)
-      return (
-        <span className={base.join(" ")} role="img" aria-label={label} title={label}>
-          <span className="card-mini-num">?</span>
-        </span>
-      );
-    return (
-      <span className={base.join(" ")} role="img" aria-label={label} title={label}>
-        <span className="card-num">?</span>
-        <span className="card-pts">ukryta</span>
-      </span>
-    );
+    return base.join(" ");
   }
   base.push(`card-${card}`);
   if (muted) base.push("muted");
-  const title = cardName(card, cards);
-  if (mini) {
-    return (
-      <span className={base.join(" ")} role="img" aria-label={title} title={title}>
-        <span className="card-mini-num">{info.value}</span>
-      </span>
-    );
-  }
+  return base.join(" ");
+}
+
+function UnknownFace({ className, mini }) {
+  const label = "Karta nieznana";
+  return (
+    <span className={className} role="img" aria-label={label} title={label}>
+      {mini ? <span className="card-mini-num">?</span> : <span className="card-num">?</span>}
+      {mini ? null : <span className="card-pts">ukryta</span>}
+    </span>
+  );
+}
+
+function MiniFace({ className, info, title }) {
+  return (
+    <span className={className} role="img" aria-label={title} title={title}>
+      <span className="card-mini-num">{info.value}</span>
+    </span>
+  );
+}
+
+function KnownFace({ className, card, cards, info, title }) {
   const flag = cards ? CARD_INFO[card]?.flag || "" : info.flag;
   return (
-    <span className={base.join(" ")} role="img" aria-label={title} title={title}>
+    <span className={className} role="img" aria-label={title} title={title}>
       <span className="flag">
         <b>{info.value}</b>
         <i lang="zh-Hant">{flag}</i>
@@ -75,6 +80,15 @@ export function CardFace({ card, cards, tiny = false, muted = false, mini = fals
       </span>
     </span>
   );
+}
+
+export function CardFace({ card, cards, tiny = false, muted = false, mini = false }) {
+  const info = cardInfo(card, cards);
+  const className = faceClass(card, info, { tiny, mini, muted });
+  if (!info) return <UnknownFace className={className} mini={mini} />;
+  const title = cardName(card, cards);
+  if (mini) return <MiniFace className={className} info={info} title={title} />;
+  return <KnownFace className={className} card={card} cards={cards} info={info} title={title} />;
 }
 
 export function CardStack({ cards, tiny = true, mini = false }) {

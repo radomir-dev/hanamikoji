@@ -116,72 +116,67 @@ function Pile({ label, count = "", extra = "", children }) {
   );
 }
 
+function SeatIdentity({ side, session }) {
+  const seat = side === "human" ? 0 : 1;
+  return (
+    <div className="seat-identity">
+      <span className="seat-name">{SEAT_NAMES[side]}</span>
+      <div className="seat-identity-main">
+        <div className="seat-score">
+          <strong>{session.score[seat]}</strong>
+          <span>pkt</span>
+          <em>{session.geishas[seat]} gejsze</em>
+        </div>
+        <div className="tokens">
+          <UsedActions side={side} used={session.used[side]} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HumanPiles({ session }) {
+  const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
+  const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
+  const handCount = session.hand_counts.human;
+  return (
+    <div className="piles">
+      <Pile label="Sekret" count={`${secretCount}/1`} extra="secret-pile">
+        <SecretContent card={session.secrets.human} unknown={session.unknown.secret} />
+      </Pile>
+      <Pile label="Odrzucone" count={`${discardCount}/2`} extra="discard-pile">
+        <DiscardContent session={session} side="human" />
+      </Pile>
+      <Pile label="Ręka" count={cardCountLabel(handCount)} extra="hand-pile">
+        {handCount ? <UnknownCards count={handCount} /> : <span className="empty">—</span>}
+      </Pile>
+    </div>
+  );
+}
+
+function BotPiles({ session }) {
+  return (
+    <div className="piles">
+      <Pile label="Sekret" extra="secret-pile">
+        <SecretContent card={session.secrets.bot} />
+      </Pile>
+      <Pile label="Odrzucone" extra="discard-pile">
+        <DiscardContent session={session} side="bot" />
+      </Pile>
+      <Pile label="Ręka bota" extra="hand-pile">
+        <CardStack cards={session.hands.bot} mini />
+      </Pile>
+    </div>
+  );
+}
+
 function SeatZone({ side, session }) {
   const seat = side === "human" ? 0 : 1;
-  const name = SEAT_NAMES[side];
   const active = session.active_player === seat ? " active" : "";
-  if (side === "human") {
-    const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
-    const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
-    return (
-      <section className={`seat-zone ${side}${active}`} aria-label={name}>
-        <div className="seat-identity">
-          <span className="seat-name">{name}</span>
-          <div className="seat-identity-main">
-            <div className="seat-score">
-              <strong>{session.score[seat]}</strong>
-              <span>pkt</span>
-              <em>{session.geishas[seat]} gejsze</em>
-            </div>
-            <div className="tokens">
-              <UsedActions side={side} used={session.used[side]} />
-            </div>
-          </div>
-        </div>
-        <div className="piles">
-          <Pile label="Sekret" count={`${secretCount}/1`} extra="secret-pile">
-            <SecretContent card={session.secrets.human} unknown={session.unknown.secret} />
-          </Pile>
-          <Pile label="Odrzucone" count={`${discardCount}/2`} extra="discard-pile">
-            <DiscardContent session={session} side="human" />
-          </Pile>
-          <Pile label="Ręka" count={cardCountLabel(session.hand_counts.human)} extra="hand-pile">
-            {session.hand_counts.human ? (
-              <UnknownCards count={session.hand_counts.human} />
-            ) : (
-              <span className="empty">—</span>
-            )}
-          </Pile>
-        </div>
-      </section>
-    );
-  }
   return (
-    <section className={`seat-zone ${side}${active}`} aria-label={name}>
-      <div className="seat-identity">
-        <span className="seat-name">{name}</span>
-        <div className="seat-identity-main">
-          <div className="seat-score">
-            <strong>{session.score[seat]}</strong>
-            <span>pkt</span>
-            <em>{session.geishas[seat]} gejsze</em>
-          </div>
-          <div className="tokens">
-            <UsedActions side={side} used={session.used[side]} />
-          </div>
-        </div>
-      </div>
-      <div className="piles">
-        <Pile label="Sekret" extra="secret-pile">
-          <SecretContent card={session.secrets.bot} />
-        </Pile>
-        <Pile label="Odrzucone" extra="discard-pile">
-          <DiscardContent session={session} side="bot" />
-        </Pile>
-        <Pile label="Ręka bota" extra="hand-pile">
-          <CardStack cards={session.hands.bot} mini />
-        </Pile>
-      </div>
+    <section className={`seat-zone ${side}${active}`} aria-label={SEAT_NAMES[side]}>
+      <SeatIdentity side={side} session={session} />
+      {side === "human" ? <HumanPiles session={session} /> : <BotPiles session={session} />}
     </section>
   );
 }

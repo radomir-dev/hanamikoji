@@ -8,6 +8,33 @@ export const KIND_LABELS = {
   score: "rozliczenie",
 };
 
+function cardList(cards, name) {
+  return cards.map(name).join(", ");
+}
+
+function actionText(action, knows, name) {
+  if (action.action === "gift") return `Kompromis: ${cardList(action.cards, name)}.`;
+  if (action.action === "competition") {
+    const groups = action.groups.map((group) => `[${cardList(group, name)}]`).join(" albo ");
+    return `Podwójny Podarunek: ${groups}.`;
+  }
+  if (action.action === "secret") {
+    return knows ? `Sekret: ${name(action.card)}.` : "Sekret: karta ukryta przed przeciwnikiem.";
+  }
+  return knows ? `Eliminacja: ${cardList(action.cards, name)}.` : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
+}
+
+function scoreStep(step, data, names, name) {
+  const secrets = step.revealed_secrets || [];
+  const secretText = secrets.map((card, seat) => `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
+  return {
+    title: "Ujawnienie sekretów i rozliczenie rundy",
+    detail:
+      `Sekrety: ${secretText}. Wynik: ${names[data.players[0].id]} ${step.after.truth.score[0]} pkt, ` +
+      `${names[data.players[1].id]} ${step.after.truth.score[1]} pkt.`,
+  };
+}
+
 export function describeStep(step, selection, data, names) {
   const actor = names[step.actor] || "—";
   const knows = selection === "truth" || selection === step.actor;
@@ -23,34 +50,13 @@ export function describeStep(step, selection, data, names) {
     return { title: `Dobranie: ${actor}`, detail: `${actor} dobiera kartę.${card}` };
   }
   if (step.kind === "action") {
-    const action = step.action;
-    let text;
-    if (action.action === "gift") {
-      text = `Kompromis: ${action.cards.map(name).join(", ")}.`;
-    } else if (action.action === "competition") {
-      const groups = action.groups.map((group) => `[${group.map(name).join(", ")}]`).join(" albo ");
-      text = `Podwójny Podarunek: ${groups}.`;
-    } else if (action.action === "secret") {
-      text = knows ? `Sekret: ${name(action.card)}.` : "Sekret: karta ukryta przed przeciwnikiem.";
-    } else {
-      text = knows
-        ? `Eliminacja: ${action.cards.map(name).join(", ")}.`
-        : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
-    }
-    return { title: `Akcja: ${actor}`, detail: `${actor} wykonuje akcję. ${text}` };
+    return { title: `Akcja: ${actor}`, detail: `${actor} wykonuje akcję. ${actionText(step.action, knows, name)}` };
   }
   if (step.kind === "response") {
-    const cards = step.chosen_cards.map(name).join(", ");
+    const cards = cardList(step.chosen_cards, name);
     return { title: `Odpowiedź: ${actor}`, detail: `${actor} odpowiada na ofertę i wybiera: ${cards}.` };
   }
-  const secrets = step.revealed_secrets || [];
-  const secretText = secrets.map((card, seat) => `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
-  return {
-    title: "Ujawnienie sekretów i rozliczenie rundy",
-    detail:
-      `Sekrety: ${secretText}. Wynik: ${names[data.players[0].id]} ${step.after.truth.score[0]} pkt, ` +
-      `${names[data.players[1].id]} ${step.after.truth.score[1]} pkt.`,
-  };
+  return scoreStep(step, data, names, name);
 }
 
 export function stepLabel(step, data, names) {

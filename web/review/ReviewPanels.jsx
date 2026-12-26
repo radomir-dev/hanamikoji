@@ -34,91 +34,120 @@ function signed(value) {
   return `${number > 0 ? "+" : ""}${number.toFixed(1)} p.p.`;
 }
 
+function EvalHead({ decision, verdict }) {
+  return (
+    <div className="eval-head">
+      <div>
+        <span className="eyebrow">Ewaluator · krok {decision.step_index}</span>
+        <h2>Ocena ruchu</h2>
+      </div>
+      <span className="verdict-badge">{verdict}</span>
+    </div>
+  );
+}
+
+function EvalStats({ decision, data }) {
+  return (
+    <div className="eval-stats">
+      <div>
+        <span className="eval-label">Ruch faktyczny</span>
+        <strong>{percent(decision.actual_win_probability)}</strong>
+        <span className="eval-move">{moveLabel(decision.actual_move, data)}</span>
+      </div>
+      <div>
+        <span className="eval-label">Najlepszy znaleziony</span>
+        <strong>{percent(decision.best_win_probability)}</strong>
+        <span className="eval-move">{moveLabel(decision.best_move, data)}</span>
+      </div>
+      <div>
+        <span className="eval-label">Różnica</span>
+        <strong>{signed(decision.delta_pp)}</strong>
+        <span className="eval-move">±{Number(decision.paired_stderr_pp).toFixed(1)} p.p. (błąd pary)</span>
+      </div>
+    </div>
+  );
+}
+
+function EvalTop({ decision, data, top }) {
+  return (
+    <details className="eval-top">
+      <summary>Pozostałe najlepsze ruchy i szczegóły</summary>
+      <ul>
+        {top.map((entry, index) => (
+          <li key={index}>
+            <span>{moveLabel(entry.move, data)}</span>
+            <strong>{percent(entry.win_probability)}</strong>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">
+        Średnia z legalnych ruchów: {percent(decision.average_win_probability)} (faktyczny{" "}
+        {signed(decision.vs_average_pp)}). Monte Carlo: {decision.samples} światów × {decision.rollouts} losowych
+        rozegrań, {decision.candidates} legalnych ruchów. To szacunek, nie dowód gwarantowanej wygranej.
+      </p>
+    </details>
+  );
+}
+
 export function Evaluation({ decision, data }) {
   if (!decision) return null;
   const verdict = VERDICTS[decision.verdict] || decision.verdict;
   const top = (decision.top || []).slice(0, 5);
   return (
     <section className={`evaluation verdict-${decision.verdict}`}>
-      <div className="eval-head">
-        <div>
-          <span className="eyebrow">Ewaluator · krok {decision.step_index}</span>
-          <h2>Ocena ruchu</h2>
-        </div>
-        <span className="verdict-badge">{verdict}</span>
-      </div>
-      <div className="eval-stats">
-        <div>
-          <span className="eval-label">Ruch faktyczny</span>
-          <strong>{percent(decision.actual_win_probability)}</strong>
-          <span className="eval-move">{moveLabel(decision.actual_move, data)}</span>
-        </div>
-        <div>
-          <span className="eval-label">Najlepszy znaleziony</span>
-          <strong>{percent(decision.best_win_probability)}</strong>
-          <span className="eval-move">{moveLabel(decision.best_move, data)}</span>
-        </div>
-        <div>
-          <span className="eval-label">Różnica</span>
-          <strong>{signed(decision.delta_pp)}</strong>
-          <span className="eval-move">±{Number(decision.paired_stderr_pp).toFixed(1)} p.p. (błąd pary)</span>
-        </div>
-      </div>
-      <details className="eval-top">
-        <summary>Pozostałe najlepsze ruchy i szczegóły</summary>
-        <ul>
-          {top.map((entry, index) => (
-            <li key={index}>
-              <span>{moveLabel(entry.move, data)}</span>
-              <strong>{percent(entry.win_probability)}</strong>
-            </li>
-          ))}
-        </ul>
-        <p className="muted">
-          Średnia z legalnych ruchów: {percent(decision.average_win_probability)} (faktyczny{" "}
-          {signed(decision.vs_average_pp)}). Monte Carlo: {decision.samples} światów × {decision.rollouts} losowych
-          rozegrań, {decision.candidates} legalnych ruchów. To szacunek, nie dowód gwarantowanej wygranej.
-        </p>
-      </details>
+      <EvalHead decision={decision} verdict={verdict} />
+      <EvalStats decision={decision} data={data} />
+      <EvalTop decision={decision} data={data} top={top} />
     </section>
   );
 }
 
-export function Knowledge({ projected, selection, data, names }) {
-  if (projected.truth) {
-    return (
-      <section className="knowledge">
-        <h2>Pełna prawda</h2>
-        <p className="muted">
-          Widok wszystkich kart z logu — tylko do oceny po fakcie. Przełącz na widok gracza, aby zobaczyć wyłącznie to,
-          co on wiedział.
-        </p>
-      </section>
-    );
-  }
-  const playerName = names[selection];
+function TruthKnowledge() {
+  return (
+    <section className="knowledge">
+      <h2>Pełna prawda</h2>
+      <p className="muted">
+        Widok wszystkich kart z logu — tylko do oceny po fakcie. Przełącz na widok gracza, aby zobaczyć wyłącznie to, co
+        on wiedział.
+      </p>
+    </section>
+  );
+}
+
+function UnseenGrid({ data, unseen }) {
+  return (
+    <div className="unseen-grid" title="Liczba nieznanych kopii każdej karty">
+      {data.cards.map((_, card) => (
+        <span key={card} className={`unseen-item card-${card}`}>
+          <CardFace card={card} cards={data.cards} tiny />
+          <span className="unseen-count">×{unseen[card] ?? 0}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PlayerKnowledge({ projected, selection, data, names }) {
   const unseen = projected.unseen || [];
   const other = projected.otherSeat;
   const hidden = projected.opponentHidden || { secret: false, discards: 0 };
   const totalUnseen = unseen.reduce((sum, count) => sum + count, 0);
   return (
     <section className="knowledge">
-      <h2>Co wiedział {playerName}</h2>
+      <h2>Co wiedział {names[selection]}</h2>
       <p className="muted">
         Nieznane karty: {totalUnseen} (ręka przeciwnika: {projected.handCounts[other]}, ukryty sekret:{" "}
         {hidden.secret ? 1 : 0}, odrzucone przeciwnika: {hidden.discards}, talia: {projected.deckRemaining}, pudełko:
         1).
       </p>
-      <div className="unseen-grid" title="Liczba nieznanych kopii każdej karty">
-        {data.cards.map((_, card) => (
-          <span key={card} className={`unseen-item card-${card}`}>
-            <CardFace card={card} cards={data.cards} tiny />
-            <span className="unseen-count">×{unseen[card] ?? 0}</span>
-          </span>
-        ))}
-      </div>
+      <UnseenGrid data={data} unseen={unseen} />
     </section>
   );
+}
+
+export function Knowledge({ projected, selection, data, names }) {
+  if (projected.truth) return <TruthKnowledge />;
+  return <PlayerKnowledge projected={projected} selection={selection} data={data} names={names} />;
 }
 
 export function StepList({ data, names, index, onStep }) {
