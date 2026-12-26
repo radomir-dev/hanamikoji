@@ -149,7 +149,7 @@ export const CardStack = ({ cards, size = "sm", nowrap = false }: CardStackProps
   }
   const sorted = [...cards].toSorted((a, b) => (a ?? -1) - (b ?? -1));
   return (
-    <span className={cn("inline-flex items-center gap-1 align-middle", nowrap ? "flex-nowrap gap-0.5" : "flex-wrap")}>
+    <span className={cn("inline-flex items-center gap-1 align-middle", nowrap ? "flex-nowrap" : "flex-wrap")}>
       {sorted.map((card, index) => (
         <CardFace key={index} card={card} size={size} />
       ))}

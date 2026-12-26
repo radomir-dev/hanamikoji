@@ -78,7 +78,7 @@ const Pile = ({
   >
     <span className="mb-1.5 flex items-center justify-between gap-1.5 text-[9.5px] font-bold tracking-[0.09em] text-text-2 uppercase">
       <span>{label}</span>
-      <span className="rounded-full bg-surface px-1.5 py-px font-mono text-[10px] font-bold tracking-normal text-foreground">
+      <span className="inline-flex items-center justify-center rounded-full bg-surface px-1.5 py-[3px] font-mono text-[10px] leading-none font-bold tracking-normal text-foreground">
         {count}
       </span>
     </span>
