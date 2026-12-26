@@ -59,7 +59,7 @@ class DebugUndoTest(unittest.TestCase):
         self.assertEqual(snap["phase"], "bot_action")
         self.assertEqual(snap["log"], [])
         self.assertEqual(snap["history"][0]["cards"], [None])
-        self.assertEqual(snap["notice"], "Cofnięto ostatni krok.")
+        self.assertIsNone(snap["notice"])
         self.assertTrue(snap["can_undo"])
         self.assertEqual(snap["hands"]["human"].count(5), 3)
         self.assertIn(5, snap["hands"]["bot"])

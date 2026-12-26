@@ -57,7 +57,7 @@ class DebuggerHttpTest(unittest.TestCase):
         status, data = self.request("POST", "/api/session/undo", {})
         self.assertEqual(status, 200)
         self.assertEqual(data["session"]["phase"], "human_action")
-        self.assertEqual(data["session"]["notice"], "Cofnięto ostatni krok.")
+        self.assertIsNone(data["session"]["notice"])
         self.assertFalse(data["session"]["can_undo"])
         status, data = self.request("POST", "/api/session/undo", {})
         self.assertEqual(status, 400)

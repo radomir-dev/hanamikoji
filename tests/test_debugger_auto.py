@@ -123,7 +123,7 @@ class DebugAutoTest(unittest.TestCase):
         self.assertIn(6, snap["hands"]["bot"])
         self.assertNotIn("trade_off", snap["used"]["human"])
         self.assertEqual(snap["unknown"]["trade_off"], 0)
-        self.assertEqual(snap["notice"], "Cofnięto ostatni krok.")
+        self.assertIsNone(snap["notice"])
         bot = bot.undo()
         self.addCleanup(bot.close)
         snap = bot.snapshot()

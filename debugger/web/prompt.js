@@ -1,25 +1,26 @@
 import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc } from "./ui.js";
 
 function poolCard(card, badge, attr, disabled, title) {
+  const count = badge ? `<span class="pool-count">${esc(badge)}</span>` : "";
   return `<button type="button" class="pool-card" ${attr} ${disabled ? "disabled" : ""} title="${esc(title)}">` +
-    `${cardFace(card)}<span class="pool-count">${esc(badge)}</span></button>`;
+    `${cardFace(card)}${count}</button>`;
 }
 
 function drawPrompt(session) {
   const counts = Array(7).fill(0);
   session.hands.human.forEach((card) => { counts[card] += 1; });
   const buttons = counts.map((count, card) => count > 0
-    ? poolCard(card, `×${count}`, `data-draw-card="${card}"`, false, `Bot dobiera kartę: ${cardName(card)}`)
+    ? poolCard(card, "", `data-draw-card="${card}"`, false, `Bot dobiera kartę: ${cardName(card)}`)
     : "").join("");
   return `<h2>Tura bota: wybierz kartę, którą dobiera</h2>` +
-    `<p class="prompt-lead">Karta trafi do ręki bota. Ruch policzysz po zatwierdzeniu.</p>` +
     `<div class="pool-grid">${buttons}</div>`;
 }
 
-function botActionPrompt() {
+function botActionPrompt(session) {
   return `<h2>Bot gotowy do policzenia ruchu</h2>` +
     `<p class="prompt-lead">Dobrana karta jest już w ręce bota. Zatwierdź, aby bot policzył swoją akcję.</p>` +
-    `<div class="prompt-actions"><button type="button" class="primary" data-calculate-bot>Policz ruch bota</button></div>`;
+    `<div class="prompt-actions"><button type="button" class="ghost" data-undo ${session.can_undo ? "" : "disabled"}>Cofnij</button>` +
+    `<button type="button" class="primary" data-calculate-bot>Policz ruch bota</button></div>`;
 }
 
 function removeSlots(cards, slots, offset = 0) {
@@ -137,7 +138,7 @@ export function renderPrompt(session, ui) {
   let content = session.notice ? `<p class="prompt-notice" role="status">${esc(session.notice)}</p>` : "";
   let extraClass = "";
   if (session.phase === "bot_draw") content += drawPrompt(session);
-  else if (session.phase === "bot_action") content += botActionPrompt();
+  else if (session.phase === "bot_action") content += botActionPrompt(session);
   else if (session.phase === "human_action") { content += humanActionPrompt(session, ui); extraClass = " action-prompt"; }
   else if (session.phase === "human_choice") content += offerPrompt(session);
   else if (session.phase === "reveal_secret") content += revealPrompt(session);

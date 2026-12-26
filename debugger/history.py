@@ -45,6 +45,4 @@ def undo_session(session: DebugSession) -> DebugSession:
         fresh.notice = "Cofnięto; bot podjął inną decyzję, więc dalsza część historii nie została odtworzona."
     elif diverged:
         fresh.notice = "Cofnięto; bot po restarcie podjął inne decyzje — stan może się różnić od poprzedniego."
-    else:
-        fresh.notice = "Cofnięto ostatni krok."
     return fresh
