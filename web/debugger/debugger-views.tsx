@@ -1,15 +1,13 @@
-import { useState } from "react";
-
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 import type { DebuggerContext } from "./debugger-context.ts";
-import { isActivePhase } from "./debugger-helpers.ts";
 import { TableScene } from "./game-table.tsx";
+import { GameTopbar } from "./game-topbar.tsx";
 import { Prompt } from "./prompt.tsx";
 import { SetupForm } from "./setup-form.tsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
-import type { DebuggerActions, DebuggerHandlers, Phase, SessionSnapshot, UiState } from "./types.ts";
+import type { DebuggerActions, DebuggerHandlers, SessionSnapshot, UiState } from "./types.ts";
 
 export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string; onNewGame: () => void }) => (
   <div className="setup-shell">
@@ -77,78 +75,6 @@ const RoundSetupModal = ({ ctx, actions, session }: RoundSetupModalProps) => (
     </DialogContent>
   </Dialog>
 );
-
-const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => {
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      onCancel();
-    }
-  };
-  return (
-    <Dialog open onOpenChange={handleOpenChange}>
-      <DialogContent showCloseButton={false} aria-modal="true" className="sm:max-w-[440px]">
-        <DialogHeader>
-          <DialogTitle>Porzucić trwającą partię i ustawić nową?</DialogTitle>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel}>
-            Anuluj
-          </Button>
-          <Button onClick={onConfirm}>Nowa gra</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const useNewGameConfirm = (phase: Phase, onNewGame: () => void) => {
-  const [confirming, setConfirming] = useState(false);
-  const handleClick = () => {
-    if (isActivePhase(phase)) {
-      setConfirming(true);
-      return;
-    }
-    onNewGame();
-  };
-  const handleConfirm = () => {
-    setConfirming(false);
-    onNewGame();
-  };
-  const handleCancel = () => {
-    setConfirming(false);
-  };
-  return { confirming, handleCancel, handleClick, handleConfirm };
-};
-
-interface GameTopbarProps {
-  session: SessionSnapshot;
-  phase: Phase;
-  status: string;
-  busy: boolean;
-  handlers: DebuggerHandlers;
-}
-
-const GameTopbar = ({ session, phase, status, busy, handlers }: GameTopbarProps) => {
-  const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(phase, handlers.handleNewGame);
-  return (
-    <header className="topbar">
-      <div className="topbar-right">
-        <span className="round-tag">
-          Runda {session.round} · {session.bot.name}
-          {session.bot.version ? ` v${session.bot.version}` : ""} · limit {session.timeout_s} s
-        </span>
-        <span className={`status-pill phase-${phase}`}>{status}</span>
-        <Button variant="outline" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
-          Cofnij
-        </Button>
-        <Button variant="outline" disabled={busy} onClick={handleClick}>
-          Nowa gra
-        </Button>
-      </div>
-      {confirming ? <ConfirmNewGame onCancel={handleCancel} onConfirm={handleConfirm} /> : null}
-    </header>
-  );
-};
 
 const TableColumn = ({
   session,

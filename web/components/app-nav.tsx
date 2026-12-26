@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 
 import type { RoutePath } from "./routing.ts";
 
+export const NAV_SLOT_ID = "app-nav-slot";
+
 type Navigate = (path: RoutePath) => void;
 
 const onLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, onNavigate: Navigate): void => {
@@ -24,10 +26,7 @@ const BrandLink = ({ onNavigate }: { onNavigate: Navigate }) => (
     }}
   >
     <span className="brand-mark">花</span>
-    <span>
-      <strong>Hanamikoji</strong>
-      <span className="sub">debugger i reviewer</span>
-    </span>
+    <strong>Hanamikoji</strong>
   </a>
 );
 
@@ -70,6 +69,7 @@ const ThemeToggle = ({ onToggle }: { onToggle: () => void }) => (
 export const AppNav = ({ onNavigate, onToggleTheme }: { onNavigate: Navigate; onToggleTheme: () => void }) => (
   <header className="app-nav">
     <BrandLink onNavigate={onNavigate} />
+    <div id={NAV_SLOT_ID} className="app-nav-slot" />
     <RouteTabs onNavigate={onNavigate} />
     <ThemeToggle onToggle={onToggleTheme} />
   </header>

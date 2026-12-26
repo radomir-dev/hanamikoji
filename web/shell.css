@@ -5,6 +5,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scrollbar-gutter: stable; }
 body {
   margin: 0; min-height: 100vh; color: var(--text); font-family: var(--sans); font-size: 14px;
   background:
@@ -38,13 +39,12 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
 }
 .app-brand strong { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.1; }
-.app-brand .sub { display: block; margin-top: 2px; color: var(--text-2); font-size: 11.5px; }
+.app-nav-slot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
 .app-tabs { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 11px; background: var(--raised); }
 .app-tabs a { padding: 7px 15px; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; }
 .app-tabs a:hover:not(.active) { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .app-tabs a.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 @media (max-width: 640px) {
   .app-nav { padding: 12px 12px 2px; gap: 8px 10px; }
-  .app-brand .sub { display: none; }
   .app-tabs a { padding: 6px 11px; font-size: 12px; }
 }
