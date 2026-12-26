@@ -70,6 +70,13 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(bot.phase, "bot_draw")
         bot.choose_draw(5)
         snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_action")
+        self.assertIn(5, snap["hands"]["bot"])
+        self.assertEqual(len(snap["log"]), 1)
+        with self.assertRaises(CommandError):
+            bot.choose_draw(4)
+        bot.calculate_bot_action()
+        snap = bot.snapshot()
         self.assertEqual(snap["phase"], "human_choice")
         self.assertEqual(snap["pending"]["active"], "bot")
         self.assertEqual(snap["pending"]["cards"], [0, 1, 2])
@@ -109,6 +116,8 @@ class DebugSessionTest(DebuggerTestCase):
             ])
             self.assertIsNone(snap["box"][view]["certain"])
         bot.choose_draw(5)
+        self.assertEqual(bot.snapshot()["phase"], "bot_action")
+        bot.calculate_bot_action()
         bot.submit_choice(0)
         bot.submit_action({"action": "trade_off"})
         snap = bot.snapshot()
@@ -116,11 +125,14 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["unknown"]["trade_off"], 2)
         self.assertEqual(snap["discards"]["human"], [])
         bot.choose_draw(5)
+        bot.calculate_bot_action()
         bot.submit_choice(1)
         bot.submit_action({"action": "gift", "cards": [6, 6, 5]})
         bot.choose_draw(6)
+        bot.calculate_bot_action()
         bot.submit_action({"action": "competition", "groups": [[3, 4], [4, 5]]})
         bot.choose_draw(6)
+        bot.calculate_bot_action()
         snap = bot.snapshot()
         self.assertEqual(snap["phase"], "reveal_secret")
         self.assertEqual(snap["marks"], [-1] * 7)
@@ -176,6 +188,8 @@ class DebugSessionTest(DebuggerTestCase):
         bot = self.session(actions=[{"action": "secret", "card": 6}], first_player=1)
         self.assertEqual(bot.phase, "bot_draw")
         bot.choose_draw(5)
+        self.assertEqual(bot.snapshot()["phase"], "bot_action")
+        bot.calculate_bot_action()
         snap = bot.snapshot()
         self.assertEqual(snap["phase"], "error")
         self.assertIn("does not hold enough cards", snap["error"])
@@ -194,6 +208,10 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(bot.snapshot()["hand_counts"]["human"], 6)
         bot.choose_draw(5)
         snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_action")
+        self.assertEqual(snap["hand_counts"]["human"], 6)
+        bot.calculate_bot_action()
+        snap = bot.snapshot()
         self.assertEqual(snap["phase"], "human_action")
         self.assertEqual(snap["hand_counts"]["human"], 7)
 
@@ -210,6 +228,8 @@ class DebuggerFullGameTest(unittest.TestCase):
                 break
             if phase == "bot_draw":
                 bot.choose_draw(snap["hands"]["human"][0])
+            elif phase == "bot_action":
+                bot.calculate_bot_action()
             elif phase == "human_action":
                 bot.submit_action(self._human_action(snap))
             elif phase == "human_choice":

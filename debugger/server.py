@@ -60,6 +60,8 @@ class AppState:
                 session.submit_bot_hand(data.get("cards"))
             elif name == "draw":
                 session.choose_draw(data.get("card"))
+            elif name == "calculate":
+                session.calculate_bot_action()
             elif name == "action":
                 session.submit_action(data.get("action"))
             elif name == "choice":

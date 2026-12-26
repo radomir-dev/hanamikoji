@@ -139,7 +139,7 @@ function addHandCard(card) {
 async function newGame() {
   if (state.busy) return;
   const phase = state.session && state.session.phase;
-  if (["bot_draw", "human_action", "human_choice", "reveal_secret"].includes(phase) &&
+  if (["bot_draw", "bot_action", "human_action", "human_choice", "reveal_secret"].includes(phase) &&
       !window.confirm("Porzucić trwającą partię i ustawić nową?")) return;
   state.busy = true;
   render();
@@ -155,7 +155,7 @@ async function newGame() {
 }
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
-    "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card]," +
+    "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card],[data-calculate-bot]," +
     "[data-choose-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game],[data-theme-toggle]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
@@ -174,7 +174,8 @@ document.addEventListener("click", (event) => {
   else if (data.removeSelected !== undefined) { state.selectedCards.splice(Number(data.removeSelected), 1); render(); }
   else if (data.clearSelection !== undefined) { state.selectedCards = []; render(); }
   else if (data.submitAction !== undefined) submitAction();
-  else if (data.drawCard !== undefined && session && session.phase === "bot_draw") runCommand("draw", { card: Number(data.drawCard) }, "Bot wybiera akcję…");
+  else if (data.drawCard !== undefined && session && session.phase === "bot_draw") runCommand("draw", { card: Number(data.drawCard) }, "Dobieram kartę…");
+  else if (data.calculateBot !== undefined && session && session.phase === "bot_action") runCommand("calculate", {}, "Bot liczy ruch…");
   else if (data.chooseOffer !== undefined && session && session.phase === "human_choice") runCommand("choice", { choice: Number(data.chooseOffer) }, "Przetwarzam ofertę…");
   else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
   else if (data.undo !== undefined) runCommand("undo", {}, "Cofam ostatni krok…", true);

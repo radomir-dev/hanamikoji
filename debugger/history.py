@@ -5,6 +5,7 @@ from .session import CommandError, DebugSession
 
 COMMANDS = {
     "draw": "choose_draw",
+    "calculate": "calculate_bot_action",
     "action": "submit_action",
     "choice": "submit_choice",
     "reveal": "submit_reveal",

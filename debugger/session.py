@@ -30,8 +30,7 @@ class DebugSession:
         self.log: list[dict] = []
         self._next_log_id = 1
         self.commands, self.notice = [], None
-        self._config = {"bot_spec": dict(bot_spec), "cwd": cwd, "hand": list(formatted),
-                        "first_player": first_player, "timeout": timeout}
+        self._config = {"bot_spec": dict(bot_spec), "cwd": cwd, "hand": list(formatted), "first_player": first_player, "timeout": timeout}
         self.game = DebugGame(first_player=first_player)
         try:
             self._launch_bot()
@@ -78,8 +77,7 @@ class DebugSession:
             self.proc = None
     def _finish_game(self) -> None:
         if self.proc is not None:
-            payload = {"winner_seat": self.game.winner, "reason": "normal",
-                       "score": [self.game.score(HUMAN), self.game.score(BOT)]}
+            payload = {"winner_seat": self.game.winner, "reason": "normal", "score": [self.game.score(HUMAN), self.game.score(BOT)]}
             self.proc.finish(payload)
             self.proc = None
     def close(self) -> None:
@@ -87,8 +85,7 @@ class DebugSession:
             self.proc.close()
             self.proc = None
     def _ask_bot(self, kind: str, state: dict, offer: dict | None = None) -> tuple[dict, dict | None]:
-        entry = {"id": self._next_log_id, "kind": kind, "state": state, "offer": offer,
-                 "reply": None, "result": None, "latency_ms": None, "error": None}
+        entry = {"id": self._next_log_id, "kind": kind, "state": state, "offer": offer, "reply": None, "result": None, "latency_ms": None, "error": None}
         self._next_log_id += 1
         self.log.append(entry)
         if self.proc is None:
@@ -129,6 +126,10 @@ class DebugSession:
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("draw", card)
+    def calculate_bot_action(self, _payload: object = None) -> None:
+        if self.phase != "bot_action":
+            raise CommandError("the bot is not waiting to calculate a move")
+        self._record("calculate", None)
         entry, reply = self._ask_bot("choose_action", self.game.view(BOT))
         if reply is None:
             return

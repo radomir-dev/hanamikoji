@@ -119,7 +119,7 @@ function renderBoxPanel(session) {
 export function renderGame(session, ui) {
   const phase = session.phase;
   const bot = session.bot;
-  const status = phase === "bot_draw" && ui.busy ? "Bot myśli" : PHASE_LABELS[phase] || phase;
+  const status = (phase === "bot_draw" || phase === "bot_action") && ui.busy ? "Bot myśli" : PHASE_LABELS[phase] || phase;
   const modal = phase === "setup"
     ? `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${renderSetupForm(ui, true)}</div></div>`
     : "";
