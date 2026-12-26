@@ -36,6 +36,9 @@ h1, h2, h3, p { margin: 0; }
 
 .game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; }
 .setup-shell { max-width: 860px; }
+.setup-card, .log-upload { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px 30px 30px; box-shadow: var(--shadow); }
+.setup-card h1, .log-upload h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }
+.setup-card .eyebrow, .log-upload .eyebrow { display: block; margin-bottom: 8px; font-size: 11px; letter-spacing: 0.16em; }
 .app-nav { display: flex; align-items: center; gap: 14px; max-width: 1460px; margin: 0 auto; padding: 14px 20px 4px; }
 .app-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--text); text-decoration: none; }
 .brand-mark {
@@ -52,5 +55,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 640px) {
   .app-nav { padding: 12px 10px 2px; gap: 8px 10px; }
   .game-shell, .shell, .setup-shell { padding: 12px 10px 30px; }
+  .setup-card, .log-upload { padding: 24px 18px; border-radius: 18px; }
+  .setup-card h1, .log-upload h1 { font-size: 26px; }
   .app-tabs a { padding: 6px 11px; font-size: 12px; }
 }

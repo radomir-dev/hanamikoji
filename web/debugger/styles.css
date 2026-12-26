@@ -38,10 +38,8 @@ h1, h2, p { margin: 0; }
 .bad { color: var(--red-ink); }
 
 /* Ustawienie stołu */
-.setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 34px 38px 36px; box-shadow: var(--shadow); }
-.setup-card.in-modal { border: none; border-radius: 22px; padding: 28px 30px 30px; box-shadow: none; }
+.setup-card.in-modal { border: none; box-shadow: none; }
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 8px; }
-.setup-card h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }
 .setup-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; margin-bottom: 22px; }
 .field-label { display: block; margin-bottom: 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-2); }
 .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); gap: 3px; }
@@ -76,8 +74,6 @@ h1, h2, p { margin: 0; }
 .form-error { margin: 0 0 12px; padding: 9px 11px; border-radius: 9px; background: var(--danger-soft); color: var(--red-ink); font-size: 13px; line-height: 1.45; }
 
 @media (max-width: 640px) {
-  .setup-card { padding: 24px 18px; border-radius: 18px; }
-  .setup-card h1 { font-size: 26px; }
   .setup-fields { grid-template-columns: 1fr; gap: 16px; }
   .card-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hand-slots { grid-template-columns: repeat(6, 1fr); }
