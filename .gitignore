@@ -6,3 +6,4 @@ bots/vendor
 tournament/results/**/replays/
 tournament/results/**/results.json
 tournament/results/latest/
+node_modules/

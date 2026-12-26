@@ -1,0 +1,12 @@
+{
+  "name": "hanamikoji",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:debugger": "vite --config debugger/vite.config.js",
+    "dev:review": "vite --config review/vite.config.js"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
