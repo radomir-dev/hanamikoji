@@ -113,7 +113,7 @@ function offerPrompt(session, ui) {
       `<button type="button" class="offer-button${selected(index)}" data-pick-offer="${index}" aria-pressed="${index === choice}" title="Przyjmij tę kartę">` +
       `${cardFace(card)}<span>Wybierz</span></button>`).join("");
   } else {
-    title = "Bot oferuje Podwójny Podarunek - Co wybiera przeciwnik?";
+    title = "Bot oferuje Podwójny Podarunek - co wybiera przeciwnik?";
     buttons = pending.groups.map((group, index) =>
       `<button type="button" class="offer-button group-offer${selected(index)}" data-pick-offer="${index}" aria-pressed="${index === choice}" title="Przyjmij tę grupę">` +
       `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
