@@ -59,9 +59,14 @@ main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .offer-group { display: inline-flex; }
 .board-row { display: flex; gap: 10px; align-items: stretch; }
 .board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; flex: 1 1 auto; min-width: 0; }
-.geisha { display: flex; flex-direction: column; gap: 5px; min-width: 0; align-items: center; }
-.public-stack { min-height: 42px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; }
-.public-pile { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; }
+.geisha { display: flex; flex-direction: column; gap: 5px; min-width: 0; align-items: center; container-type: inline-size; }
+.public-stack { min-height: 42px; display: flex; align-items: center; justify-content: center; }
+.public-pile { display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: center; min-width: 0; }
+.public-pile .card-face + .card-face { margin-left: 3px; }
+.public-pile .pile-count { flex: none; margin-left: 3px; }
+.public-pile[data-count="3"] .card-face + .card-face { margin-left: min(3px, calc((100cqw - 100px) / 2)); }
+.public-pile[data-count="4"] .card-face + .card-face { margin-left: min(3px, calc((100cqw - 126px) / 3)); }
+.public-pile[data-count="5"] .card-face + .card-face { margin-left: min(3px, calc((100cqw - 152px) / 4)); }
 .side-piles { flex: 0 0 68px; display: flex; flex-direction: column; gap: 7px; }
 .side-pile {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px;

@@ -50,13 +50,17 @@
 .board-wrap { overflow-x: auto; padding: 2px 2px 4px; }
 .right-piles { display: none; }
 .board { display: grid; grid-template-columns: repeat(7, minmax(96px, 1fr)); gap: 8px; min-width: 720px; }
-.geisha-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.geisha-stack { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 66px; padding: 2px 0; }
+.geisha-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; container-type: inline-size; }
+.geisha-stack { display: flex; justify-content: center; align-items: flex-end; gap: 3px; width: 100%; height: 66px; padding: 2px 0; }
 .geisha-stack.bot { align-items: flex-start; }
-.stacked-pile { position: relative; display: block; width: 26px; flex: 0 0 26px; }
-.stacked-card { position: absolute; left: 0; display: block; line-height: 0; }
+.stacked-pile { display: flex; justify-content: center; align-items: center; min-width: 0; }
+.stacked-card { display: block; flex: 0 0 auto; line-height: 0; }
+.stacked-card + .stacked-card { margin-left: 3px; }
+.stacked-pile[data-count="3"] .stacked-card + .stacked-card { margin-left: min(3px, calc((100cqw - 100px) / 2)); }
+.stacked-pile[data-count="4"] .stacked-card + .stacked-card { margin-left: min(3px, calc((100cqw - 126px) / 3)); }
+.stacked-pile[data-count="5"] .stacked-card + .stacked-card { margin-left: min(3px, calc((100cqw - 152px) / 4)); }
 .stacked-card .card-face { box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3); }
-.stack-count { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 1px 5px; margin-bottom: 3px; }
+.stack-count { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 1px 5px; margin-bottom: 3px; }
 .geisha-stack.bot .stack-count { margin-bottom: 0; margin-top: 3px; }
 .deck-area { display: flex; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 150px; padding: 10px 5px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
 .deck-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }

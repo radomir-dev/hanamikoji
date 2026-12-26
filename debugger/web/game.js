@@ -19,10 +19,9 @@ function usedActions(side, used) {
 
 function renderStack(card, count) {
   if (count === 0) return `<span class="empty">—</span>`;
-  const height = 39 + (count - 1) * 5;
-  const faces = Array.from({ length: count }, (_, i) =>
-    `<span class="stacked-card" style="top:${i * 5}px;z-index:${i + 1}">${cardFace(card, { tiny: true })}</span>`).join("");
-  return `<span class="stacked-pile" style="height:${height}px">${faces}</span><span class="stack-count">${count}</span>`;
+  const faces = Array.from({ length: count }, () =>
+    `<span class="stacked-card">${cardFace(card, { tiny: true })}</span>`).join("");
+  return `<span class="stacked-pile" data-count="${count}">${faces}</span><span class="stack-count">${count}</span>`;
 }
 
 function geishaFlag(info, end = false) {

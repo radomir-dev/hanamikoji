@@ -65,7 +65,7 @@ function usedTiles(used, actions, player) {
 function publicStack(count, card, cards) {
   if (!count) return `<span class="empty">—</span>`;
   const faces = Array.from({ length: count }, () => cardFace(card, cards, { tiny: true })).join("");
-  return `<span class="public-pile">${faces}<span class="pile-count">${count}</span></span>`;
+  return `<span class="public-pile" data-count="${count}">${faces}<span class="pile-count">${count}</span></span>`;
 }
 
 export function describeStep(step, selection, data, names) {
