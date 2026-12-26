@@ -1,3 +1,6 @@
+import { createPortal } from "react-dom";
+
+import { NAV_SLOT_ID } from "@/components/app-nav.tsx";
 import { Button } from "@/components/ui/button";
 
 import { UploadPanel } from "./review-upload.tsx";
@@ -27,24 +30,29 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
   );
 };
 
-export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
+const HeaderControls = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
   <>
-    <header className="topbar">
-      <div className="topbar-info">
-        Runda {review.step.round} · krok {review.index + 1} / {review.total}
-      </div>
-      <div className="topbar-nav">
-        <Button variant="outline" onClick={upload.handleToggle}>
-          {upload.open ? "Ukryj wczytywanie" : "Wczytaj log"}
-        </Button>
-        <Button variant="outline" disabled={review.index === 0} onClick={review.handlePrevious}>
-          ← Poprzedni
-        </Button>
-        <Button variant="outline" disabled={review.index === review.total - 1} onClick={review.handleNext}>
-          Następny →
-        </Button>
-      </div>
-    </header>
-    <UploadDrawer upload={upload} />
+    <span className="topbar-info">
+      Runda {review.step.round} · krok {review.index + 1} / {review.total}
+    </span>
+    <Button variant="outline" onClick={upload.handleToggle}>
+      {upload.open ? "Ukryj wczytywanie" : "Wczytaj log"}
+    </Button>
+    <Button variant="outline" disabled={review.index === 0} onClick={review.handlePrevious}>
+      ← Poprzedni
+    </Button>
+    <Button variant="outline" disabled={review.index === review.total - 1} onClick={review.handleNext}>
+      Następny →
+    </Button>
   </>
 );
+
+export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => {
+  const slot = document.querySelector(`#${NAV_SLOT_ID}`);
+  return (
+    <>
+      {slot ? createPortal(<HeaderControls review={review} upload={upload} />, slot) : null}
+      <UploadDrawer upload={upload} />
+    </>
+  );
+};
