@@ -82,22 +82,22 @@ const cardInfo = (card: number | null | undefined, cards?: readonly CardInfo[]):
 
 const SIZE_CLASS: Record<CardSize, string> = {
   sm: "w-[26px] rounded text-[13px]",
-  md: "w-11 rounded-md text-lg",
-  lg: "w-[72px] rounded-lg text-3xl",
-  xl: "w-[104px] rounded-xl text-5xl",
-  fill: "w-full rounded-lg text-3xl",
+  md: "w-11 rounded-md",
+  lg: "w-[72px] rounded-lg",
+  xl: "w-[104px] rounded-xl",
+  fill: "w-full rounded-lg",
 };
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
 const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
 const FACE_BASE =
-  "relative inline-flex aspect-[2/3] max-w-full overflow-hidden shrink-0 flex-col items-center justify-between align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
+  "relative inline-flex aspect-[2/3] max-w-full overflow-hidden shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
 const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => (
   <span
     className={cn(
       FACE_BASE,
       SIZE_CLASS[size],
-      "justify-center border border-dashed border-line bg-raised text-text-2 shadow-none",
+      "items-center justify-center border border-dashed border-line bg-raised text-text-2 shadow-none",
       className
     )}
     aria-label="Karta nieznana"
@@ -114,18 +114,34 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   }
   const Icon = CARD_ICONS[card] ?? Flower;
   const title = cardName(card, cards);
+  const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
+  if (size === "sm") {
+    return (
+      <span className={cn(classes, "items-center justify-center")} aria-label={title} title={title}>
+        {info.value}
+      </span>
+    );
+  }
   return (
-    <span
-      className={cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className)}
-      aria-label={title}
-      title={title}
-    >
-      <span className="pt-[6%] leading-none">{info.value}</span>
-      {size === "sm" ? null : <Icon className="aspect-square h-auto w-1/2" strokeWidth={1.6} aria-hidden="true" />}
-      <span className="rotate-180 pb-[6%] leading-none">{size === "sm" ? null : info.value}</span>
+    <span className={cn(classes, "@container")} aria-label={title} title={title}>
+      <Corner value={info.value} Icon={Icon} className="left-0" />
+      <Corner value={info.value} Icon={Icon} className="right-0 rotate-180" />
     </span>
   );
 };
+
+const Corner = ({ value, Icon, className }: { value: number; Icon: LucideIcon; className: string }) => (
+  <span
+    className={cn(
+      "absolute inset-y-0 flex w-[26cqw] flex-col items-center gap-[5cqw] bg-black pt-[5cqw] text-white",
+      className
+    )}
+    aria-hidden="true"
+  >
+    <span className="text-[19cqw] leading-none">{value}</span>
+    <Icon className="size-[17cqw]" strokeWidth={1.8} />
+  </span>
+);
 
 export const CardStack = ({ cards, size = "sm", nowrap = false }: CardStackProps) => {
   if (!cards || cards.length === 0) {
