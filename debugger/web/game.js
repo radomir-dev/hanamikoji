@@ -91,8 +91,9 @@ function renderSeatZone(side, session) {
       pile("Ręka bota", cardStack(session.hands.bot, { mini: true }), "", "hand-pile");
   return `<section class="seat-zone ${side}${active}" aria-label="${name}">` +
     `<div class="seat-identity"><span class="seat-name">${name}</span>` +
+    `<div class="seat-identity-main">` +
     `<div class="seat-score"><strong>${session.score[seat]}</strong><span>pkt</span><em>${session.geishas[seat]} gejsze</em></div>` +
-    `<div class="tokens">${usedActions(side, session.used[side])}</div></div>` +
+    `<div class="tokens">${usedActions(side, session.used[side])}</div></div></div>` +
     `<div class="piles">${piles}</div></section>`;
 }
 
@@ -124,7 +125,7 @@ function renderBoxPanel(session) {
 export function renderGame(session, ui) {
   const phase = session.phase;
   const bot = session.bot;
-  const status = phase === "bot_draw" && ui.busy ? "Bot myśli" : PHASE_LABELS[phase] || phase;
+  const status = (phase === "bot_draw" || phase === "bot_action") && ui.busy ? "Bot myśli" : PHASE_LABELS[phase] || phase;
   const modal = phase === "setup"
     ? `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${renderSetupForm(ui, true)}</div></div>`
     : "";

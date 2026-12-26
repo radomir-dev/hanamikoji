@@ -30,6 +30,7 @@ export const ACTION_ORDER = ["secret", "trade_off", "gift", "competition"];
 export const PHASE_LABELS = {
   setup: "Nowa runda",
   bot_draw: "Tura bota",
+  bot_action: "Bot gotowy",
   human_action: "Tura przeciwnika",
   human_choice: "Odpowiedz na ofertę",
   reveal_secret: "Ujawnij Sekret",
