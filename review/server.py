@@ -26,7 +26,7 @@ ACTIONS = [
 ]
 
 
-def payload_for(log: dict, hero: str) -> dict:
+def payload_for(log: dict, hero: str, evaluation: dict | None = None) -> dict:
     return {
         "players": log["players"],
         "hero": hero,
@@ -35,11 +35,13 @@ def payload_for(log: dict, hero: str) -> dict:
         "rounds": log["rounds"],
         "steps": log["steps"],
         "final": log["final"],
+        "evaluation": evaluation,
     }
 
 
-def make_server(log: dict, hero: str, host: str, port: int) -> ThreadingHTTPServer:
-    payload = payload_for(log, hero)
+def make_server(log: dict, hero: str, host: str, port: int,
+                evaluation: dict | None = None) -> ThreadingHTTPServer:
+    payload = payload_for(log, hero, evaluation)
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
     class Handler(BaseHTTPRequestHandler):

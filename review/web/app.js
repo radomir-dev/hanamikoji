@@ -1,6 +1,7 @@
 import {
   KIND_LABELS, describeStep, esc, renderBoard, renderKnowledge, renderSeat, stepLabel,
 } from "./ui.js";
+import { renderEvaluation } from "./evaluation.js";
 
 const app = document.getElementById("app");
 const state = { data: null, index: 0, selection: null, mode: null, error: "" };
@@ -112,6 +113,9 @@ function render() {
   const opponentSeat = 1 - heroSeat;
   const activeSeat = step.actor ? data.players.findIndex((player) => player.id === step.actor) : -1;
   const stateLabel = appliedMode === "before" ? "Stan przed krokiem" : "Stan po kroku";
+  const evaluations = Object.fromEntries(
+    ((data.evaluation && data.evaluation.decisions) || []).map((entry) => [entry.step_index, entry]),
+  );
 
   app.innerHTML = `<div class="shell">` +
     `<header class="topbar"><div class="brand"><span class="brand-mark">花</span><div>` +
@@ -132,7 +136,8 @@ function render() {
     `<div class="table-middle">${pendingHtml(projected.pending, data, names)}` +
     renderBoard(projected, data, heroSeat, opponentSeat, names) + `</div>` +
     renderSeat(heroSeat, projected, data, names, activeSeat === heroSeat) +
-    `</section>` + renderKnowledge(projected, state.selection, data, names) +
+    `</section>` + renderEvaluation(evaluations[step.index], data) +
+    renderKnowledge(projected, state.selection, data, names) +
     `</main><aside class="sidebar"><h2>Kroki</h2><div class="step-list">${renderStepList(data, names)}</div></aside></div></div>`;
 }
 
