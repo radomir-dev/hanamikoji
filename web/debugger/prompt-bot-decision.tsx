@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 
 import { ACTIONS, CardFace } from "../components/cards.tsx";
@@ -90,6 +92,24 @@ const DecisionBody = ({ decision, offer }: { decision: BotDecision; offer: Offer
   return <ChoiceDecision decision={decision} offer={offer} />;
 };
 
+const COUNTDOWN_SECONDS = 5;
+
+const ContinueButton = ({ onContinue }: { onContinue: () => void }) => {
+  const [left, setLeft] = useState(COUNTDOWN_SECONDS);
+  useEffect(() => {
+    if (left === 0) {
+      onContinue();
+    }
+    const timer = setTimeout(() => {
+      setLeft((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [left]);
+  return <Button onClick={onContinue}>Dalej ({left})</Button>;
+};
+
 export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {
   const decision = session.bot_decision;
   if (decision === null) {
@@ -99,10 +119,7 @@ export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {
     <>
       <DecisionBody decision={decision} offer={session.pending} />
       <div className="prompt-actions">
-        <Button disabled={!session.can_undo} variant="outline" onClick={handlers.handleUndo}>
-          Cofnij
-        </Button>
-        <Button onClick={handlers.handleConfirmBotDecision}>Dalej</Button>
+        <ContinueButton key={session.state} onContinue={handlers.handleConfirmBotDecision} />
       </div>
     </>
   );

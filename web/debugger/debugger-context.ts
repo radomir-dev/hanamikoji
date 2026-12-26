@@ -36,10 +36,6 @@ export interface DebuggerQuery {
   setActionParam: StringSetter;
   cardsParam: string;
   setCardsParam: DefaultStringSetter;
-  offerParam: number | null;
-  setOfferParam: IntegerSetter;
-  drawParam: number | null;
-  setDrawParam: IntegerSetter;
 }
 
 export interface DebuggerDerivedState {

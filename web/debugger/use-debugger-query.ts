@@ -9,8 +9,6 @@ export const useDebuggerQuery = (): DebuggerQuery => {
   const [setupHandParam, setSetupHandParam] = useQueryState("setupHand", parseAsString.withDefault(""));
   const [actionParam, setActionParam] = useQueryState("action", parseAsString);
   const [cardsParam, setCardsParam] = useQueryState("cards", parseAsString.withDefault(""));
-  const [offerParam, setOfferParam] = useQueryState("offer", parseAsInteger);
-  const [drawParam, setDrawParam] = useQueryState("draw", parseAsInteger);
   return {
     token,
     setToken,
@@ -24,9 +22,5 @@ export const useDebuggerQuery = (): DebuggerQuery => {
     setActionParam,
     cardsParam,
     setCardsParam,
-    offerParam,
-    setOfferParam,
-    drawParam,
-    setDrawParam,
   };
 };

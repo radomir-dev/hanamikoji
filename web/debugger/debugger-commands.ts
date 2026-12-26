@@ -17,8 +17,6 @@ export const applySnapshot = (ctx: DebuggerContext, snap: SessionSnapshot, histo
 const clearSelectionParams = (ctx: DebuggerContext) => {
   void ctx.setActionParam(null, { history: "replace" });
   void ctx.setCardsParam("", { history: "replace" });
-  void ctx.setOfferParam(null, { history: "replace" });
-  void ctx.setDrawParam(null, { history: "replace" });
 };
 
 export const runCommand = async (ctx: DebuggerContext, options: CommandOptions) => {

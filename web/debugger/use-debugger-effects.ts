@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 
 import { api, errorMessage, isBotsResponse, isSessionResponse } from "./debugger-api.ts";
+import { runCommand } from "./debugger-commands.ts";
 import type { DebuggerContext } from "./debugger-context.ts";
-import { findFallbackBot, syncOfferAndDraw, syncPhaseSelection, syncSetupFromSnapshot } from "./debugger-helpers.ts";
+import { findFallbackBot, syncPhaseSelection, syncSetupFromSnapshot } from "./debugger-helpers.ts";
 import type { BotOption } from "./types.ts";
 
 type LoadOptions = DebuggerContext & { isCancelled: () => boolean };
@@ -122,12 +123,21 @@ export const useTokenRestoreEffect = (opts: DebuggerContext) => {
 };
 
 export const useParamSyncEffect = (ctx: DebuggerContext) => {
-  const { session, actionParam, cardsParam, offerParam, drawParam } = ctx;
+  const { session, actionParam, cardsParam } = ctx;
   useEffect(() => {
     if (!session) {
       return;
     }
     syncPhaseSelection({ ...ctx, session });
-    syncOfferAndDraw({ ...ctx, session });
-  }, [session?.state, actionParam, cardsParam, offerParam, drawParam]);
+  }, [session?.state, actionParam, cardsParam]);
+};
+
+export const useAutoCalculateEffect = (ctx: DebuggerContext) => {
+  const { session, busy } = ctx;
+  const waiting = session?.phase === "bot_action";
+  useEffect(() => {
+    if (waiting && !busy) {
+      void runCommand(ctx, { name: "calculate", body: {}, message: "Bot liczy ruch…" });
+    }
+  }, [waiting, busy, session?.state]);
 };

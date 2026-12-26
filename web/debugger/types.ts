@@ -155,8 +155,6 @@ export interface ApiOptions {
 export interface UiState {
   selectedAction: string | null;
   selectedCards: Card[];
-  offerChoice: number | null;
-  drawChoice: number | null;
   busy: boolean;
   busyText: string;
   actionError: string;
@@ -169,11 +167,9 @@ export interface DebuggerHandlers {
   handleClearSelection: () => void;
   handleSubmitAction: () => void;
   handleDrawCard: (card: Card) => void;
-  handleConfirmDraw: () => void;
   handleCalculateBot: () => void;
   handleConfirmBotDecision: () => void;
   handlePickOffer: (index: number) => void;
-  handleConfirmOffer: () => void;
   handleRevealCard: (card: Card) => void;
   handleUndo: () => void;
   handleNewGame: () => void;

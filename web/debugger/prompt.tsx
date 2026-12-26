@@ -1,12 +1,10 @@
 import type { ComponentType } from "react";
 
-import { Button } from "@/components/ui/button";
-
 import { BotDecisionPrompt } from "./prompt-bot-decision.tsx";
 import { DrawPrompt, OfferPrompt, RevealPrompt } from "./prompt-choice.tsx";
 import { EndPrompt } from "./prompt-end.tsx";
 import { HumanActionPrompt } from "./prompt-human.tsx";
-import type { Phase, PromptBodyProps, PromptProps } from "./types.ts";
+import type { Phase, PromptProps } from "./types.ts";
 
 const BusyPrompt = ({ text }: { text: string }) => (
   <section className="prompt busy">
@@ -15,18 +13,7 @@ const BusyPrompt = ({ text }: { text: string }) => (
   </section>
 );
 
-const BotActionPrompt = ({ session, handlers }: PromptBodyProps) => (
-  <>
-    <h2>Bot gotowy do policzenia ruchu</h2>
-    <p className="prompt-lead">Dobrana karta jest już w ręce bota. Zatwierdź, aby bot policzył swoją akcję.</p>
-    <div className="prompt-actions">
-      <Button variant="outline" disabled={!session.can_undo} onClick={handlers.handleUndo}>
-        Cofnij
-      </Button>
-      <Button onClick={handlers.handleCalculateBot}>Policz ruch bota</Button>
-    </div>
-  </>
-);
+const BotThinking = () => <h2>Bot myśli…</h2>;
 
 const NewRoundPrompt = () => (
   <>
@@ -42,7 +29,7 @@ interface PhaseView {
 
 const PHASE_VIEWS: Partial<Record<Phase, PhaseView>> = {
   bot_draw: { extraClass: " draw-prompt", View: DrawPrompt },
-  bot_action: { extraClass: "", View: BotActionPrompt },
+  bot_action: { extraClass: "", View: BotThinking },
   bot_decision: { extraClass: "", View: BotDecisionPrompt },
   human_action: { extraClass: " action-prompt", View: HumanActionPrompt },
   human_choice: { extraClass: "", View: OfferPrompt },

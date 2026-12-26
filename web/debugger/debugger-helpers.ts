@@ -97,17 +97,6 @@ export const syncPhaseSelection = (ctx: ActiveDebuggerContext) => {
   syncHumanAction(ctx);
 };
 
-export const syncOfferAndDraw = (ctx: ActiveDebuggerContext) => {
-  const { session, offerParam, drawParam } = ctx;
-  const { phase } = session;
-  if (phase !== "human_choice" && offerParam !== null) {
-    void ctx.setOfferParam(null, { history: "replace" });
-  }
-  if (phase !== "bot_draw" && drawParam !== null) {
-    void ctx.setDrawParam(null, { history: "replace" });
-  }
-};
-
 export const phaseStatus = (session: SessionSnapshot, busy: boolean): string => {
   const { phase } = session;
   if ((phase === "bot_draw" || phase === "bot_action") && busy) {
@@ -120,8 +109,6 @@ export const phaseStatus = (session: SessionSnapshot, busy: boolean): string => 
 export const buildUi = (ctx: DebuggerContext): UiState => ({
   selectedAction: ctx.actionParam,
   selectedCards: ctx.selectedCards,
-  offerChoice: ctx.offerParam,
-  drawChoice: ctx.drawParam,
   busy: ctx.busy,
   busyText: ctx.busyText,
   actionError: ctx.actionError,

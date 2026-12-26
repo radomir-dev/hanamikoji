@@ -102,27 +102,13 @@ const clearCardSelection = (ctx: DebuggerContext) => {
 };
 
 const pickDrawCard = (ctx: DebuggerContext, card: Card) => {
-  void ctx.setDrawParam(card, { history: "replace" });
-  ctx.setActionError("");
-};
-
-const confirmDraw = (ctx: DebuggerContext) => {
-  const draw = ctx.drawParam;
-  if (draw !== null && ctx.session !== null && ctx.session.hands.human.includes(draw)) {
-    void runCommand(ctx, { name: "draw", body: { card: draw }, message: "Dobieram kartę…" });
+  if (ctx.session !== null && ctx.session.hands.human.includes(card)) {
+    void runCommand(ctx, { name: "draw", body: { card }, message: "Dobieram kartę…" });
   }
 };
 
 const pickOffer = (ctx: DebuggerContext, index: number) => {
-  void ctx.setOfferParam(index, { history: "replace" });
-  ctx.setActionError("");
-};
-
-const confirmOffer = (ctx: DebuggerContext) => {
-  const offer = ctx.offerParam;
-  if (offer !== null) {
-    void runCommand(ctx, { name: "choice", body: { choice: offer }, message: "Przetwarzam ofertę…" });
-  }
+  void runCommand(ctx, { name: "choice", body: { choice: index }, message: "Przetwarzam ofertę…" });
 };
 
 const buildPrimaryHandlers = (ctx: DebuggerContext) => ({
@@ -144,9 +130,6 @@ const buildPrimaryHandlers = (ctx: DebuggerContext) => ({
   handleDrawCard: (card: Card) => {
     pickDrawCard(ctx, card);
   },
-  handleConfirmDraw: () => {
-    confirmDraw(ctx);
-  },
 });
 
 const buildSecondaryHandlers = (ctx: DebuggerContext) => ({
@@ -158,9 +141,6 @@ const buildSecondaryHandlers = (ctx: DebuggerContext) => ({
   },
   handlePickOffer: (index: number) => {
     pickOffer(ctx, index);
-  },
-  handleConfirmOffer: () => {
-    confirmOffer(ctx);
   },
   handleRevealCard: (card: Card) => {
     void runCommand(ctx, { name: "reveal", body: { card }, message: "Rozliczam rundę…" });

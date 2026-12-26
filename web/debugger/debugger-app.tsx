@@ -3,7 +3,12 @@ import type { DebuggerContext, DebuggerState } from "./debugger-context.ts";
 import { buildUi, phaseStatus } from "./debugger-helpers.ts";
 import { GameScreen, SetupScreen, FatalErrorScreen } from "./debugger-views.tsx";
 import type { DebuggerActions } from "./types.ts";
-import { useInitialLoadEffect, useParamSyncEffect, useTokenRestoreEffect } from "./use-debugger-effects.ts";
+import {
+  useInitialLoadEffect,
+  useAutoCalculateEffect,
+  useParamSyncEffect,
+  useTokenRestoreEffect,
+} from "./use-debugger-effects.ts";
 import { useDebuggerQuery } from "./use-debugger-query.ts";
 import { useDebuggerState } from "./use-debugger-state.ts";
 
@@ -30,5 +35,6 @@ export const DebuggerApp = () => {
   useInitialLoadEffect(ctx);
   useTokenRestoreEffect(ctx);
   useParamSyncEffect(ctx);
+  useAutoCalculateEffect(ctx);
   return renderScreen(state, ctx, actions);
 };

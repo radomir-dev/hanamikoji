@@ -1,0 +1,82 @@
+import { cardName } from "../components/cards.tsx";
+import { countCards } from "./card-counts.ts";
+import { PoolCard, RemoveSlots } from "./prompt-shared.tsx";
+import type { ActionName, Card } from "./types.ts";
+
+const GroupBox = ({
+  title,
+  cards,
+  offset,
+  onRemove,
+}: {
+  title: string;
+  cards: Card[];
+  offset: number;
+  onRemove: (index: number) => void;
+}) => (
+  <div className="group-box">
+    <span className="group-title">{title}</span>
+    <div className="group-slots">
+      <RemoveSlots cards={cards} slots={2} offset={offset} onRemove={onRemove} />
+    </div>
+  </div>
+);
+
+export const SelectionBox = ({
+  action,
+  selected,
+  needs,
+  onRemove,
+}: {
+  action: ActionName;
+  selected: Card[];
+  needs: number;
+  onRemove: (index: number) => void;
+}) => {
+  if (action === "competition") {
+    return (
+      <div className="comp-groups">
+        <GroupBox title="Grupa A" cards={selected.slice(0, 2)} offset={0} onRemove={onRemove} />
+        <GroupBox title="Grupa B" cards={selected.slice(2, 4)} offset={2} onRemove={onRemove} />
+      </div>
+    );
+  }
+  return (
+    <div className="selected-row">
+      <RemoveSlots cards={selected} slots={needs} offset={0} onRemove={onRemove} />
+    </div>
+  );
+};
+
+interface ActionPoolProps {
+  counts: number[];
+  selected: Card[];
+  needs: number;
+  onAddCard: (card: Card) => void;
+}
+
+export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolProps) => {
+  const picked = countCards(selected);
+  return (
+    <div className="pool-grid">
+      {counts.map((count, card) => {
+        if (count === 0) {
+          return null;
+        }
+        const left = count - (picked[card] ?? 0);
+        return (
+          <PoolCard
+            key={card}
+            card={card}
+            badge={`zostało ${left}`}
+            disabled={left <= 0 || selected.length >= needs}
+            title={`Dodaj do akcji: ${cardName(card)}`}
+            onClick={() => {
+              onAddCard(card);
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
