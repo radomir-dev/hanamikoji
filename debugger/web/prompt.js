@@ -40,13 +40,6 @@ function selectionBox(actionName, selected) {
   return `<div class="selected-row">${removeSlots(selected, ACTIONS[actionName].needs, 0)}</div>`;
 }
 
-const ACTION_HINTS = {
-  secret: "Sekret: karta pozostaje zakryta do końca rundy. Bot nie zna jej aż do ujawnienia.",
-  trade_off: "Eliminacja: dwie karty są odrzucane zakryte. Bot nigdy nie poznaje, które to karty.",
-  gift: "Kompromis: bot wybierze jedną z trzech kart, pozostałe dwie trafią do przeciwnika.",
-  competition: "Podwójny Podarunek: podziel cztery karty na dwie grupy; bot wybierze jedną grupę dla siebie.",
-};
-
 function humanActionPrompt(session, ui) {
   const used = new Set(session.used.human);
   const actionName = ACTIONS[ui.selectedAction] && session.available_actions.includes(ui.selectedAction)
@@ -70,7 +63,6 @@ function humanActionPrompt(session, ui) {
     const countLabel = needs === 1 ? "1 karta ukryta" : "2 karty ukryte";
     return `<div class="prompt-head"><h2>Tura przeciwnika</h2><span class="counter">${countLabel}</span></div>` +
       `<div class="action-tabs">${tabs}</div>` +
-      `<p class="prompt-lead">${ACTION_HINTS[actionName]}</p>` +
       `<div class="prompt-actions"><button type="button" class="primary" data-submit-action>Wykonaj: ${ACTIONS[actionName].label}</button></div>`;
   }
   const counts = Array(7).fill(0);
@@ -86,7 +78,6 @@ function humanActionPrompt(session, ui) {
   const ready = selected.length === needs;
   return `<div class="prompt-head"><h2>Tura przeciwnika</h2><span class="counter">${selected.length} / ${needs} kart</span></div>` +
     `<div class="action-tabs">${tabs}</div>` +
-    `<p class="prompt-lead">${ACTION_HINTS[actionName]}</p>` +
     selectionBox(actionName, selected) +
     `<div class="pool-grid">${poolButtons}</div>` +
     `<div class="prompt-actions"><button type="button" class="ghost" data-clear-selection ${selected.length ? "" : "disabled"}>Wyczyść</button>` +
