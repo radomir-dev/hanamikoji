@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 
 from hanamikoji.cards import ACTIONS, GEISHA_VALUES
-from hanamikoji.debug_game import BOT, HUMAN
+from hanamikoji.debug_game import BOT, HUMAN, summarize_box
 
 
 def offer_payload(pending: dict | None) -> dict | None:
@@ -37,6 +37,12 @@ def _deck_remaining(game, phase: str) -> int:
     return max(0, 7 - game.turns_taken)
 
 
+def _box_state(game, phase: str) -> dict:
+    if game.box_info is not None and phase in ("setup", "game_over"):
+        return copy.deepcopy(game.box_info)
+    return summarize_box(game.hands[HUMAN])
+
+
 def build_snapshot(
     game,
     *,
@@ -64,6 +70,7 @@ def build_snapshot(
         "discards": {"human": sorted(game.discards[HUMAN]), "bot": sorted(game.discards[BOT])},
         "unknown": {"secret": bool(game.secret_pending), "trade_off": game.unknown_trade_off},
         "deck_remaining": _deck_remaining(game, phase),
+        "box": _box_state(game, phase),
         "used": {"human": sorted(game.used[HUMAN]), "bot": sorted(game.used[BOT])},
         "available_actions": sorted(set(ACTIONS) - game.used[HUMAN]),
         "pending": offer_payload(game.pending),

@@ -3,10 +3,28 @@ from collections import Counter
 
 from hanamikoji import rules
 from hanamikoji.cards import FULL_DECK
-from hanamikoji.debug_game import BOT, HUMAN, DebugGame
+from hanamikoji.debug_game import BOT, HUMAN, DebugGame, summarize_box
 from hanamikoji.validation import IllegalMove
 
 BOT_HAND = [0, 0, 1, 1, 2, 2]
+
+
+class BoxDeductionTest(unittest.TestCase):
+    def test_single_remaining_type_is_deduced(self):
+        box = summarize_box([6, 6, 6])
+        self.assertEqual(box["deduced"], 6)
+        self.assertEqual(box["candidates"], [6])
+        self.assertEqual(box["counts"], [0, 0, 0, 0, 0, 0, 3])
+        self.assertEqual(box["residual"], 3)
+
+    def test_multiple_types_leave_box_undetermined(self):
+        box = summarize_box([0, 3, 6])
+        self.assertIsNone(box["deduced"])
+        self.assertEqual(box["candidates"], [0, 3, 6])
+        self.assertEqual(box["residual"], 3)
+        empty = summarize_box([])
+        self.assertIsNone(empty["deduced"])
+        self.assertEqual(empty["candidates"], [])
 
 
 class DebugGameSetupTest(unittest.TestCase):
@@ -83,6 +101,10 @@ class DebugGameRoundTest(unittest.TestCase):
         self.assertEqual(game.marks, [-1, 1, -1, -1, -1, -1, 0])
         self.assertEqual([game.score(0), game.score(1)], [5, 2])
         self.assertEqual(game.secrets, [None, None])
+        self.assertEqual(game.box_info["deduced"], 6)
+        self.assertEqual(game.box_info["candidates"], [6])
+        game.setup_round(BOT_HAND)
+        self.assertIsNone(game.box_info)
 
     def test_hidden_trade_off_keeps_cards_unspecified(self):
         game = self.game
@@ -125,6 +147,9 @@ class DebugGameRoundTest(unittest.TestCase):
         self.assertEqual([game.score(0), game.score(1)], [5, 2])
         self.assertIsNone(game.removed)
         self.assertFalse(game.secret_pending)
+        self.assertIsNone(game.box_info["deduced"])
+        self.assertEqual(game.box_info["candidates"], [3, 4, 6])
+        self.assertEqual(game.box_info["residual"], 3)
         with self.assertRaises(IllegalMove):
             game.reveal_secret(6)
         game.setup_round(BOT_HAND)

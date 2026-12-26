@@ -72,9 +72,7 @@ async function submitSetup(path, body, previous, busyText, clearHand) {
 function startNewGame() {
   if (state.busy) return;
   if (state.setupHand.length !== 6 || !state.setupBot) {
-    state.formError = "Wybierz bota i dokładnie 6 kart.";
-    render();
-    return;
+    state.formError = "Wybierz bota i dokładnie 6 kart."; render(); return;
   }
   submitSetup("/api/session", {
     bot: state.setupBot, hand: state.setupHand, first_player: state.setupFirst,
@@ -83,7 +81,7 @@ function startNewGame() {
 function submitRoundHand() {
   if (!state.busy) submitSetup("/api/session/hand", { cards: state.setupHand }, state.session, "Zaczynam rundę…", false);
 }
-async function runCommand(name, body, busyText) {
+async function runCommand(name, body, busyText, resetSelection = false) {
   if (state.busy || !state.session) return;
   const previous = state.session;
   state.busy = true;
@@ -94,7 +92,7 @@ async function runCommand(name, body, busyText) {
     const data = await api(`/api/session/${name}`, { method: "POST", body });
     state.busy = false;
     state.busyText = "";
-    enterSession(data.session, previous);
+    enterSession(data.session, resetSelection ? null : previous);
   } catch (error) {
     state.busy = false;
     state.busyText = "";
@@ -152,7 +150,7 @@ async function newGame() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card]," +
-    "[data-choose-offer],[data-reveal-card],[data-toggle-log],[data-new-game]");
+    "[data-choose-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
   if (state.busy && data.toggleLog === undefined) return;
@@ -172,6 +170,7 @@ document.addEventListener("click", (event) => {
   else if (data.drawCard !== undefined && session && session.phase === "bot_draw") runCommand("draw", { card: Number(data.drawCard) }, "Bot wybiera akcję…");
   else if (data.chooseOffer !== undefined && session && session.phase === "human_choice") runCommand("choice", { choice: Number(data.chooseOffer) }, "Przetwarzam ofertę…");
   else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
+  else if (data.undo !== undefined) runCommand("undo", {}, "Cofam ostatni krok…", true);
   else if (data.toggleLog !== undefined) {
     const id = Number(data.toggleLog);
     state.expandedLog = state.expandedLog === id ? null : id;
@@ -189,7 +188,8 @@ async function init() {
   try {
     const [botsData, sessionData] = await Promise.all([api("/api/bots"), api("/api/session")]);
     state.bots = botsData.bots;
-    state.setupBot = state.bots.length ? state.bots[0].name : "";
+    const names = state.bots.map((bot) => bot.name);
+    state.setupBot = names.includes("buaa_montecarlo") ? "buaa_montecarlo" : (names[0] || "");
     enterSession(sessionData.session, null);
   } catch (error) {
     app.innerHTML = `<div class="fatal-error"><h1>Nie można połączyć się z serwerem</h1><p>${error.message}</p></div>`;

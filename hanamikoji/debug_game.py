@@ -12,6 +12,19 @@ BOT = 1
 BOT_HAND_SIZE = 6
 
 
+def summarize_box(cards: list[int]) -> dict:
+    counts = [0] * 7
+    for card in cards:
+        counts[card] += 1
+    candidates = [card for card, count in enumerate(counts) if count > 0]
+    return {
+        "counts": counts,
+        "candidates": candidates,
+        "deduced": candidates[0] if len(candidates) == 1 else None,
+        "residual": len(cards),
+    }
+
+
 def validate_bot_hand(cards: object) -> list[int]:
     if not isinstance(cards, list) or len(cards) != BOT_HAND_SIZE:
         raise IllegalMove(f"bot hand must contain exactly {BOT_HAND_SIZE} cards")
@@ -45,6 +58,7 @@ class DebugGame(Game):
         self.history: list[dict] = []
         self.secret_pending = False
         self.unknown_trade_off = 0
+        self.box_info: dict | None = None
 
     def _setup_round(self) -> None:
         self.hands = [[], []]
@@ -71,6 +85,7 @@ class DebugGame(Game):
         self.removed = None
         self.secret_pending = False
         self.unknown_trade_off = 0
+        self.box_info = None
         self.hands = [pool, hand]
         self.draw_pile = [0] * 7  # bots only read the remaining count
         active = self.first_player ^ (self.turns_taken % 2)
@@ -135,6 +150,7 @@ class DebugGame(Game):
             self._draw_and_wait()
 
     def _score_round(self) -> None:
+        self.box_info = summarize_box(self.hands[HUMAN])
         if self.unknown_trade_off == 0 and len(self.hands[HUMAN]) == 1:
             self.removed = self.hands[HUMAN].pop()
         super()._score_round()

@@ -1,6 +1,7 @@
 """Interactive debug session: rules, human commands and one bot process."""
 from __future__ import annotations
 
+import copy
 import time
 
 from hanamikoji.debug_game import BOT, HUMAN, DebugGame, validate_bot_hand
@@ -13,14 +14,7 @@ class CommandError(Exception):
     pass
 
 class DebugSession:
-    def __init__(
-        self,
-        bot_spec: dict,
-        cwd: str,
-        hand: object,
-        first_player: int = HUMAN,
-        timeout: float = 2.0,
-    ):
+    def __init__(self, bot_spec: dict, cwd: str, hand: object, first_player: int = HUMAN, timeout: float = 2.0):
         if first_player not in (HUMAN, BOT):
             raise CommandError("first player must be 0 (human) or 1 (bot)")
         try:
@@ -35,13 +29,15 @@ class DebugSession:
         self.error: str | None = None
         self.log: list[dict] = []
         self._next_log_id = 1
+        self.commands, self.notice = [], None
+        self._config = {"bot_spec": dict(bot_spec), "cwd": cwd, "hand": list(formatted),
+                        "first_player": first_player, "timeout": timeout}
         self.game = DebugGame(first_player=first_player)
         try:
             self._launch_bot()
             self.game.setup_round(formatted)
         except BotError as exc:
             self._fail(f"bot start: {exc}")
-
     @property
     def phase(self) -> str:
         if self.error is not None:
@@ -67,8 +63,14 @@ class DebugSession:
         return {"name": self.spec["name"], "version": self.bot_version,
                 "language": self.spec.get("language", ""), "source": self.spec.get("source", "")}
     def snapshot(self) -> dict:
-        return build_snapshot(self.game, bot=self._bot_info(), phase=self.phase,
-                              log=self.log, error=self.error, timeout=self.timeout)
+        data = build_snapshot(self.game, bot=self._bot_info(), phase=self.phase, log=self.log, error=self.error, timeout=self.timeout)
+        return {**data, "notice": self.notice, "can_undo": bool(self.commands)}
+    def _record(self, name: str, payload: object) -> None:
+        self.commands.append((name, copy.deepcopy(payload)))
+        self.notice = None
+    def undo(self) -> "DebugSession":
+        from .history import undo_session
+        return undo_session(self)
     def _fail(self, message: str) -> None:
         self.error = message
         if self.proc is not None:
@@ -121,6 +123,7 @@ class DebugSession:
             self.game.supply_bot_draw(card)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
+        self._record("draw", card)
         entry, reply = self._ask_bot("choose_action", self.game.view(BOT))
         if reply is None:
             return
@@ -136,22 +139,21 @@ class DebugSession:
     def _is_hidden_action(action: object) -> bool:
         if not isinstance(action, dict):
             return False
-        if action.get("action") == "secret":
-            return "card" not in action
-        if action.get("action") == "trade_off":
-            return "cards" not in action
-        return False
+        return ((action.get("action") == "secret" and "card" not in action) or
+                (action.get("action") == "trade_off" and "cards" not in action))
     def submit_action(self, action: object) -> None:
         if self.phase != "human_action":
             raise CommandError("it is not the human's action right now")
         try:
             if isinstance(action, dict) and self._is_hidden_action(action):
                 self.game.apply_hidden_action(HUMAN, action["action"])
+                self._record("action", action)
                 self._check_winner()
                 return
             self.game.apply_action(HUMAN, action)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
+        self._record("action", action)
         if self.game.pending is None:
             self._check_winner()
             return
@@ -174,6 +176,7 @@ class DebugSession:
             self.game.apply_choice(HUMAN, choice)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
+        self._record("choice", choice)
         self._check_winner()
     def submit_reveal(self, card: object) -> None:
         if self.phase != "reveal_secret":
@@ -182,6 +185,7 @@ class DebugSession:
             self.game.reveal_secret(card)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
+        self._record("reveal", card)
         self._check_winner()
     def submit_bot_hand(self, cards: object) -> None:
         if self.phase != "setup":
@@ -190,3 +194,4 @@ class DebugSession:
             self.game.setup_round(cards)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
+        self._record("hand", cards)

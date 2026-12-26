@@ -1,7 +1,7 @@
 import { renderHistory, renderLog } from "./log.js";
 import { renderPrompt } from "./prompt.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardStack, esc, seatName } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName } from "./ui.js";
 
 const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
 
@@ -52,18 +52,22 @@ function discardContent(session, side) {
   return `<span class="empty">—</span>`;
 }
 
-function pile(label, value) {
-  return `<div class="pile"><span class="pile-label">${label}</span><div class="pile-value">${value}</div></div>`;
+function pile(label, value, count = "", extra = "") {
+  const badge = count ? `<span class="pile-count">${count}</span>` : "";
+  return `<div class="pile${extra ? ` ${extra}` : ""}">` +
+    `<span class="pile-label"><span>${label}</span>${badge}</span><div class="pile-value">${value}</div></div>`;
 }
 
 function renderSeatZone(side, session) {
   const seat = side === "human" ? 0 : 1;
   const name = side === "human" ? "Przeciwnik" : "Bot";
   const active = session.active_player === seat ? " active" : "";
+  const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
+  const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
   const piles = side === "human"
-    ? pile("Sekret", secretContent(session.secrets.human, session.unknown.secret)) +
-      pile("Odrzucone", discardContent(session, "human")) +
-      pile("Pula", `<span class="pool-size">${session.hands.human.length} kart</span>`)
+    ? pile("Ręka", `<span class="pool-size">${session.hands.human.length} kart</span>`, "", "hand-count") +
+      pile("Sekret", secretContent(session.secrets.human, session.unknown.secret), `${secretCount}/1`) +
+      pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`)
     : pile("Sekret", secretContent(session.secrets.bot, false)) +
       pile("Odrzucone", discardContent(session, "bot")) +
       pile("Ręka bota", cardStack(session.hands.bot));
@@ -83,6 +87,33 @@ function renderDeck(session) {
     `<span class="deck-note">pozostało w rundzie</span></aside>`;
 }
 
+function candidateCountLabel(count) {
+  if (count === 1) return "1 możliwa";
+  if (count >= 2 && count <= 4) return `${count} możliwe`;
+  return `${count} możliwych`;
+}
+
+function renderBox(session) {
+  const box = session.box;
+  if (box.deduced !== null && box.deduced !== undefined) {
+    const info = CARD_INFO[box.deduced];
+    return `<aside class="box-area deduced" title="W pudełku: ${esc(cardName(box.deduced))}" aria-label="Pudełko: ${esc(cardName(box.deduced))}">` +
+      `<span class="deck-label">Pudełko</span>${cardFace(box.deduced)}` +
+      `<span class="box-name">${esc(info.item)}<small>${esc(info.color)}</small></span>` +
+      `<span class="box-caption">wydedukowana</span></aside>`;
+  }
+  const names = box.candidates.map((card) => cardName(card)).join(", ");
+  const badges = box.candidates.map((card) =>
+    `<span class="candidate card-${card}" title="${esc(cardName(card))}">${CARD_INFO[card].value}</span>`).join("");
+  const note = box.candidates.length ? candidateCountLabel(box.candidates.length) : "brak danych";
+  const title = names ? `Możliwe karty w pudełku: ${names}` : "Nie da się ustalić karty w pudełku";
+  return `<aside class="box-area" title="${esc(title)}" aria-label="Pudełko: karta jeszcze nieustalona">` +
+    `<span class="deck-label">Pudełko</span>` +
+    `<span class="card-face card-unknown box-face"><span class="card-num">?</span><span class="card-pts">w pudełku</span></span>` +
+    `<div class="box-candidates">${badges}</div><span class="box-note">${note}</span>` +
+    `<span class="box-caption">dedukcja</span></aside>`;
+}
+
 export function renderGame(session, ui) {
   const phase = session.phase;
   const bot = session.bot;
@@ -95,10 +126,12 @@ export function renderGame(session, ui) {
     `<span class="sub">podgląd decyzji bota</span></div></div>` +
     `<div class="topbar-right"><span class="round-tag">Runda ${session.round} · ${esc(bot.name)}${bot.version ? ` v${esc(bot.version)}` : ""} · limit ${session.timeout_s} s</span>` +
     `<span class="status-pill phase-${phase}">${esc(status)}</span>` +
+    `<button type="button" class="ghost" data-undo ${session.can_undo && !ui.busy ? "" : "disabled"}>Cofnij</button>` +
     `<button type="button" class="ghost" data-new-game>Nowa gra</button></div></header>` +
     `<div class="workspace"><main class="table-column">` +
     `<section class="table-scene">${renderSeatZone("human", session)}` +
-    `<div class="board-row"><div class="board-wrap">${renderBoard(session)}</div>${renderDeck(session)}</div>` +
+    `<div class="board-row"><div class="board-wrap">${renderBoard(session)}</div>` +
+    `<div class="right-piles">${renderDeck(session)}${renderBox(session)}</div></div>` +
     `${renderSeatZone("bot", session)}</section>` +
     renderPrompt(session, ui) + `</main>` +
     `<aside class="side-panel">` +

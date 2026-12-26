@@ -1,4 +1,4 @@
-import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc, logSummary } from "./ui.js";
 
 function poolCard(card, badge, attr, disabled, title) {
   return `<button type="button" class="pool-card" ${attr} ${disabled ? "disabled" : ""} title="${esc(title)}">` +
@@ -43,8 +43,8 @@ function selectionBox(actionName, selected) {
 const ACTION_HINTS = {
   secret: "Wskaż kartę, która trafi zakryta po stronie przeciwnika — albo wykonaj Sekret bez wybierania karty.",
   trade_off: "Wskaż dwie karty do odrzucenia — albo wykonaj Eliminację bez wybierania kart.",
-  gift: "Bot wybierze jedną z trzech kart, pozostałe dwie trafią do przeciwnika.",
-  competition: "Podziel cztery karty na dwie grupy; bot wybierze jedną grupę dla siebie.",
+  gift: "Kompromis: bot wybierze jedną z trzech kart, pozostałe dwie trafią do przeciwnika.",
+  competition: "Podwójny Podarunek: podziel cztery karty na dwie grupy; bot wybierze jedną grupę dla siebie.",
 };
 
 function humanActionPrompt(session, ui) {
@@ -104,13 +104,13 @@ function offerPrompt(session) {
     const buttons = pending.cards.map((card, index) =>
       `<button type="button" class="offer-button" data-choose-offer="${index}" title="Przyjmij tę kartę">` +
       `${cardFace(card)}<span>Wybierz</span></button>`).join("");
-    return `<h2>Bot oferuje Prezent</h2><p class="prompt-lead">Wybierz kartę, którą przyjmuje przeciwnik. Pozostałe dwie trafią do bota.</p>` +
+    return `<h2>Bot oferuje Kompromis</h2><p class="prompt-lead">Wybierz kartę, którą przyjmuje przeciwnik. Pozostałe dwie trafią do bota.</p>` +
       `<div class="offer-row">${buttons}</div>`;
   }
   const buttons = pending.groups.map((group, index) =>
     `<button type="button" class="offer-button group-offer" data-choose-offer="${index}" title="Przyjmij tę grupę">` +
     `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
-  return `<h2>Bot oferuje Konkurs</h2><p class="prompt-lead">Wybierz grupę, którą przyjmuje przeciwnik. Druga grupa trafi do bota.</p>` +
+  return `<h2>Bot oferuje Podwójny Podarunek</h2><p class="prompt-lead">Wybierz grupę, którą przyjmuje przeciwnik. Druga grupa trafi do bota.</p>` +
     `<div class="offer-row">${buttons}</div>`;
 }
 
@@ -128,18 +128,27 @@ function endPrompt(session) {
     `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
 }
 
+function latestBotBanner(session) {
+  const entry = session.log[session.log.length - 1];
+  if (!entry) return "";
+  const label = entry.kind === "choose_action" ? "Bot wybrał akcję" : "Bot odpowiedział na ofertę";
+  return `<div class="bot-announcement"><span class="announce-label">${label}</span>` +
+    `<span class="announce-body">${logSummary(entry)}</span></div>`;
+}
+
 export function renderPrompt(session, ui) {
   if (ui.busy) {
     return `<section class="prompt busy"><span class="spinner" aria-hidden="true"></span><p>${esc(ui.busyText || "Bot myśli…")}</p></section>`;
   }
-  let content = "";
+  let content = session.notice ? `<p class="prompt-notice" role="status">${esc(session.notice)}</p>` : "";
+  if (session.phase !== "error" && session.phase !== "setup") content += latestBotBanner(session);
   let extraClass = "";
-  if (session.phase === "bot_draw") content = drawPrompt(session);
-  else if (session.phase === "human_action") content = humanActionPrompt(session, ui);
-  else if (session.phase === "human_choice") content = offerPrompt(session);
-  else if (session.phase === "reveal_secret") content = revealPrompt(session);
-  else if (session.phase === "game_over" || session.phase === "error") { content = endPrompt(session); extraClass = " end-prompt"; }
-  else content = `<h2>Nowa runda</h2><p class="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>`;
+  if (session.phase === "bot_draw") content += drawPrompt(session);
+  else if (session.phase === "human_action") content += humanActionPrompt(session, ui);
+  else if (session.phase === "human_choice") content += offerPrompt(session);
+  else if (session.phase === "reveal_secret") content += revealPrompt(session);
+  else if (session.phase === "game_over" || session.phase === "error") { content += endPrompt(session); extraClass = " end-prompt"; }
+  else content += `<h2>Nowa runda</h2><p class="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>`;
   if (ui.actionError) content += `<p class="form-error" role="alert">${esc(ui.actionError)}</p>`;
   return `<section class="prompt ${extraClass}">${content}</section>`;
 }

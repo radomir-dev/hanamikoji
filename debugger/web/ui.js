@@ -11,8 +11,8 @@ export const CARD_INFO = [
 export const ACTIONS = {
   secret: { label: "Sekret", needs: 1 },
   trade_off: { label: "Eliminacja", needs: 2 },
-  gift: { label: "Prezent", needs: 3 },
-  competition: { label: "Konkurs", needs: 4 },
+  gift: { label: "Kompromis", needs: 3 },
+  competition: { label: "Podwójny Podarunek", needs: 4 },
 };
 export const ACTION_ORDER = ["secret", "trade_off", "gift", "competition"];
 export const PHASE_LABELS = {
@@ -69,11 +69,11 @@ export function actionHtml(action) {
     return `<strong>Eliminacja</strong> ${cards.map((c) => cardFace(c, { tiny: true })).join("")}`;
   }
   if (name === "gift") {
-    return `<strong>Prezent</strong> ${cards.map((c) => cardFace(c, { tiny: true })).join("")}`;
+    return `<strong>Kompromis</strong> ${cards.map((c) => cardFace(c, { tiny: true })).join("")}`;
   }
   if (name === "competition") {
     const groups = action.groups || [];
-    return `<strong>Konkurs</strong> ${groups.map((group) =>
+    return `<strong>Podwójny Podarunek</strong> ${groups.map((group) =>
       `<span class="group-inline">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span>`).join(" / ")}`;
   }
   return `<span class="bad">${esc(name)}</span>`;

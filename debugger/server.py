@@ -53,6 +53,9 @@ class AppState:
     def command(self, name: str, data: dict) -> dict:
         with self.lock:
             session = self.require_session()
+            if name == "undo":
+                self.session = session.undo()
+                return self.session.snapshot()
             if name == "hand":
                 session.submit_bot_hand(data.get("cards"))
             elif name == "draw":
