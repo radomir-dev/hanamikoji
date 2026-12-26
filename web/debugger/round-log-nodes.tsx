@@ -25,11 +25,11 @@ const CompetitionNode = ({ groups }: { groups: (Card | null)[][] }) => (
   <>
     <strong>Podwójny Podarunek</strong>{" "}
     {groups.map((group, index) => (
-      <span key={index}>
+      <span key={index} className="group-nowrap">
         {index > 0 ? " / " : null}
         <span className="group-inline">
           {group.map((card, i) => (
-            <CardFace key={i} card={card} />
+            <CardFace key={i} card={card} tiny />
           ))}
         </span>
       </span>

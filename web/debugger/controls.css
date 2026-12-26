@@ -47,6 +47,7 @@
 .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .section-title h2 { font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .table-hint { color: var(--text-2); font-size: 11px; }
+.group-nowrap { white-space: nowrap; }
 .group-inline { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 2px; }
 .log-scroll { max-height: 340px; overflow-y: scroll; padding-right: 2px; overscroll-behavior: contain; }
 .decision-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
