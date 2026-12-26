@@ -14,7 +14,7 @@ import { useDebuggerState } from "./use-debugger-state.ts";
 
 const renderScreen = (state: DebuggerState, ctx: DebuggerContext, actions: DebuggerActions) => {
   if (!state.botsLoaded) {
-    return <div className="loading">Ładowanie…</div>;
+    return <div className="px-6 py-16 text-center text-text-2">Ładowanie…</div>;
   }
   if (state.fatalError) {
     return <FatalErrorScreen fatalError={state.fatalError} onNewGame={actions.handleNewGame} />;

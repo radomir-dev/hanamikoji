@@ -72,6 +72,9 @@ const commandFor = (session: DebuggerSession): Command => {
     case "bot_draw": {
       return { path: "/api/session/draw", body: { card: session.pool[0] } };
     }
+    case "bot_decision": {
+      return { path: "/api/session/confirm", body: {} };
+    }
     case "bot_action": {
       return { path: "/api/session/calculate", body: {} };
     }

@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { ACTIONS, ACTION_ORDER } from "../components/cards.tsx";
 import { ActionPool, SelectionBox } from "./action-selection.tsx";
 import { countCards } from "./card-counts.ts";
 import { isActionName, resolveAction } from "./debugger-helpers.ts";
 import type { ActionName, DebuggerHandlers, PromptProps, SessionSnapshot } from "./types.ts";
+import { PromptActions, PromptLead } from "./ui.tsx";
 
 interface ActionTileData {
   name: ActionName;
@@ -19,15 +21,15 @@ const isHidden = (actionName: ActionName) => actionName === "secret" || actionNa
 const NoActionsLeft = () => (
   <>
     <h2>Tura przeciwnika</h2>
-    <p className="prompt-lead">Wszystkie akcje w tej rundzie są już użyte.</p>
+    <PromptLead>Wszystkie akcje w tej rundzie są już użyte.</PromptLead>
   </>
 );
 
 const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: number }) => (
-  <div className="prompt-head">
+  <div className="flex min-h-[26px] items-center justify-between gap-3">
     <h2>Tura przeciwnika</h2>
     {needs > 0 ? (
-      <span className="counter">
+      <span className="rounded-full bg-raised px-2.5 py-0.5 font-mono text-xs text-foreground">
         {selectedCount} / {needs} kart
       </span>
     ) : null}
@@ -50,7 +52,11 @@ const ActionTile = ({ tile, onPick }: { tile: ActionTileData; onPick: (name: Act
   return (
     <button
       type="button"
-      className={`action-tile${tile.selected ? " active" : ""}`}
+      className={cn(
+        "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:64px] disabled:cursor-not-allowed [&:not(:disabled):hover_.tile]:-translate-y-[3px]",
+        tile.selected &&
+          "[&_.tile]:-translate-y-[3px] [&_.tile]:outline [&_.tile]:outline-[3px] [&_.tile]:outline-offset-2 [&_.tile]:outline-primary"
+      )}
       disabled={tile.disabled}
       aria-pressed={tile.selected}
       aria-label={tile.label}
@@ -75,7 +81,7 @@ const ActionTabs = ({
   actionName: ActionName | null;
   onPickAction: (name: ActionName) => void;
 }) => (
-  <div className="action-tabs">
+  <div className="action-tabs flex flex-wrap gap-2.5">
     {actionTiles(session, actionName).map((tile) => (
       <ActionTile key={tile.name} tile={tile} onPick={onPickAction} />
     ))}
@@ -93,14 +99,14 @@ const ActionButtons = ({
   selectedCount: number;
   handlers: DebuggerHandlers;
 }) => (
-  <div className="prompt-actions">
+  <PromptActions>
     <Button variant="outline" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
       Wyczyść
     </Button>
     <Button disabled={!ready} onClick={handlers.handleSubmitAction}>
       Wykonaj: {ACTIONS[actionName].label}
     </Button>
-  </div>
+  </PromptActions>
 );
 
 const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actionName: ActionName }) => {
@@ -109,10 +115,10 @@ const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actio
   const needs = hidden ? 0 : ACTIONS[actionName].needs;
   const counts = countCards(session.hands.human);
   return (
-    <div className="action-body">
-      <div className="action-top">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex min-h-[148px] flex-wrap items-center gap-x-4 gap-y-2.5">
         <ActionTabs session={session} actionName={actionName} onPickAction={handlers.handlePickAction} />
-        <div className="action-selection">
+        <div className="flex h-[148px] min-w-[224px] flex-1 basis-[224px] items-center justify-start">
           {hidden ? null : (
             <SelectionBox
               action={actionName}
@@ -123,7 +129,7 @@ const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actio
           )}
         </div>
       </div>
-      <div className="action-deck">
+      <div className="action-deck flex min-h-24 items-center [&_.pool-grid]:flex-nowrap [&_.pool-grid]:overflow-x-auto [&_.pool-grid]:p-0.5">
         {hidden ? null : (
           <ActionPool counts={counts} selected={selected} needs={needs} onAddCard={handlers.handleAddCard} />
         )}

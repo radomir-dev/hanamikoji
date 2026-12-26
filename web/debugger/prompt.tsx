@@ -1,15 +1,24 @@
 import type { ComponentType } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { BotDecisionPrompt } from "./prompt-bot-decision.tsx";
 import { DrawPrompt, OfferPrompt, RevealPrompt } from "./prompt-choice.tsx";
 import { EndPrompt } from "./prompt-end.tsx";
 import { HumanActionPrompt } from "./prompt-human.tsx";
 import type { Phase, PromptProps } from "./types.ts";
+import { FormError, PromptLead } from "./ui.tsx";
+
+const PROMPT_CLASS =
+  "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card [&_h2]:font-serif [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold";
 
 const BusyPrompt = ({ text }: { text: string }) => (
-  <section className="prompt busy">
-    <span className="spinner" aria-hidden="true" />
-    <p>{text || "Bot myśli…"}</p>
+  <section className={cn(PROMPT_CLASS, "busy items-center justify-center gap-3.5 text-center text-text-2")}>
+    <span
+      className="size-[30px] animate-spin rounded-full border-[3px] border-raised border-t-primary"
+      aria-hidden="true"
+    />
+    <p className="font-serif text-lg text-foreground">{text || "Bot myśli…"}</p>
   </section>
 );
 
@@ -18,7 +27,7 @@ const BotThinking = () => <h2>Bot myśli…</h2>;
 const NewRoundPrompt = () => (
   <>
     <h2>Nowa runda</h2>
-    <p className="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>
+    <PromptLead>Wybierz rękę bota, aby kontynuować.</PromptLead>
   </>
 );
 
@@ -28,14 +37,14 @@ interface PhaseView {
 }
 
 const PHASE_VIEWS: Partial<Record<Phase, PhaseView>> = {
-  bot_draw: { extraClass: " draw-prompt", View: DrawPrompt },
+  bot_draw: { extraClass: "", View: DrawPrompt },
   bot_action: { extraClass: "", View: BotThinking },
   bot_decision: { extraClass: "", View: BotDecisionPrompt },
-  human_action: { extraClass: " action-prompt", View: HumanActionPrompt },
+  human_action: { extraClass: "gap-2.5", View: HumanActionPrompt },
   human_choice: { extraClass: "", View: OfferPrompt },
   reveal_secret: { extraClass: "", View: RevealPrompt },
-  game_over: { extraClass: " end-prompt", View: EndPrompt },
-  error: { extraClass: " end-prompt", View: EndPrompt },
+  game_over: { extraClass: "border-t-text-2", View: EndPrompt },
+  error: { extraClass: "border-t-text-2", View: EndPrompt },
 };
 
 const promptBody = (session: PromptProps["session"], ui: PromptProps["ui"], handlers: PromptProps["handlers"]) => {
@@ -53,16 +62,14 @@ export const Prompt = ({ session, ui, handlers }: PromptProps) => {
   }
   const { content, extraClass } = promptBody(session, ui, handlers);
   return (
-    <section className={`prompt${extraClass}`}>
+    <section className={cn(PROMPT_CLASS, extraClass)}>
       {session.notice !== null && session.notice !== "" ? (
-        <output className="prompt-notice">{session.notice}</output>
+        <output className="rounded-lg bg-accent-soft px-3 py-2 text-[12.5px] leading-snug text-foreground">
+          {session.notice}
+        </output>
       ) : null}
       {content}
-      {ui.actionError ? (
-        <p className="form-error" role="alert">
-          {ui.actionError}
-        </p>
-      ) : null}
+      {ui.actionError ? <FormError message={ui.actionError} /> : null}
     </section>
   );
 };

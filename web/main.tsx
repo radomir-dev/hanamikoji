@@ -1,4 +1,5 @@
 import "./tailwind.css";
+import "./tiles.css";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -6,7 +7,7 @@ import { createRoot } from "react-dom/client";
 import { AppNav } from "./components/app-nav.tsx";
 import { ROUTES, normalizedPath } from "./components/routing.ts";
 import type { RoutePath } from "./components/routing.ts";
-import { usePopstate, useRouteView } from "./components/use-app-route.ts";
+import { usePopstate } from "./components/use-app-route.ts";
 import { resolveTheme, useTheme } from "./components/use-theme.ts";
 
 const App = () => {
@@ -14,7 +15,6 @@ const App = () => {
   const [pathname, setPathname] = useState<RoutePath>(normalizedPath);
 
   usePopstate(setPathname);
-  useRouteView(pathname);
 
   const navigate = (path: RoutePath): void => {
     if (path === pathname) {
@@ -33,8 +33,8 @@ const App = () => {
   const Route = ROUTES[pathname].component;
   return (
     <>
-      <AppNav onNavigate={navigate} onToggleTheme={toggle} />
-      <div id="view">
+      <AppNav pathname={pathname} onNavigate={navigate} onToggleTheme={toggle} />
+      <div id="view" className="min-h-[calc(100vh-58px)]">
         <Route />
       </div>
     </>

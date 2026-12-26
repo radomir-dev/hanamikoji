@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { ACTIONS, CardFace } from "../components/cards.tsx";
 import { isActionName } from "./debugger-helpers.ts";
 import type { ActionPayload, BotDecision, Card, Offer, PromptBodyProps } from "./types.ts";
+import { PromptActions, PromptLead } from "./ui.tsx";
 
 const CardRow = ({ cards }: { cards: (Card | null)[] }) => (
-  <span className="offer-group decision-cards">
+  <span className="inline-flex gap-2">
     {cards.map((card, index) => (
-      <CardFace key={index} card={card} />
+      <CardFace key={index} card={card} size="xl" />
     ))}
   </span>
 );
@@ -30,7 +31,7 @@ const ActionDecision = ({ action }: { action: ActionPayload }) => {
   return (
     <>
       <h2>Bot wybrał: {label}</h2>
-      <div className="offer-row">
+      <div className="offer-row flex flex-wrap items-stretch gap-4">
         {actionCards(action).map((cards, index) => (
           <CardRow key={index} cards={cards} />
         ))}
@@ -54,10 +55,8 @@ const ChoiceDecision = ({
   return (
     <>
       <h2>Bot wybrał:</h2>
-      {decision.forced ? (
-        <p className="prompt-lead">Wszystkie opcje są równoważne, więc wybór jest oczywisty.</p>
-      ) : null}
-      <div className="offer-row">
+      {decision.forced ? <PromptLead>Wszystkie opcje są równoważne, więc wybór jest oczywisty.</PromptLead> : null}
+      <div className="offer-row flex flex-wrap items-stretch gap-4">
         <CardRow cards={picked} />
       </div>
     </>
@@ -72,8 +71,8 @@ const AutoOfferDecision = ({ offer }: { offer: Offer | null }) => {
   return (
     <>
       <h2>Bot wybrał {title}</h2>
-      <p className="prompt-lead">Wszystkie opcje są takie same, więc przeciwnik wybrał automatycznie.</p>
-      <div className="offer-row">
+      <PromptLead>Wszystkie opcje są takie same, więc przeciwnik wybrał automatycznie.</PromptLead>
+      <div className="offer-row flex flex-wrap items-stretch gap-4">
         {offerOptions(offer).map((cards, index) => (
           <CardRow key={index} cards={cards} />
         ))}
@@ -118,9 +117,9 @@ export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {
   return (
     <>
       <DecisionBody decision={decision} offer={session.pending} />
-      <div className="prompt-actions">
+      <PromptActions>
         <ContinueButton key={session.state} onContinue={handlers.handleConfirmBotDecision} />
-      </div>
+      </PromptActions>
     </>
   );
 };

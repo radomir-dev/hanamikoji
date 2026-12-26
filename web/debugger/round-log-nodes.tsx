@@ -1,8 +1,10 @@
 import { CardFace } from "../components/cards.tsx";
 import type { ActionPayload, Card, HistoryEntry, LogSummaryEntry, Offer } from "./types.ts";
 
+const BadText = ({ children }: { children: string }) => <span className="text-ink-red">{children}</span>;
+
 const InlineCards = ({ cards }: { cards: (Card | null)[] }) => (
-  <span className="card-stack">
+  <span className="inline-flex flex-wrap items-center gap-1 align-middle">
     {cards.map((card, index) => (
       <CardFace key={index} card={card} />
     ))}
@@ -25,11 +27,11 @@ const CompetitionNode = ({ groups }: { groups: (Card | null)[][] }) => (
   <>
     <strong>Podwójny Podarunek</strong>{" "}
     {groups.map((group, index) => (
-      <span key={index} className="group-nowrap">
+      <span key={index} className="whitespace-nowrap">
         {index > 0 ? " / " : null}
-        <span className="group-inline">
+        <span className="mx-0.5 inline-flex gap-[3px] align-middle">
           {group.map((card, i) => (
-            <CardFace key={i} card={card} tiny />
+            <CardFace key={i} card={card} size="sm" />
           ))}
         </span>
       </span>
@@ -50,31 +52,31 @@ const actionBody = (name: string | undefined, action: ActionPayload) => {
   if (name === "competition") {
     return <CompetitionNode groups={action.groups ?? []} />;
   }
-  return <span className="bad">{String(name)}</span>;
+  return <BadText>{String(name)}</BadText>;
 };
 
 export const ActionNode = ({ action }: { action: ActionPayload | number | null | undefined }) => {
   if (action === null || action === undefined || typeof action !== "object") {
-    return <span className="bad">nieprawidłowa akcja</span>;
+    return <BadText>nieprawidłowa akcja</BadText>;
   }
   return actionBody(action.action, action);
 };
 
 export const OfferChoiceNode = ({ offer, choice }: { offer?: Offer | null; choice?: number | null }) => {
   if (offer === null || offer === undefined || typeof choice !== "number" || !Number.isInteger(choice)) {
-    return <span className="bad">nieprawidłowy wybór</span>;
+    return <BadText>nieprawidłowy wybór</BadText>;
   }
   if (offer.kind === "gift") {
     const card = offer.cards[choice];
-    return card === undefined ? <span className="bad">wybór poza zakresem</span> : <CardFace card={card} />;
+    return card === undefined ? <BadText>wybór poza zakresem</BadText> : <CardFace card={card} />;
   }
   const group = offer.groups[choice];
-  return group === undefined ? <span className="bad">wybór poza zakresem</span> : <InlineCards cards={group} />;
+  return group === undefined ? <BadText>wybór poza zakresem</BadText> : <InlineCards cards={group} />;
 };
 
 export const LogSummaryNode = ({ entry }: { entry: LogSummaryEntry }) => {
   if (typeof entry.error === "string" && entry.error !== "") {
-    return <span className="bad">{entry.error}</span>;
+    return <BadText>{entry.error}</BadText>;
   }
   if (entry.kind === "choose_action") {
     return <ActionNode action={entry.result} />;
