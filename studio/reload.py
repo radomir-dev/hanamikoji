@@ -56,32 +56,38 @@ def _terminate(process: subprocess.Popen | None) -> None:
 def run_reload(args: Namespace) -> int:
     root = Path(__file__).resolve().parent.parent
     process: subprocess.Popen | None = None
+    stop_requested = False
 
     def stop(signum, frame):
-        raise KeyboardInterrupt
+        nonlocal stop_requested
+        stop_requested = True
 
-    previous = signal.getsignal(signal.SIGTERM)
+    previous_int = signal.getsignal(signal.SIGINT)
+    previous_term = signal.getsignal(signal.SIGTERM)
+    signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
     try:
-        while True:
+        while not stop_requested:
             snapshot = _snapshot(root)
             process = subprocess.Popen(_command(args))
-            while True:
+            while not stop_requested:
                 time.sleep(POLL_SECONDS)
+                if stop_requested:
+                    break
                 if _snapshot(root) != snapshot:
                     print("Python change detected, restarting...", flush=True)
                     break
                 if process.poll() is not None:
                     print(f"Server exited ({process.returncode}), waiting for changes...", flush=True)
-                    while _snapshot(root) == snapshot:
+                    while not stop_requested and _snapshot(root) == snapshot:
                         time.sleep(POLL_SECONDS)
-                    print("Python change detected, restarting...", flush=True)
+                    if not stop_requested:
+                        print("Python change detected, restarting...", flush=True)
                     break
             _terminate(process)
             process = None
-    except KeyboardInterrupt:
-        pass
     finally:
         _terminate(process)
-        signal.signal(signal.SIGTERM, previous)
+        signal.signal(signal.SIGINT, previous_int)
+        signal.signal(signal.SIGTERM, previous_term)
     return 0
