@@ -7,6 +7,7 @@ from pathlib import Path
 
 from review.bga_index import BgaLogError
 
+from .reload import run_reload
 from .review import load_review_file
 from .server import create_server
 
@@ -20,7 +21,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log", type=Path, help="initial BGA .logs JSON file for the reviewer")
     parser.add_argument("--player", help="player name or id to focus in the reviewer")
     parser.add_argument("--eval", dest="eval_path", type=Path, help="evaluation JSON for the reviewer")
+    parser.add_argument("--reload", action="store_true", help="restart when Python files change")
     args = parser.parse_args(argv)
+    if args.reload:
+        return run_reload(args)
     review = None
     try:
         if args.log is not None:
