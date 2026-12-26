@@ -17,10 +17,10 @@ const UploadScreen = ({ loadError, upload }) => (
         text={upload.text}
         busy={upload.busy}
         error={upload.error}
-        onFile={upload.setFile}
-        onText={upload.setText}
-        onSendFile={upload.sendFile}
-        onSendText={upload.sendText}
+        onFile={upload.handleSetFile}
+        onText={upload.handleSetText}
+        onSendFile={upload.handleSendFile}
+        onSendText={upload.handleSendText}
       />
     </main>
   </div>

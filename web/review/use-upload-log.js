@@ -28,7 +28,7 @@ const uploadPayload = async (ctx, payload) => {
   }
 };
 
-const sendFile = async (ctx) => {
+const handleSendFile = async (ctx) => {
   if (!ctx.file) {
     return;
   }
@@ -39,7 +39,7 @@ const sendFile = async (ctx) => {
   }
 };
 
-const sendText = (ctx) => {
+const handleSendText = (ctx) => {
   try {
     uploadPayload(ctx, parseLog(ctx.text));
   } catch (error) {
@@ -59,10 +59,10 @@ export const useUploadLog = (query, log) => {
     error,
     busy,
     open: query.uploadOpen,
-    toggle: () => query.setUploadOpen(!query.uploadOpen, { history: "replace" }),
-    setFile,
-    setText,
-    sendFile: () => sendFile(ctx),
-    sendText: () => sendText(ctx),
+    handleToggle: () => query.setUploadOpen(!query.uploadOpen, { history: "replace" }),
+    handleSetFile: setFile,
+    handleSetText: setText,
+    handleSendFile: () => handleSendFile(ctx),
+    handleSendText: () => handleSendText(ctx),
   };
 };

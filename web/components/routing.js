@@ -7,7 +7,7 @@ export const ROUTES = {
   "/review": { view: "review", component: ReviewerApp },
 };
 
-export const rawPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
+export const rawPath = () => window.location.pathname.replace(/\/+$/u, "") || "/";
 
 export const normalizedPath = () => {
   const raw = rawPath();
@@ -15,13 +15,13 @@ export const normalizedPath = () => {
 };
 
 export const setViewCss = (view) => {
-  document.querySelectorAll("link[data-view-css]").forEach((link) => {
+  for (const link of document.querySelectorAll("link[data-view-css]")) {
     link.media = link.dataset.viewCss === view ? "all" : "not all";
-  });
+  }
 };
 
 export const syncTabs = (view) => {
-  document.querySelectorAll(".app-tabs a[data-route]").forEach((link) => {
+  for (const link of document.querySelectorAll(".app-tabs a[data-route]")) {
     const active = link.dataset.route === view;
     link.classList.toggle("active", active);
     if (active) {
@@ -29,5 +29,5 @@ export const syncTabs = (view) => {
     } else {
       link.removeAttribute("aria-current");
     }
-  });
+  }
 };

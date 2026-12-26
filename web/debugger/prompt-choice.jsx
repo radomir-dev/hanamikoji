@@ -31,11 +31,11 @@ export const DrawPrompt = ({ session, ui, handlers }) => {
       <h2>Dobierz kartę</h2>
       <div className="draw-grid">
         {counts.map((count, card) => (
-          <DrawCard key={card} card={card} count={count} picked={picked} onDrawCard={handlers.onDrawCard} />
+          <DrawCard key={card} card={card} count={count} picked={picked} onDrawCard={handlers.handleDrawCard} />
         ))}
       </div>
       <div className="prompt-actions">
-        <button type="button" className="primary" disabled={picked === null} onClick={handlers.onConfirmDraw}>
+        <button type="button" className="primary" disabled={picked === null} onClick={handlers.handleConfirmDraw}>
           Zatwierdź
         </button>
       </div>
@@ -60,7 +60,7 @@ export const RevealPrompt = ({ session, handlers }) => {
               card={card}
               badge={`×${count}`}
               title={`Ujawnij jako Sekret: ${cardName(card)}`}
-              onClick={() => handlers.onRevealCard(card)}
+              onClick={() => handlers.handleRevealCard(card)}
             />
           ) : null
         )}
@@ -104,20 +104,21 @@ export const OfferPrompt = ({ session, ui, handlers }) => {
   const choice = Number.isInteger(ui.offerChoice) ? ui.offerChoice : null;
   const isGift = pending.kind === "gift";
   const title = isGift ? GIFT_TITLE : COMPETITION_TITLE;
+  const onPick = handlers.handlePickOffer;
   return (
     <>
       <h2>{title}</h2>
       <div className="offer-row">
         {isGift
           ? pending.cards.map((card, index) => (
-              <OfferCardButton key={index} card={card} index={index} choice={choice} onPick={handlers.onPickOffer} />
+              <OfferCardButton key={index} card={card} index={index} choice={choice} onPick={onPick} />
             ))
           : pending.groups.map((group, index) => (
-              <OfferGroupButton key={index} group={group} index={index} choice={choice} onPick={handlers.onPickOffer} />
+              <OfferGroupButton key={index} group={group} index={index} choice={choice} onPick={onPick} />
             ))}
       </div>
       <div className="prompt-actions">
-        <button type="button" className="primary" disabled={choice === null} onClick={handlers.onConfirmOffer}>
+        <button type="button" className="primary" disabled={choice === null} onClick={handlers.handleConfirmOffer}>
           Zatwierdź
         </button>
       </div>

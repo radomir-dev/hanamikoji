@@ -8,17 +8,17 @@ const useClampedStep = (query, index, length) => {
   }, [length, query.step, index]);
 };
 
-const useReviewHotkeys = (go, index, length) => {
+const useReviewHotkeys = (handleGo, index, length) => {
   useEffect(() => {
     const onKey = (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
       if (event.key === "ArrowLeft") {
-        go(index - 1);
+        handleGo(index - 1);
       }
       if (event.key === "ArrowRight") {
-        go(index + 1);
+        handleGo(index + 1);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -27,7 +27,7 @@ const useReviewHotkeys = (go, index, length) => {
 };
 
 export const useStepNavigation = (query, length, index) => {
-  const go = (nextIndex) => {
+  const handleGo = (nextIndex) => {
     if (nextIndex < 0 || nextIndex >= length) {
       return;
     }
@@ -35,6 +35,6 @@ export const useStepNavigation = (query, length, index) => {
     query.setMode(null, { history: "replace" });
   };
   useClampedStep(query, index, length);
-  useReviewHotkeys(go, index, length);
-  return go;
+  useReviewHotkeys(handleGo, index, length);
+  return handleGo;
 };

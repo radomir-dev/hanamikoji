@@ -121,10 +121,10 @@ const ActionPool = ({ counts, selected, needs, onAddCard }) => {
 
 const ActionButtons = ({ actionName, ready, selectedCount, handlers }) => (
   <div className="prompt-actions">
-    <button type="button" className="ghost" disabled={!selectedCount} onClick={handlers.onClearSelection}>
+    <button type="button" className="ghost" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
       Wyczyść
     </button>
-    <button type="button" className="primary" disabled={!ready} onClick={handlers.onSubmitAction}>
+    <button type="button" className="primary" disabled={!ready} onClick={handlers.handleSubmitAction}>
       Wykonaj: {ACTIONS[actionName].label}
     </button>
   </div>
@@ -139,18 +139,19 @@ export const HumanActionPrompt = ({ session, ui, handlers }) => {
   const { needs } = ACTIONS[actionName];
   const counts = countCards(session.hands.human);
   const ready = isReady(actionName, selected, needs);
+  const onRemove = handlers.handleRemoveSelected;
   return (
     <>
       <PromptHead needs={needs} selectedCount={selected.length} />
       <div className="action-body">
         <div className="action-top">
-          <ActionTabs session={session} actionName={actionName} onPickAction={handlers.onPickAction} />
+          <ActionTabs session={session} actionName={actionName} onPickAction={handlers.handlePickAction} />
           <div className="action-selection">
-            <SelectionBox action={actionName} selected={selected} needs={needs} onRemove={handlers.onRemoveSelected} />
+            <SelectionBox action={actionName} selected={selected} needs={needs} onRemove={onRemove} />
           </div>
         </div>
         <div className="action-deck">
-          <ActionPool counts={counts} selected={selected} needs={needs} onAddCard={handlers.onAddCard} />
+          <ActionPool counts={counts} selected={selected} needs={needs} onAddCard={handlers.handleAddCard} />
         </div>
       </div>
       <ActionButtons actionName={actionName} ready={ready} selectedCount={selected.length} handlers={handlers} />

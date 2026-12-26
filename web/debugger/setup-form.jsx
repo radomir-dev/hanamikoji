@@ -123,7 +123,10 @@ const HandEditor = ({ hand, onAdd, onRemove }) => (
 );
 
 const SetupFooter = ({ formError, busy, ready, nextRound, onStart }) => {
-  const buttonText = busy ? "Przetwarzam…" : nextRound ? "Zacznij rundę" : "Rozpocznij grę";
+  let buttonText = nextRound ? "Zacznij rundę" : "Rozpocznij grę";
+  if (busy) {
+    buttonText = "Przetwarzam…";
+  }
   return (
     <>
       {formError ? (

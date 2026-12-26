@@ -1,3 +1,6 @@
+import { useState } from "react";
+
+import { isActivePhase } from "./debugger-helpers.js";
 import { TableScene } from "./game-table.jsx";
 import { Prompt } from "./prompt.jsx";
 import { SetupForm } from "./setup-form.jsx";
@@ -30,11 +33,11 @@ export const SetupScreen = ({ ctx, actions }) => (
       busy={ctx.busy}
       formError={ctx.formError}
       nextRound={false}
-      onAdd={actions.addHandCard}
-      onRemove={actions.removeHandCard}
-      onBotChange={actions.onBotChange}
-      onFirstChange={actions.onFirstChange}
-      onStart={actions.startGame}
+      onAdd={actions.handleAddHandCard}
+      onRemove={actions.handleRemoveHandCard}
+      onBotChange={actions.handleBotChange}
+      onFirstChange={actions.handleFirstChange}
+      onStart={actions.handleStartGame}
     />
   </div>
 );
@@ -43,7 +46,7 @@ const RoundSetupModal = ({ ctx, actions }) => {
   const { session } = ctx;
   return (
     <div className="modal-backdrop">
-      <div className="modal" role="dialog" aria-modal="true">
+      <dialog open className="modal" aria-modal="true">
         <SetupForm
           setupHand={ctx.setupHand}
           setupBot={ctx.effectiveBot}
@@ -54,34 +57,69 @@ const RoundSetupModal = ({ ctx, actions }) => {
           nextRound
           round={session.round}
           firstPlayer={session.first_player}
-          onAdd={actions.addHandCard}
-          onRemove={actions.removeHandCard}
-          onBotChange={() => {}}
-          onFirstChange={() => {}}
-          onStart={actions.startGame}
+          onAdd={actions.handleAddHandCard}
+          onRemove={actions.handleRemoveHandCard}
+          onStart={actions.handleStartGame}
         />
-      </div>
+      </dialog>
     </div>
   );
 };
 
-const GameTopbar = ({ session, phase, status, busy, handlers }) => (
-  <header className="topbar">
-    <div className="topbar-right">
-      <span className="round-tag">
-        Runda {session.round} · {session.bot.name}
-        {session.bot.version ? ` v${session.bot.version}` : ""} · limit {session.timeout_s} s
-      </span>
-      <span className={`status-pill phase-${phase}`}>{status}</span>
-      <button type="button" className="ghost" disabled={!session.can_undo || busy} onClick={handlers.onUndo}>
-        Cofnij
-      </button>
-      <button type="button" className="ghost" disabled={busy} onClick={handlers.onNewGame}>
-        Nowa gra
-      </button>
-    </div>
-  </header>
+const ConfirmNewGame = ({ onCancel, onConfirm }) => (
+  <div className="modal-backdrop">
+    <dialog open className="modal confirm-modal" aria-modal="true">
+      <h2>Porzucić trwającą partię i ustawić nową?</h2>
+      <div className="prompt-actions">
+        <button type="button" className="ghost" onClick={onCancel}>
+          Anuluj
+        </button>
+        <button type="button" className="primary" onClick={onConfirm}>
+          Nowa gra
+        </button>
+      </div>
+    </dialog>
+  </div>
 );
+
+const useNewGameConfirm = (phase, onNewGame) => {
+  const [confirming, setConfirming] = useState(false);
+  const handleClick = () => {
+    if (isActivePhase(phase)) {
+      setConfirming(true);
+      return;
+    }
+    onNewGame();
+  };
+  const handleConfirm = () => {
+    setConfirming(false);
+    onNewGame();
+  };
+  const handleCancel = () => setConfirming(false);
+  return { confirming, handleCancel, handleClick, handleConfirm };
+};
+
+const GameTopbar = ({ session, phase, status, busy, handlers }) => {
+  const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(phase, handlers.handleNewGame);
+  return (
+    <header className="topbar">
+      <div className="topbar-right">
+        <span className="round-tag">
+          Runda {session.round} · {session.bot.name}
+          {session.bot.version ? ` v${session.bot.version}` : ""} · limit {session.timeout_s} s
+        </span>
+        <span className={`status-pill phase-${phase}`}>{status}</span>
+        <button type="button" className="ghost" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
+          Cofnij
+        </button>
+        <button type="button" className="ghost" disabled={busy} onClick={handleClick}>
+          Nowa gra
+        </button>
+      </div>
+      {confirming ? <ConfirmNewGame onCancel={handleCancel} onConfirm={handleConfirm} /> : null}
+    </header>
+  );
+};
 
 const TableColumn = ({ session, ui, handlers }) => (
   <main className="table-column">

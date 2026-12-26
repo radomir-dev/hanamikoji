@@ -35,8 +35,8 @@ export const api = async (path, { method = "GET", body } = {}) => {
   let data = {};
   try {
     data = await response.json();
-  } catch {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+  } catch (error) {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
   }
   if (!response.ok) {
     throw new Error(data.error || `Błąd serwera (${response.status})`);

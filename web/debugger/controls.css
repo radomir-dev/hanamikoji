@@ -83,7 +83,7 @@
 .box-prob-pct.certain { color: var(--accent); font-weight: 700; }
 
 .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 22px; overflow-y: auto; background: var(--scrim); backdrop-filter: blur(3px); }
-.modal { width: 100%; max-width: 790px; max-height: calc(100vh - 44px); overflow-y: auto; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-pop); }
+.modal { position: static; width: 100%; max-width: 790px; max-height: calc(100vh - 44px); margin: 0; padding: 0; overflow-y: auto; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-pop); color: inherit; }
 
 @media (max-width: 1120px) {
   .workspace { grid-template-columns: 1fr; }
@@ -105,3 +105,5 @@
   .deck-note { max-width: 7ch; }
   .box-candidates { max-width: 86px; }
 }
+.confirm-modal { max-width: 440px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; }
+.confirm-modal h2 { font-family: var(--serif); font-size: 20px; font-weight: 600; }

@@ -48,7 +48,7 @@ main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .toggles { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .toggle-row { display: flex; align-items: center; gap: 8px; }
 .toggle-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
-.segmented { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); gap: 3px; }
+.segmented { display: inline-flex; margin: 0; min-inline-size: 0; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); gap: 3px; }
 .segmented button { border: 0; border-radius: 7px; padding: 6px 11px; background: transparent; font-size: 12px; font-weight: 600; }
 .segmented button.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 .segmented button:hover:not(:disabled):not(.active) { background: color-mix(in srgb, var(--surface) 55%, transparent); }

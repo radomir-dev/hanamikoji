@@ -1,5 +1,4 @@
 import { api } from "./debugger-api.js";
-import { isActivePhase } from "./debugger-helpers.js";
 
 export const applySnapshot = (ctx, snap, history = "push") => {
   const { setSession, setToken, setBotParam, setFirstParam, setActionError, setFormError } = ctx;
@@ -81,11 +80,7 @@ export const startGame = async (ctx) => {
 };
 
 export const newGame = async (ctx) => {
-  const { busy, session } = ctx;
-  if (busy) {
-    return;
-  }
-  if (isActivePhase(session?.phase) && !window.confirm("Porzucić trwającą partię i ustawić nową?")) {
+  if (ctx.busy) {
     return;
   }
   ctx.setBusy(true);

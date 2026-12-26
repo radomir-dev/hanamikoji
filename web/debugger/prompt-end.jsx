@@ -22,7 +22,7 @@ const ErrorPrompt = ({ session, handlers }) => (
     <p className="prompt-lead">Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</p>
     <pre className="error-box">{session.error}</pre>
     <div className="prompt-actions">
-      <button type="button" className="primary" onClick={handlers.onNewGame}>
+      <button type="button" className="primary" onClick={handlers.handleNewGame}>
         Nowa gra
       </button>
     </div>
@@ -41,7 +41,7 @@ export const EndPrompt = ({ session, handlers }) => {
         {session.geishas[1]}.
       </p>
       <div className="prompt-actions">
-        <button type="button" className="primary" onClick={handlers.onNewGame}>
+        <button type="button" className="primary" onClick={handlers.handleNewGame}>
           Nowa gra
         </button>
       </div>

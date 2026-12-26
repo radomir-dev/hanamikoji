@@ -48,7 +48,12 @@ const GeishaSlot = ({ info, g, board }) => {
   const { projected, data, heroSeat, opponentSeat, heroName, oppName, names } = board;
   const owner = projected.marks[g];
   const ownerName = owner === 0 || owner === 1 ? names[data.players[owner].id] : "wolna gejsza";
-  const favor = owner === heroSeat ? "me" : owner === opponentSeat ? "opp" : "none";
+  let favor = "none";
+  if (owner === heroSeat) {
+    favor = "me";
+  } else if (owner === opponentSeat) {
+    favor = "opp";
+  }
   const favorLabel = `Żeton przychylności: ${ownerName}`;
   return (
     <article className={`geisha card-${g}`}>
@@ -58,7 +63,7 @@ const GeishaSlot = ({ info, g, board }) => {
       <div className="geisha-card" data-favor={favor} aria-label={`${cardName(g, data.cards)}, ${ownerName}`}>
         {geishaFlag(info, g)}
         {geishaFlag(info, g, true)}
-        <span className="favor-token" role="img" aria-label={favorLabel} title={favorLabel} />
+        <span className="favor-token" aria-label={favorLabel} title={favorLabel} />
       </div>
       <div className="public-stack bottom" title={`Karty gracza ${heroName}`}>
         <PublicStack count={projected.public[heroSeat][g]} card={g} cards={data.cards} />
@@ -104,7 +109,6 @@ const usedTiles = (used, actions, player) =>
         data-action={tileAction}
         data-player={player}
         data-used={done}
-        role="img"
         aria-label={action.label}
         title={action.label}
       >

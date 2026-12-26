@@ -34,7 +34,12 @@ export const cardName = (card, cards) => {
   return `${info.color} gejsza · ${info.item} · ${info.value} pkt`;
 };
 
-const cardInfo = (card, cards) => (card === null || card === undefined ? null : cards ? cards[card] : CARD_INFO[card]);
+const cardInfo = (card, cards) => {
+  if (card === null || card === undefined) {
+    return null;
+  }
+  return cards ? cards[card] : CARD_INFO[card];
+};
 
 const faceClass = (card, info, { tiny, mini, muted }) => {
   const base = ["card-face"];
@@ -58,7 +63,7 @@ const faceClass = (card, info, { tiny, mini, muted }) => {
 const UnknownFace = ({ className, mini }) => {
   const label = "Karta nieznana";
   return (
-    <span className={className} role="img" aria-label={label} title={label}>
+    <span className={className} aria-label={label} title={label}>
       {mini ? <span className="card-mini-num">?</span> : <span className="card-num">?</span>}
       {mini ? null : <span className="card-pts">ukryta</span>}
     </span>
@@ -66,7 +71,7 @@ const UnknownFace = ({ className, mini }) => {
 };
 
 const MiniFace = ({ className, info, title }) => (
-  <span className={className} role="img" aria-label={title} title={title}>
+  <span className={className} aria-label={title} title={title}>
     <span className="card-mini-num">{info.value}</span>
   </span>
 );
@@ -74,7 +79,7 @@ const MiniFace = ({ className, info, title }) => (
 const KnownFace = ({ className, card, cards, info, title }) => {
   const flag = cards ? CARD_INFO[card]?.flag || "" : info.flag;
   return (
-    <span className={className} role="img" aria-label={title} title={title}>
+    <span className={className} aria-label={title} title={title}>
       <span className="flag">
         <b>{info.value}</b>
         <i lang="zh-Hant">{flag}</i>

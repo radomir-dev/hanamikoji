@@ -35,7 +35,7 @@ export const useReviewContext = (data, query) => {
   const step = steps[index];
   const selection = selectionFor(data, query.view);
   const appliedMode = appliedModeFor(query.mode, step);
-  const go = useStepNavigation(query, steps.length, index);
+  const handleGo = useStepNavigation(query, steps.length, index);
   const heroSeat = seatIndexFor(data, data.hero);
   const activeSeat = seatIndexFor(data, step.actor);
   return {
@@ -51,8 +51,8 @@ export const useReviewContext = (data, query) => {
     activeSeat,
     projected: project(step, appliedMode, selection, data),
     description: describeStep(step, selection, data, names),
-    go,
-    previous: () => go(index - 1),
-    next: () => go(index + 1),
+    handleGo,
+    handlePrevious: () => handleGo(index - 1),
+    handleNext: () => handleGo(index + 1),
   };
 };

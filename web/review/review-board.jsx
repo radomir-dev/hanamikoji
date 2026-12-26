@@ -46,7 +46,7 @@ export const ReviewBoard = ({ data, query, upload }) => {
         <ReviewMain review={review} data={data} query={query} />
         <aside className="sidebar">
           <h2>Kroki</h2>
-          <StepList data={data} names={review.names} index={review.index} onStep={review.go} />
+          <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
         </aside>
       </div>
     </div>

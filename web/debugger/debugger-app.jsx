@@ -10,7 +10,7 @@ const renderScreen = (state, ctx, actions) => {
     return <div className="loading">Ładowanie…</div>;
   }
   if (state.fatalError) {
-    return <FatalErrorScreen fatalError={state.fatalError} onNewGame={actions.newGame} />;
+    return <FatalErrorScreen fatalError={state.fatalError} onNewGame={actions.handleNewGame} />;
   }
   if (!state.session) {
     return <SetupScreen ctx={ctx} actions={actions} />;

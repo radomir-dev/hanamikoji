@@ -19,8 +19,8 @@ export const postLog = async (payload) => {
   let data = {};
   try {
     data = await response.json();
-  } catch {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+  } catch (error) {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
   }
   if (!response.ok) {
     throw new Error(data.error || `Błąd serwera (${response.status})`);

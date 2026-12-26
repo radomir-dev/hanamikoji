@@ -14,10 +14,10 @@ const BotActionPrompt = ({ session, handlers }) => (
     <h2>Bot gotowy do policzenia ruchu</h2>
     <p className="prompt-lead">Dobrana karta jest już w ręce bota. Zatwierdź, aby bot policzył swoją akcję.</p>
     <div className="prompt-actions">
-      <button type="button" className="ghost" disabled={!session.can_undo} onClick={handlers.onUndo}>
+      <button type="button" className="ghost" disabled={!session.can_undo} onClick={handlers.handleUndo}>
         Cofnij
       </button>
-      <button type="button" className="primary" onClick={handlers.onCalculateBot}>
+      <button type="button" className="primary" onClick={handlers.handleCalculateBot}>
         Policz ruch bota
       </button>
     </div>
@@ -57,11 +57,7 @@ export const Prompt = ({ session, ui, handlers }) => {
   const { content, extraClass } = promptBody(session, ui, handlers);
   return (
     <section className={`prompt${extraClass}`}>
-      {session.notice ? (
-        <p className="prompt-notice" role="status">
-          {session.notice}
-        </p>
-      ) : null}
+      {session.notice ? <output className="prompt-notice">{session.notice}</output> : null}
       {content}
       {ui.actionError ? (
         <p className="form-error" role="alert">

@@ -1,14 +1,14 @@
 import { KIND_LABELS } from "./labels.js";
 
-const viewOptionsFor = (data) =>
-  data.players
-    .map((player) => ({ value: player.id, label: player.name }))
-    .concat([{ value: "truth", label: "Pełna prawda" }]);
+const viewOptionsFor = (data) => [
+  ...data.players.map((player) => ({ value: player.id, label: player.name })),
+  { value: "truth", label: "Pełna prawda" },
+];
 
 const ViewToggle = ({ options, selection, onSelect }) => (
   <div className="toggle-row">
     <span className="toggle-label">Widok</span>
-    <div className="segmented" role="group" aria-label="Widok wiedzy">
+    <fieldset className="segmented" aria-label="Widok wiedzy">
       {options.map((option) => (
         <button
           key={option.value}
@@ -21,7 +21,7 @@ const ViewToggle = ({ options, selection, onSelect }) => (
           {option.label}
         </button>
       ))}
-    </div>
+    </fieldset>
   </div>
 );
 

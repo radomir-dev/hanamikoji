@@ -1,6 +1,8 @@
 import { ACTIONS, ACTION_ORDER, CARD_INFO, CardFace, CardStack, cardName } from "../components/cards.jsx";
 
 const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
+const OWNER_KEYS = ["human", "bot"];
+const FAVOR_TOKENS = ["opp", "me"];
 const SEAT_NAMES = { human: "Przeciwnik", bot: "Bot" };
 
 const UsedActions = ({ side, used }) => {
@@ -16,7 +18,6 @@ const UsedActions = ({ side, used }) => {
         data-action={tileAction}
         data-player={player}
         data-used={done}
-        role="img"
         aria-label={label}
         title={label}
       >
@@ -52,8 +53,8 @@ const Board = ({ session }) => (
   <div className="board">
     {CARD_INFO.map((info, g) => {
       const owner = session.marks[g];
-      const ownerKey = owner === 0 ? "human" : owner === 1 ? "bot" : "none";
-      const favor = owner === 0 ? "opp" : owner === 1 ? "me" : "none";
+      const ownerKey = OWNER_KEYS[owner] ?? "none";
+      const favor = FAVOR_TOKENS[owner] ?? "none";
       const favorLabel = `Żeton przychylności: ${OWNER_LABEL[ownerKey]}`;
       return (
         <article key={g} className={`geisha-col card-${g}`}>
@@ -63,7 +64,7 @@ const Board = ({ session }) => (
           <div className="geisha-card" data-favor={favor} aria-label={`${cardName(g)}, ${OWNER_LABEL[ownerKey]}`}>
             <GeishaFlag info={info} />
             <GeishaFlag info={info} end />
-            <span className="favor-token" role="img" aria-label={favorLabel} title={favorLabel} />
+            <span className="favor-token" aria-label={favorLabel} title={favorLabel} />
           </div>
           <div className="geisha-stack bot">
             <Stack card={g} count={session.public.bot[g]} />

@@ -72,24 +72,24 @@ export const useInitialLoadEffect = (opts) => {
   }, []);
 };
 
-const restoreSessionToken = (token, opts) => {
+const restoreSessionToken = async (token, opts) => {
   const { restoringRef } = opts;
   restoringRef.current = token;
   opts.setBusy(true);
   opts.setBusyText("Odtwarzam stan…");
-  api("/api/session/restore", { method: "POST", body: { state: token } })
-    .then((data) => {
-      opts.setSession(data.session);
-      syncSetupFromSnapshot(data.session, opts);
-      opts.setFatalError("");
-      opts.setActionError("");
-    })
-    .catch((error) => opts.setFatalError(error.message))
-    .finally(() => {
-      opts.setBusy(false);
-      opts.setBusyText("");
-      restoringRef.current = null;
-    });
+  try {
+    const data = await api("/api/session/restore", { method: "POST", body: { state: token } });
+    opts.setSession(data.session);
+    syncSetupFromSnapshot(data.session, opts);
+    opts.setFatalError("");
+    opts.setActionError("");
+  } catch (error) {
+    opts.setFatalError(error.message);
+  } finally {
+    opts.setBusy(false);
+    opts.setBusyText("");
+    restoringRef.current = null;
+  }
 };
 
 export const useTokenRestoreEffect = (opts) => {
