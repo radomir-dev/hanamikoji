@@ -1,18 +1,21 @@
 import { renderGame } from "./game.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_COUNTS, themeToggle } from "./ui.js";
-const THEME_KEY = "hanamikoji-theme";
-const app = document.getElementById("app");
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem(THEME_KEY, next); } catch { /* storage unavailable */ }
-}
+import { ACTIONS, ACTION_ORDER, CARD_COUNTS } from "./ui.js";
+
+let app = null;
 const state = {
   bots: [], session: null, setupBot: "", setupFirst: 0, setupHand: [],
   selectedAction: null, selectedCards: [], offerChoice: null, drawChoice: null, busy: false, busyText: "",
   formError: "", actionError: "",
 };
+
+function resetState() {
+  Object.assign(state, {
+    bots: [], session: null, setupBot: "", setupFirst: 0, setupHand: [],
+    selectedAction: null, selectedCards: [], offerChoice: null, drawChoice: null, busy: false, busyText: "",
+    formError: "", actionError: "",
+  });
+}
 async function api(path, { method = "GET", body } = {}) {
   const hasBody = body !== undefined;
   const response = await fetch(path, {
@@ -44,14 +47,12 @@ function enterSession(session, previous) {
   if (session.phase !== "bot_draw" || prevPhase !== "bot_draw") state.drawChoice = null;
 }
 function render() {
+  if (!app) return;
   if (state.session) {
     app.innerHTML = renderGame(state.session, state);
     return;
   }
-  app.innerHTML = `<div class="setup-shell">` +
-    `<header class="setup-brand"><span class="brand-mark">花</span><div><strong>Hanamikoji Debugger</strong>` +
-    `<span class="sub">poznawaj boty, sterując każdą kartą</span></div>${themeToggle()}</header>` +
-    renderSetupForm(state, false) + `</div>`;
+  app.innerHTML = `<div class="setup-shell">${renderSetupForm(state, false)}</div>`;
 }
 function resetLocal() {
   Object.assign(state, {
@@ -155,13 +156,12 @@ async function newGame() {
   state.setupFirst = 0;
   render();
 }
-document.addEventListener("click", (event) => {
+function handleClick(event) {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card],[data-confirm-draw],[data-calculate-bot]," +
-    "[data-pick-offer],[data-confirm-offer],[data-reveal-card],[data-undo],[data-new-game],[data-theme-toggle]");
+    "[data-pick-offer],[data-confirm-offer],[data-reveal-card],[data-undo],[data-new-game]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
-  if (data.themeToggle !== undefined) { toggleTheme(); return; }
   if (state.busy) return;
   if (data.addHand !== undefined) addHandCard(Number(data.addHand));
   else if (data.removeHand !== undefined) { state.setupHand.splice(Number(data.removeHand), 1); state.formError = ""; render(); }
@@ -194,25 +194,42 @@ document.addEventListener("click", (event) => {
   else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
   else if (data.undo !== undefined) runCommand("undo", {}, "Cofam ostatni krok…", true);
   else if (data.newGame !== undefined) newGame();
-});
-document.addEventListener("change", (event) => {
+}
+
+function handleChange(event) {
   const target = event.target;
   if (target.matches("[data-setup-bot]")) state.setupBot = target.value;
   else if (target.matches("[data-setup-first]")) state.setupFirst = Number(target.value);
   else return;
   render();
-});
+}
+
 async function init() {
   try {
     const [botsData, sessionData] = await Promise.all([api("/api/bots"), api("/api/session")]);
+    if (!app) return;
     state.bots = botsData.bots;
     const names = state.bots.map((bot) => bot.name);
     state.setupBot = names.includes("buaa_montecarlo") ? "buaa_montecarlo" : (names[0] || "");
     enterSession(sessionData.session, null);
   } catch (error) {
+    if (!app) return;
     app.innerHTML = `<div class="fatal-error"><h1>Nie można połączyć się z serwerem</h1><p>${error.message}</p></div>`;
     return;
   }
   render();
 }
-init();
+
+export async function mount(root) {
+  app = root;
+  resetState();
+  app.innerHTML = `<div class="loading">Ładowanie…</div>`;
+  app.addEventListener("click", handleClick);
+  app.addEventListener("change", handleChange);
+  await init();
+  return () => {
+    app.removeEventListener("click", handleClick);
+    app.removeEventListener("change", handleChange);
+    app = null;
+  };
+}

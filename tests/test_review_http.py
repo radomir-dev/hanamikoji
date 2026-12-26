@@ -6,7 +6,7 @@ import urllib.request
 from pathlib import Path
 
 from review import load_log
-from review.server import make_server
+from studio.server import create_server
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "bga-rematch.logs"
@@ -16,7 +16,7 @@ STASZEK = "84939614"
 class ReviewHttpTest(unittest.TestCase):
     def setUp(self):
         log = load_log(FIXTURE)
-        self.server = make_server(log, STASZEK, "127.0.0.1", 0)
+        self.server = create_server(ROOT / "bots.json", port=0, review=(log, STASZEK, None))
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(self._stop)
@@ -25,6 +25,18 @@ class ReviewHttpTest(unittest.TestCase):
     def _stop(self):
         self.server.shutdown()
         self.server.server_close()
+        self.server.debugger.close_session()
+
+    def post_json(self, path, payload):
+        request = urllib.request.Request(
+            self.base + path, data=json.dumps(payload).encode("utf-8"), method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            return error.code, json.loads(error.read())
 
     def test_api_returns_steps_and_cards_for_hero(self):
         with urllib.request.urlopen(self.base + "/api/log", timeout=5) as response:
@@ -43,9 +55,34 @@ class ReviewHttpTest(unittest.TestCase):
     def test_static_viewer_is_served(self):
         with urllib.request.urlopen(self.base + "/", timeout=5) as response:
             html = response.read().decode("utf-8")
-        self.assertIn("Hanamikoji Review", html)
-        with urllib.request.urlopen(self.base + "/app.js", timeout=5) as response:
+        self.assertIn("Hanamikoji", html)
+        with urllib.request.urlopen(self.base + "/reviewer", timeout=5) as response:
+            self.assertIn("Hanamikoji", response.read().decode("utf-8"))
+        with urllib.request.urlopen(self.base + "/review/app.js", timeout=5) as response:
             self.assertIn("api/log", response.read().decode("utf-8"))
+
+    def test_upload_raw_log_json(self):
+        payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        status, data = self.post_json("/api/log", payload)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["hero"], data["players"][0]["id"])
+        self.assertEqual(len(data["steps"]), 63)
+
+    def test_upload_log_as_json_text(self):
+        content = FIXTURE.read_text(encoding="utf-8")
+        status, data = self.post_json("/api/log", {"log": content})
+        self.assertEqual(status, 200)
+        first_player = data["players"][0]["id"]
+        self.assertEqual(data["hero"], first_player)
+        self.assertEqual(len(data["steps"]), 63)
+
+    def test_upload_rejects_invalid_log(self):
+        status, data = self.post_json("/api/log", {"data": {"logs": []}})
+        self.assertEqual(status, 400)
+        self.assertIn("error", data)
+        status, data = self.post_json("/api/log", {"log": "{not json"})
+        self.assertEqual(status, 400)
+        self.assertIn("JSON", data["error"])
 
     def test_missing_static_file_is_404(self):
         with self.assertRaises(urllib.error.HTTPError) as caught:

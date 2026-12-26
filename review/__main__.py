@@ -2,13 +2,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
-from . import load_log, resolve_player
-from .bga_index import BgaLogError
-from .server import make_server
+from review.bga_index import BgaLogError
 
 
 def viewer_main(argv: list[str] | None = None) -> int:
@@ -20,26 +17,21 @@ def viewer_main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8770)
     args = parser.parse_args(argv)
+    from studio.review import load_review_file
+    from studio.server import create_server
     try:
-        log = load_log(args.log)
-        hero = resolve_player(log, args.player)
-        eval_path = args.eval_path
-        if eval_path is None:
-            sidecar = args.log.with_name(args.log.name + ".eval.json")
-            eval_path = sidecar if sidecar.is_file() else None
-        evaluation = (
-            json.loads(eval_path.read_text(encoding="utf-8")) if eval_path else None
-        )
+        review = load_review_file(args.log, args.player, args.eval_path)
+        server = create_server(Path("bots.json"), 2.0, args.host, args.port, review)
     except (OSError, ValueError, BgaLogError) as exc:
         print(f"review: {exc}", file=sys.stderr)
         return 1
-    server = make_server(log, hero, args.host, args.port, evaluation)
-    print(f"Hanamikoji review: http://{args.host}:{args.port}/")
+    print(f"Hanamikoji: http://{args.host}:{args.port}/", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        server.debugger.close_session()
         server.server_close()
     return 0
 

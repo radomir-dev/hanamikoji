@@ -1,3 +1,3 @@
-from .server import main
+from studio.__main__ import main
 
 raise SystemExit(main())

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanamikoji</title>
+  <script>
+    try {
+      var theme = localStorage.getItem("hanamikoji-theme");
+      if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&amp;family=Yuji+Mai&amp;display=swap">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/shell.css">
+  <link rel="stylesheet" href="/cards.css">
+  <link rel="stylesheet" href="/tiles.css">
+  <link rel="stylesheet" href="/debugger/styles.css" data-view-css="debugger" media="not all">
+  <link rel="stylesheet" href="/debugger/game.css" data-view-css="debugger" media="not all">
+  <link rel="stylesheet" href="/debugger/controls.css" data-view-css="debugger" media="not all">
+  <link rel="stylesheet" href="/debugger/hidden.css" data-view-css="debugger" media="not all">
+  <link rel="stylesheet" href="/review/styles.css" data-view-css="review" media="not all">
+  <link rel="stylesheet" href="/review/evaluation.css" data-view-css="review" media="not all">
+  <link rel="stylesheet" href="/review/upload.css" data-view-css="review" media="not all">
+</head>
+<body>
+  <header class="app-nav">
+    <a class="app-brand" href="/debugger" data-route="debugger">
+      <span class="brand-mark">花</span>
+      <span><strong>Hanamikoji</strong><span class="sub">debugger i reviewer</span></span>
+    </a>
+    <nav class="app-tabs" aria-label="Narzędzia">
+      <a href="/debugger" data-route="debugger">Debugger</a>
+      <a href="/reviewer" data-route="review">Reviewer</a>
+    </nav>
+    <button type="button" class="ghost theme-toggle" data-theme-toggle title="Przełącz motyw" aria-label="Przełącz motyw">
+      <span class="to-dark">Ciemny</span><span class="to-light">Jasny</span>
+    </button>
+  </header>
+  <div id="view"><div class="loading">Ładowanie…</div></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

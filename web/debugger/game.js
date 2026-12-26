@@ -2,7 +2,7 @@ import { renderHidden } from "./hidden.js";
 import { renderLog } from "./log.js";
 import { renderPrompt } from "./prompt.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName, themeToggle } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName } from "./ui.js";
 
 const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
 
@@ -130,11 +130,8 @@ export function renderGame(session, ui) {
     ? `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">${renderSetupForm(ui, true)}</div></div>`
     : "";
   return `<div class="game-shell">` +
-    `<header class="topbar"><div class="brand"><span class="brand-mark">花</span><div><strong>Hanamikoji Debugger</strong>` +
-    `<span class="sub">podgląd decyzji bota</span></div></div>` +
-    `<div class="topbar-right"><span class="round-tag">Runda ${session.round} · ${esc(bot.name)}${bot.version ? ` v${esc(bot.version)}` : ""} · limit ${session.timeout_s} s</span>` +
+    `<header class="topbar"><div class="topbar-right"><span class="round-tag">Runda ${session.round} · ${esc(bot.name)}${bot.version ? ` v${esc(bot.version)}` : ""} · limit ${session.timeout_s} s</span>` +
     `<span class="status-pill phase-${phase}">${esc(status)}</span>` +
-    themeToggle() +
     `<button type="button" class="ghost" data-undo ${session.can_undo && !ui.busy ? "" : "disabled"}>Cofnij</button>` +
     `<button type="button" class="ghost" data-new-game>Nowa gra</button></div></header>` +
     `<div class="workspace"><main class="table-column">` +

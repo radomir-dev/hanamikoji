@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from debugger.server import create_server
+from studio.server import create_server
 
 ROOT = Path(__file__).resolve().parent.parent
 BOT_HAND = [0, 0, 1, 1, 2, 2]
@@ -22,7 +22,7 @@ class DebuggerHttpTest(unittest.TestCase):
     def _stop(self):
         self.server.shutdown()
         self.server.server_close()
-        self.server.state.close_session()
+        self.server.debugger.close_session()
 
     def request(self, method, path, body=None):
         data = None if body is None else json.dumps(body).encode("utf-8")
@@ -80,7 +80,11 @@ class DebuggerHttpTest(unittest.TestCase):
         status, data = self.request("DELETE", "/api/session")
         self.assertEqual(data["session"], None)
         with urllib.request.urlopen(self.base + "/", timeout=5) as response:
-            self.assertIn("Hanamikoji Debugger", response.read().decode("utf-8"))
+            html = response.read().decode("utf-8")
+        self.assertIn("Hanamikoji", html)
+        self.assertIn("/main.js", html)
+        with urllib.request.urlopen(self.base + "/debugger", timeout=5) as response:
+            self.assertIn("Hanamikoji", response.read().decode("utf-8"))
 
 
 if __name__ == "__main__":
