@@ -144,7 +144,7 @@ export function renderGame(session, ui) {
     renderPrompt(session, ui) + `</main>` +
     `<aside class="side-panel">` +
     renderBoxPanel(session) +
-    `<section class="side-section"><div class="section-title"><h2>Log rundy ${session.round}</h2><span class="table-hint">${esc(seatName(session.first_player))} zaczyna</span></div>${renderLog(session)}</section>` +
     renderHidden(session) +
+    `<section class="side-section"><div class="section-title"><h2>Log rundy ${session.round}</h2><span class="table-hint">${esc(seatName(session.first_player))} zaczyna</span></div><div class="log-scroll">${renderLog(session)}</div></section>` +
     `</aside></div>${modal}</div>`;
 }
