@@ -12,17 +12,11 @@ BOT = 1
 BOT_HAND_SIZE = 6
 
 
-def summarize_box(cards: list[int]) -> dict:
-    counts = [0] * 7
+def card_counts(cards: list[int]) -> list[int]:
+    counts = [0] * len(CARD_COUNTS)
     for card in cards:
         counts[card] += 1
-    candidates = [card for card, count in enumerate(counts) if count > 0]
-    return {
-        "counts": counts,
-        "candidates": candidates,
-        "deduced": candidates[0] if len(candidates) == 1 else None,
-        "residual": len(cards),
-    }
+    return counts
 
 
 def validate_bot_hand(cards: object) -> list[int]:
@@ -150,7 +144,21 @@ class DebugGame(Game):
             self._draw_and_wait()
 
     def _score_round(self) -> None:
-        self.box_info = summarize_box(self.hands[HUMAN])
+        self.box_info = {
+            "bot": self._bot_unseen_counts(),
+            "opponent": card_counts(self.hands[HUMAN]),
+        }
         if self.unknown_trade_off == 0 and len(self.hands[HUMAN]) == 1:
             self.removed = self.hands[HUMAN].pop()
         super()._score_round()
+
+    def _bot_unseen_counts(self) -> list[int]:
+        counts = list(CARD_COUNTS)
+        for g in range(len(counts)):
+            counts[g] -= self.public[HUMAN][g] + self.public[BOT][g]
+        for card in self.hands[BOT] + self.discards[BOT]:
+            counts[card] -= 1
+        for card in self.secrets:
+            if card is not None:
+                counts[card] -= 1
+        return counts

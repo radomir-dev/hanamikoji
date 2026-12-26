@@ -99,8 +99,15 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertTrue(snap["unknown"]["secret"])
         self.assertEqual(snap["history"][0]["cards"], [None])
         self.assertEqual(snap["log"], [])
-        self.assertEqual(snap["box"]["candidates"], [3, 4, 5, 6])
-        self.assertIsNone(snap["box"]["deduced"])
+        for view in ("bot", "opponent"):
+            self.assertEqual(snap["box"][view]["total"], 15)
+            self.assertEqual(snap["box"][view]["candidates"], [
+                {"card": 6, "percent": 33, "count": 5},
+                {"card": 5, "percent": 27, "count": 4},
+                {"card": 3, "percent": 20, "count": 3},
+                {"card": 4, "percent": 20, "count": 3},
+            ])
+            self.assertIsNone(snap["box"][view]["certain"])
         bot.choose_draw(5)
         bot.submit_choice(0)
         bot.submit_action({"action": "trade_off"})
@@ -118,8 +125,14 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["phase"], "reveal_secret")
         self.assertEqual(snap["marks"], [-1] * 7)
         self.assertEqual(snap["hands"]["human"], [3, 3, 4, 6])
-        self.assertEqual(snap["box"]["candidates"], [3, 4, 6])
-        self.assertIsNone(snap["box"]["deduced"])
+        for view in ("bot", "opponent"):
+            self.assertEqual(snap["box"][view]["total"], 4)
+            self.assertEqual(snap["box"][view]["candidates"], [
+                {"card": 3, "percent": 50, "count": 2},
+                {"card": 4, "percent": 25, "count": 1},
+                {"card": 6, "percent": 25, "count": 1},
+            ])
+            self.assertIsNone(snap["box"][view]["certain"])
         with self.assertRaises(CommandError):
             bot.submit_reveal(0)
         bot.submit_reveal(3)
@@ -130,14 +143,35 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["marks"], [-1, 1, -1, -1, -1, -1, 0])
         self.assertEqual(snap["score"], [5, 2])
         self.assertEqual(snap["unknown"], {"secret": False, "trade_off": 0})
-        self.assertEqual(snap["box"]["candidates"], [3, 4, 6])
-        self.assertIsNone(snap["box"]["deduced"])
+        for view in ("bot", "opponent"):
+            self.assertEqual(snap["box"][view]["total"], 3)
+            self.assertEqual(snap["box"][view]["candidates"], [
+                {"card": 3, "percent": 34, "count": 1},
+                {"card": 4, "percent": 33, "count": 1},
+                {"card": 6, "percent": 33, "count": 1},
+            ])
+            self.assertIsNone(snap["box"][view]["certain"])
         bot.submit_bot_hand(BOT_HAND)
         snap = bot.snapshot()
         self.assertEqual(snap["phase"], "bot_draw")
         self.assertEqual(snap["unknown"], {"secret": False, "trade_off": 0})
-        self.assertEqual(snap["box"]["candidates"], [3, 4, 5, 6])
-        self.assertEqual(snap["box"]["residual"], 15)
+        for view in ("bot", "opponent"):
+            self.assertEqual(snap["box"][view]["total"], 15)
+            self.assertEqual([item["card"] for item in snap["box"][view]["candidates"]], [6, 5, 3, 4])
+            self.assertIsNone(snap["box"][view]["certain"])
+    def test_explicit_opponent_secret_is_hidden_from_bot_but_not_from_opponent(self):
+        bot = self.session()
+        bot.submit_action({"action": "secret", "card": 6})
+        snap = bot.snapshot()
+        self.assertEqual(snap["box"]["bot"]["total"], 15)
+        self.assertEqual(snap["box"]["opponent"]["total"], 14)
+        bot_six = next(c for c in snap["box"]["bot"]["candidates"] if c["card"] == 6)
+        opp_six = next(c for c in snap["box"]["opponent"]["candidates"] if c["card"] == 6)
+        self.assertEqual(bot_six["count"], 5)
+        self.assertEqual(opp_six["count"], 4)
+        self.assertEqual(sum(c["percent"] for c in snap["box"]["bot"]["candidates"]), 100)
+        self.assertEqual(sum(c["percent"] for c in snap["box"]["opponent"]["candidates"]), 100)
+
     def test_illegal_bot_action_stops_session_with_error(self):
         bot = self.session(actions=[{"action": "secret", "card": 6}], first_player=1)
         self.assertEqual(bot.phase, "bot_draw")
