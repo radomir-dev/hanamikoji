@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from review import load_log
-from review.events import BgaLogError, extract_game
+from review.events import BgaLogError, _direct_gift, extract_game
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "bga-rematch.logs"
@@ -51,6 +51,20 @@ class ReviewBgaLogTest(unittest.TestCase):
             self.assertEqual(steps[-1]["after"]["truth"]["hands"], [[], []])
             self.assertEqual(steps[-1]["after"]["truth"]["secrets"],
                              steps[-1]["revealed_secrets"])
+
+    def test_direct_gift_gift_offers_three_cards_and_keeps_the_forced_choice(self):
+        event = {
+            "move_id": 12, "time": 1,
+            "args": {
+                "player_id": "a", "opponent_id": "b", "action_number": 3,
+                "opponent_cards": [{"type": 6}], "placed_cards": [{"type": 6}, {"type": 6}],
+            },
+        }
+        action, response = _direct_gift(event)
+        self.assertEqual(action["action"], {"action": "gift", "cards": [6, 6, 6]})
+        self.assertEqual(response["choice"], 0)
+        self.assertEqual(response["chosen_cards"], [6])
+        self.assertEqual(response["actor"], "b")
 
     def test_direct_gift_is_a_competition_without_choice(self):
         response = next(

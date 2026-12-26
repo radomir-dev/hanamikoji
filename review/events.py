@@ -68,12 +68,23 @@ def _direct_gift(event: dict) -> list[dict]:
     args = event["args"]
     offerer = str(args["player_id"])
     chooser = str(args["opponent_id"])
-    groups = [card_types(args.get("opponent_cards")), card_types(args.get("placed_cards"))]
-    if any(len(group) != 2 for group in groups):
-        raise BgaLogError(f"directGift in move {event['move_id']} needs two pairs")
-    action = {"action": "competition", "groups": groups}
+    number = int(args.get("action_number", 0))
+    chosen = card_types(args.get("opponent_cards"))
+    placed = card_types(args.get("placed_cards"))
+    if number == 3:
+        if len(chosen) != 1 or len(placed) != 2:
+            raise BgaLogError(f"directGift gift in move {event['move_id']} needs 1 and 2 cards")
+        action = {"action": "gift", "cards": chosen + placed}
+        result = chosen
+    elif number == 4:
+        if len(chosen) != 2 or len(placed) != 2:
+            raise BgaLogError(f"directGift competition in move {event['move_id']} needs two pairs")
+        action = {"action": "competition", "groups": [chosen, placed]}
+        result = chosen
+    else:
+        raise BgaLogError(f"unsupported directGift action_number: {number}")
     response = {
-        "kind": "response", "actor": chooser, "choice": 0, "chosen_cards": groups[0],
+        "kind": "response", "actor": chooser, "choice": 0, "chosen_cards": result,
         "move_id": event["move_id"], "time": event["time"],
     }
     return [_action(event, offerer, action), response]
