@@ -5,7 +5,8 @@ from pathlib import Path
 
 from hanamikoji.match import play_match
 from hanamikoji.replay import load_replay, replay_moves
-from hanamikoji.tournament import load_registry, run_tournament
+from hanamikoji.registry import load_registry
+from tournament.runner import run_tournament
 
 ROOT = Path(__file__).resolve().parent.parent
 VENDOR_CHECKS = {

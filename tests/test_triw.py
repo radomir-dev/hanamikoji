@@ -5,7 +5,7 @@ from bots import triw_api
 from bots.triw_normal_bot import ALGO_PATH
 from hanamikoji import rules
 from hanamikoji.match import play_match
-from hanamikoji.tournament import load_registry
+from hanamikoji.registry import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
 

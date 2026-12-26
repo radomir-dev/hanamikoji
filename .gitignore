@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
+.slim/
+.slim-*/
 bots/vendor/
-results/**/replays/
-results/**/results.json
+tournament/results/**/replays/
+tournament/results/**/results.json
+tournament/results/latest/

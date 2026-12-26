@@ -11,7 +11,7 @@ from bots.will_dqn_format import (
 )
 from hanamikoji import rules
 from hanamikoji.match import play_match
-from hanamikoji.tournament import load_registry
+from hanamikoji.registry import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
 DQN_PYTHON = ROOT / "bots/vendor/dqn-venv/bin/python"

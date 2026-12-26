@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from hanamikoji.match import play_match
-from hanamikoji.tournament import load_registry
+from hanamikoji.registry import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
 T3_BRIDGES = {

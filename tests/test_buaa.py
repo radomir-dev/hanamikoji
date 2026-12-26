@@ -5,7 +5,7 @@ from pathlib import Path
 from bots.buaa_bot import BRIDGE
 from bots.t3_format import parse_reply, view_to_input
 from hanamikoji.match import play_match
-from hanamikoji.tournament import load_registry
+from hanamikoji.registry import load_registry
 
 ROOT = Path(__file__).resolve().parent.parent
 

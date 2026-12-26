@@ -1,6 +1,6 @@
 # Hanamikoji bot protocol v1
 
-Transport: JSON Lines over stdin/stdout (one JSON object per line, no network). The runner starts one bot process per game with the tournament root as cwd and kills it after `game_over`.
+Transport: JSON Lines over stdin/stdout (one JSON object per line, no network). The runner starts one bot process per game with the repository root as cwd and kills it after `game_over`.
 
 ## Messages
 
