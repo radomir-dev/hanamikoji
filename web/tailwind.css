@@ -1,5 +1,6 @@
-@layer theme, utilities;
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -7,6 +8,33 @@
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme inline {
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--border);
+  --color-text-2: var(--text-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-success-soft: var(--success-soft);
+  --color-ink-red: var(--red-ink);
+  --color-suit-0: var(--purple);
+  --color-suit-1: var(--red);
+  --color-suit-2: var(--yellow);
+  --color-suit-3: var(--orange);
+  --color-suit-4: var(--blue);
+  --color-suit-5: var(--green);
+  --color-suit-6: var(--pink);
+  --color-suit-ink-0: var(--purple-ink);
+  --color-suit-ink-1: var(--red-ink);
+  --color-suit-ink-2: var(--yellow-ink);
+  --color-suit-ink-3: var(--orange-ink);
+  --color-suit-ink-4: var(--blue-ink);
+  --color-suit-ink-5: var(--green-ink);
+  --color-suit-ink-6: var(--pink-ink);
+  --color-bot: #D9A21F;
+  --color-opponent: #8E5AA8;
+  --shadow-card: var(--shadow);
   --font-sans: var(--sans);
   --font-heading: var(--serif);
   --color-background: var(--bg);
@@ -33,3 +61,85 @@
   --radius-xl: 14px;
   --radius-2xl: 18px;
 }
+
+@layer base {
+  html { scrollbar-gutter: stable; }
+  body {
+    @apply min-h-screen font-sans text-sm text-foreground;
+    background:
+      radial-gradient(circle at 8% 4%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 30rem),
+      radial-gradient(circle at 94% 10%, color-mix(in srgb, var(--raised) 70%, transparent), transparent 30rem),
+      var(--bg);
+  }
+  button:not(:disabled) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+:root {
+  --card-sm: 26px;
+  --card-md: 44px;
+  --card-lg: 72px;
+  --card-xl: 104px;
+  color-scheme: light;
+  --red: #E0604C;
+  --yellow: #FFE9A0;
+  --purple: #AC84BA;
+  --orange: #F7A852;
+  --blue: #8FB6E2;
+  --green: #A2C745;
+  --pink: #F5B0BC;
+  --on-suit: #1E1517;
+
+  --bg: #F6EFE3;
+  --surface: #FFFBF3;
+  --raised: #EBDFCD;
+  --border: #8F7B74;
+  --text: #2A1D20;
+  --text-2: #6B585A;
+  --accent: #0F6F66;
+  --on-accent: #FFFFFF;
+
+  --red-ink: #B23A2B;
+  --yellow-ink: #7A6200;
+  --purple-ink: #7A4E8C;
+  --orange-ink: #9A5200;
+  --blue-ink: #2F659C;
+  --green-ink: #4F6B12;
+  --pink-ink: #A8405A;
+
+  --shadow: 0 14px 34px rgba(42, 29, 32, 0.10);
+  --shadow-pop: 0 24px 60px rgba(42, 29, 32, 0.22);
+  --scrim: rgba(28, 20, 22, 0.58);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1C1416;
+  --surface: #2A1F22;
+  --raised: #3A2C30;
+  --border: #8A7478;
+  --text: #F5EBDD;
+  --text-2: #C4B3A8;
+  --accent: #5CC4B4;
+  --on-accent: #1E1517;
+  --red-ink: var(--red);
+  --yellow-ink: var(--yellow);
+  --purple-ink: var(--purple);
+  --orange-ink: var(--orange);
+  --blue-ink: var(--blue);
+  --green-ink: var(--green);
+  --pink-ink: var(--pink);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.68);
+}
+
+:root, [data-theme="dark"] {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--red) 16%, var(--surface));
+  --success-soft: color-mix(in srgb, var(--green) 18%, var(--surface));
+  --neutral-soft: color-mix(in srgb, var(--text-2) 16%, var(--surface));
+  --line: color-mix(in srgb, var(--border) 55%, transparent);
+}
+

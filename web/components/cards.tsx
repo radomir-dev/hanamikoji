@@ -1,3 +1,8 @@
+import { Coffee, Fan, Flower, Guitar, Music, ScrollText, Umbrella } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
 export interface CardInfo {
   value: number;
   color: string;
@@ -5,18 +10,19 @@ export interface CardInfo {
   flag?: string;
 }
 
+export type CardSize = "sm" | "md" | "lg" | "xl" | "fill";
+
 export interface CardFaceProps {
   card: number | null | undefined;
   cards?: readonly CardInfo[];
-  tiny?: boolean;
+  size?: CardSize;
   muted?: boolean;
-  mini?: boolean;
+  className?: string;
 }
 
 export interface CardStackProps {
   cards?: readonly (number | null | undefined)[];
-  tiny?: boolean;
-  mini?: boolean;
+  size?: CardSize;
 }
 
 export type ActionKey = "secret" | "trade_off" | "gift" | "competition";
@@ -73,100 +79,62 @@ const cardInfo = (card: number | null | undefined, cards?: readonly CardInfo[]):
   return cards ? cards[card] : CARD_INFO[card];
 };
 
-interface FaceFlags {
-  tiny: boolean;
-  mini: boolean;
-  muted: boolean;
-}
-
-const faceClass = (
-  card: number | null | undefined,
-  info: CardInfo | null | undefined,
-  { tiny, mini, muted }: FaceFlags
-): string => {
-  const base = ["card-face"];
-  if (tiny) {
-    base.push("tiny");
-  }
-  if (mini) {
-    base.push("mini");
-  }
-  if (!info) {
-    base.push("card-unknown");
-    return base.join(" ");
-  }
-  base.push(`card-${card}`);
-  if (muted) {
-    base.push("muted");
-  }
-  return base.join(" ");
+const SIZE_CLASS: Record<CardSize, string> = {
+  sm: "w-[26px] rounded text-[13px]",
+  md: "w-11 rounded-md text-lg",
+  lg: "w-[72px] rounded-lg text-3xl",
+  xl: "w-[104px] rounded-xl text-5xl",
+  fill: "w-full rounded-lg text-3xl",
 };
+const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
+const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
+const FACE_BASE =
+  "relative inline-flex aspect-[2/3] max-w-full shrink-0 flex-col items-center justify-between align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
-const UnknownFace = ({ className, mini }: { className: string; mini: boolean }) => {
-  const label = "Karta nieznana";
-  return (
-    <span className={className} aria-label={label} title={label}>
-      {mini ? <span className="card-mini-num">?</span> : <span className="card-num">?</span>}
-      {mini ? null : <span className="card-pts">ukryta</span>}
-    </span>
-  );
-};
-
-const MiniFace = ({ className, info, title }: { className: string; info: CardInfo; title: string }) => (
-  <span className={className} aria-label={title} title={title}>
-    <span className="card-mini-num">{info.value}</span>
+const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => (
+  <span
+    className={cn(
+      FACE_BASE,
+      SIZE_CLASS[size],
+      "justify-center border border-dashed border-line bg-raised text-text-2 shadow-none",
+      className
+    )}
+    aria-label="Karta nieznana"
+    title="Karta nieznana"
+  >
+    ?
   </span>
 );
 
-const KnownFace = ({
-  className,
-  card,
-  cards,
-  info,
-  title,
-}: {
-  className: string;
-  card: number;
-  cards?: readonly CardInfo[];
-  info: CardInfo;
-  title: string;
-}) => {
-  const flag = cards ? (CARD_INFO[card]?.flag ?? "") : info.flag;
+export const CardFace = ({ card, cards, size = "md", muted = false, className }: CardFaceProps) => {
+  const info = cardInfo(card, cards);
+  if (!info || card === null || card === undefined) {
+    return <UnknownFace size={size} className={className} />;
+  }
+  const Icon = CARD_ICONS[card] ?? Flower;
+  const title = cardName(card, cards);
   return (
-    <span className={className} aria-label={title} title={title}>
-      <span className="flag">
-        <b>{info.value}</b>
-        <i lang="zh-Hant">{flag}</i>
-      </span>
-      <span className="flag end" aria-hidden="true">
-        <b>{info.value}</b>
-      </span>
+    <span
+      className={cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className)}
+      aria-label={title}
+      title={title}
+    >
+      <span className="pt-[6%] leading-none">{info.value}</span>
+      {size === "sm" ? null : <Icon className="size-1/2" strokeWidth={1.6} aria-hidden="true" />}
+      <span className="rotate-180 pb-[6%] leading-none">{size === "sm" ? null : info.value}</span>
     </span>
   );
 };
 
-export const CardFace = ({ card, cards, tiny = false, muted = false, mini = false }: CardFaceProps) => {
-  const info = cardInfo(card, cards);
-  const className = faceClass(card, info, { tiny, mini, muted });
-  if (!info || card === null || card === undefined) {
-    return <UnknownFace className={className} mini={mini} />;
-  }
-  const title = cardName(card, cards);
-  if (mini) {
-    return <MiniFace className={className} info={info} title={title} />;
-  }
-  return <KnownFace className={className} card={card} cards={cards} info={info} title={title} />;
-};
-
-export const CardStack = ({ cards, tiny = true, mini = false }: CardStackProps) => {
+export const CardStack = ({ cards, size = "sm" }: CardStackProps) => {
   if (!cards || cards.length === 0) {
-    return <span className="empty">—</span>;
+    return <span className="text-text-2 opacity-65">—</span>;
   }
   const sorted = [...cards].toSorted((a, b) => (a ?? -1) - (b ?? -1));
   return (
-    <span className="card-stack">
+    <span className="inline-flex flex-wrap items-center gap-1 align-middle">
       {sorted.map((card, index) => (
-        <CardFace key={index} card={card} tiny={mini ? false : tiny} mini={mini} />
+        <CardFace key={index} card={card} size={size} />
       ))}
     </span>
   );
