@@ -18,7 +18,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: {
-    command: `python3 -m studio --host ${host} --port ${port}`,
+    command: `python3 -m studio --host ${host} --port ${port} --logs-dir .slim/cls-logs`,
     url: `${baseURL}/debugger`,
     reuseExistingServer: false,
     timeout: 30_000,

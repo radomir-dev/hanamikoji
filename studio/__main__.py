@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log", type=Path, help="initial BGA .logs JSON file for the reviewer")
     parser.add_argument("--player", help="player name or id to focus in the reviewer")
     parser.add_argument("--eval", dest="eval_path", type=Path, help="evaluation JSON for the reviewer")
+    parser.add_argument("--logs-dir", type=Path, help="directory for remembered logs (default: review/logs)")
     parser.add_argument("--reload", action="store_true", help="restart when Python files change")
     args = parser.parse_args(argv)
     if args.reload:
@@ -29,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.log is not None:
             review = load_review_file(args.log, args.player, args.eval_path)
-        server = create_server(Path(args.config), args.timeout, args.host, args.port, review)
+        server = create_server(Path(args.config), args.timeout, args.host, args.port, review, args.logs_dir)
     except (OSError, ValueError, BgaLogError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

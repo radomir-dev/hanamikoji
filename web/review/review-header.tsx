@@ -15,10 +15,13 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
         text={upload.text}
         busy={upload.busy}
         error={upload.error}
+        notice={upload.notice}
+        saved={upload.saved}
         onFile={upload.handleSetFile}
         onText={upload.handleSetText}
         onSendFile={upload.handleSendFile}
         onSendText={upload.handleSendText}
+        onOpen={upload.handleOpenSaved}
       />
     </div>
   );

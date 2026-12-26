@@ -176,6 +176,17 @@ export interface Evaluation {
   decisions: Decision[];
 }
 
+export interface StoredLog {
+  id: string;
+  duplicate: boolean;
+}
+
+export interface SavedLog {
+  id: string;
+  table_id: string | null;
+  players: string[];
+}
+
 export interface ReviewData {
   players: [Player, Player];
   hero: PlayerId;
@@ -184,6 +195,7 @@ export interface ReviewData {
   steps: Step[];
   evaluation?: Evaluation | null;
   source?: string;
+  stored?: StoredLog;
 }
 
 export interface SeatProjection {

@@ -1,4 +1,4 @@
-import type { ReviewData } from "./types.ts";
+import type { ReviewData, SavedLog } from "./types.ts";
 
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -61,6 +61,25 @@ export const postLog = async (payload: unknown): Promise<ReviewData> => {
     throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
   }
   return data;
+};
+
+const isSavedLog = (value: unknown): value is SavedLog =>
+  isRecord(value) &&
+  typeof value.id === "string" &&
+  (value.table_id === null || typeof value.table_id === "string") &&
+  Array.isArray(value.players) &&
+  value.players.every((name) => typeof name === "string");
+
+export const fetchSavedLogs = async (): Promise<SavedLog[]> => {
+  const response = await fetch("/api/logs");
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data: unknown = await response.json();
+  if (!isRecord(data) || !Array.isArray(data.logs) || !data.logs.every(isSavedLog)) {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+  }
+  return data.logs;
 };
 
 export const fetchLatestLog = async (): Promise<ReviewData | null> => {

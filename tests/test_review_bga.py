@@ -1,9 +1,11 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 from review import load_log
 from review.events import BgaLogError, _direct_gift, extract_game
+from review.store import list_logs, load_log_raw, log_id, save_log
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "bga-rematch.logs"
@@ -145,6 +147,49 @@ class ReviewBgaLogTest(unittest.TestCase):
 def load_log_from_payload(payload):
     from review.replay import build_log
     return build_log(extract_game(payload))
+
+
+class ReviewStoreTest(unittest.TestCase):
+    def setUp(self):
+        self.raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = Path(self.tmp.name)
+
+    def test_uses_table_id_and_deduplicates_identical_content(self):
+        first = save_log(self.raw, self.store)
+        self.assertEqual(first, {"id": "table-968845101", "duplicate": False})
+        second = save_log(json.loads(FIXTURE.read_text(encoding="utf-8")), self.store)
+        self.assertEqual(second, {"id": "table-968845101", "duplicate": True})
+        self.assertEqual(load_log_raw("table-968845101", self.store), self.raw)
+        entries = list_logs(self.store)
+        self.assertEqual(entries, [{
+            "id": "table-968845101",
+            "table_id": "968845101",
+            "players": ["JasJones123", "staszek_alcatraz"],
+        }])
+
+    def test_same_table_with_different_content_replaces_file(self):
+        save_log(self.raw, self.store)
+        changed = json.loads(json.dumps(self.raw))
+        changed["status"] = 2
+        result = save_log(changed, self.store)
+        self.assertEqual(result, {"id": "table-968845101", "duplicate": False})
+        self.assertEqual(load_log_raw("table-968845101", self.store)["status"], 2)
+
+    def test_falls_back_to_content_hash_without_table_id(self):
+        bare = {"status": 1, "data": {"players": [], "logs": [{"move_id": 1}]}}
+        reordered = {"data": {"logs": [{"move_id": 1}], "players": []}, "status": 1}
+        ident = log_id(bare)
+        self.assertTrue(ident.startswith("hash-"))
+        self.assertEqual(ident, log_id(reordered))
+        save_log(bare, self.store)
+        self.assertEqual(list_logs(self.store)[0]["id"], ident)
+
+    def test_rejects_unknown_or_unsafe_id(self):
+        for ident in ("missing", "../escape", "", None):
+            with self.assertRaises(BgaLogError):
+                load_log_raw(ident, self.store)
 
 
 if __name__ == "__main__":
