@@ -1,7 +1,13 @@
 import { renderGame } from "./game.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_COUNTS } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, CARD_COUNTS, themeToggle } from "./ui.js";
+const THEME_KEY = "hanamikoji-theme";
 const app = document.getElementById("app");
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* storage unavailable */ }
+}
 const state = {
   bots: [], session: null, setupBot: "", setupFirst: 0, setupHand: [],
   selectedAction: null, selectedCards: [], busy: false, busyText: "",
@@ -42,7 +48,7 @@ function render() {
   }
   app.innerHTML = `<div class="setup-shell">` +
     `<header class="setup-brand"><span class="brand-mark">花</span><div><strong>Hanamikoji Debugger</strong>` +
-    `<span class="sub">poznawaj boty, sterując każdą kartą</span></div></header>` +
+    `<span class="sub">poznawaj boty, sterując każdą kartą</span></div>${themeToggle()}</header>` +
     renderSetupForm(state, false) + `</div>`;
 }
 function resetLocal() {
@@ -150,9 +156,10 @@ async function newGame() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card]," +
-    "[data-choose-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game]");
+    "[data-choose-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game],[data-theme-toggle]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
+  if (data.themeToggle !== undefined) { toggleTheme(); return; }
   if (state.busy && data.toggleLog === undefined) return;
   if (data.addHand !== undefined) addHandCard(Number(data.addHand));
   else if (data.removeHand !== undefined) { state.setupHand.splice(Number(data.removeHand), 1); state.formError = ""; render(); }

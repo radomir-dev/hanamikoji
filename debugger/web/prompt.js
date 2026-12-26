@@ -53,11 +53,14 @@ function humanActionPrompt(session, ui) {
     ? ui.selectedAction
     : (ACTION_ORDER.find((name) => session.available_actions.includes(name)) || null);
   const selected = ui.selectedCards;
-  const tabs = ACTION_ORDER.map((name) => {
+  const tabs = ACTION_ORDER.map((name, index) => {
     const info = ACTIONS[name];
     const disabled = used.has(name);
-    return `<button type="button" class="action-tab${name === actionName ? " active" : ""}" data-pick-action="${name}" ${disabled ? "disabled" : ""}>` +
-      `<span>${info.label}</span><small>${info.needs} ${info.needs === 1 ? "karta" : info.needs < 4 ? "karty" : "karty"}</small></button>`;
+    const selected = name === actionName;
+    const tileAction = name === "trade_off" ? "discard" : name;
+    return `<button type="button" class="action-tile${selected ? " active" : ""}" data-pick-action="${name}" ` +
+      `${disabled ? "disabled" : ""} aria-pressed="${selected}" aria-label="${esc(info.label)}" title="${esc(info.label)}">` +
+      `<span class="tile" data-action="${tileAction}" data-player="opp" data-used="${disabled}"><b>${index + 1}</b></span></button>`;
   }).join("");
   if (!actionName) {
     return `<h2>Tura przeciwnika</h2><p class="prompt-lead">Wszystkie akcje w tej rundzie są już użyte.</p>`;

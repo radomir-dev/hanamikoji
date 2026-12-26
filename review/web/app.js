@@ -1,10 +1,22 @@
 import {
-  KIND_LABELS, describeStep, esc, renderBoard, renderKnowledge, renderSeat, stepLabel,
+  KIND_LABELS, cardFace, describeStep, esc, renderBoard, renderKnowledge, renderSeat, stepLabel,
 } from "./ui.js";
 import { renderEvaluation } from "./evaluation.js";
 
+const THEME_KEY = "hanamikoji-theme";
 const app = document.getElementById("app");
 const state = { data: null, index: 0, selection: null, mode: null, error: "" };
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* storage unavailable */ }
+}
+
+function themeToggle() {
+  return `<button type="button" class="ghost theme-toggle" data-theme-toggle title="Przełącz motyw" aria-label="Przełącz motyw">` +
+    `<span class="to-dark">Ciemny</span><span class="to-light">Jasny</span></button>`;
+}
 
 function namesFor(data) {
   return Object.fromEntries(data.players.map((player) => [player.id, player.name]));
@@ -58,8 +70,7 @@ function pendingHtml(pending, data, names) {
   if (!pending) return "";
   const cards = data.cards;
   const cardList = (list) => `<span class="card-stack">${[...list].sort((a, b) => a - b)
-    .map((card) => `<span class="mini-card card-${card}" title="${esc(cards[card].item)}">` +
-      `${cards[card].value} ${esc(cards[card].item)}</span>`).join("")}</span>`;
+    .map((card) => cardFace(card, cards)).join("")}</span>`;
   const offerer = names[pending.offerer] || pending.offerer;
   if (pending.kind === "gift") {
     return `<div class="pending-offer"><strong>${esc(offerer)} oferuje Kompromis</strong>` +
@@ -121,7 +132,8 @@ function render() {
     `<header class="topbar"><div class="brand"><span class="brand-mark">花</span><div>` +
     `<strong>Hanamikoji Review</strong><span class="sub">podgląd partii z logu BGA</span></div></div>` +
     `<div class="topbar-info">Runda ${step.round} · krok ${index + 1} / ${steps.length}</div>` +
-    `<div class="topbar-nav"><button type="button" class="ghost" data-prev ${index === 0 ? "disabled" : ""}>← Poprzedni</button>` +
+    `<div class="topbar-nav">${themeToggle()}` +
+    `<button type="button" class="ghost" data-prev ${index === 0 ? "disabled" : ""}>← Poprzedni</button>` +
     `<button type="button" class="ghost" data-next ${index === steps.length - 1 ? "disabled" : ""}>Następny →</button></div></header>` +
     `<div class="layout"><main>` +
     `<section class="step-card"><div class="step-copy"><span class="eyebrow">Runda ${step.round} · ${esc(KIND_LABELS[step.kind] || step.kind)}</span>` +
@@ -151,7 +163,8 @@ function go(index) {
 app.addEventListener("click", (event) => {
   const target = event.target.closest("button");
   if (!target || target.disabled) return;
-  if (target.dataset.prev !== undefined) go(state.index - 1);
+  if (target.dataset.themeToggle !== undefined) toggleTheme();
+  else if (target.dataset.prev !== undefined) go(state.index - 1);
   else if (target.dataset.next !== undefined) go(state.index + 1);
   else if (target.dataset.view !== undefined) {
     state.selection = target.dataset.view;

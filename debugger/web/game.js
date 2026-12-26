@@ -1,36 +1,45 @@
 import { renderHistory, renderLog } from "./log.js";
 import { renderPrompt } from "./prompt.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, itemIcon, seatName, themeToggle } from "./ui.js";
 
 const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
 
-function usedActions(used) {
-  return ACTION_ORDER.map((name) => {
+function usedActions(side, used) {
+  const player = side === "human" ? "opp" : "bot";
+  return ACTION_ORDER.map((name, index) => {
     const done = used.includes(name);
-    return `<span class="token ${done ? "used" : ""}">${ACTIONS[name].label}${done ? " ✓" : ""}</span>`;
+    const tileAction = name === "trade_off" ? "discard" : name;
+    const label = ACTIONS[name].label;
+    return `<span class="tile" data-action="${tileAction}" data-player="${player}" data-used="${done}" ` +
+      `role="img" aria-label="${esc(label)}" title="${esc(label)}"><b>${index + 1}</b></span>`;
   }).join("");
 }
 
 function renderStack(card, count) {
   if (count === 0) return `<span class="empty">—</span>`;
-  const height = 34 + (count - 1) * 5;
+  const height = 39 + (count - 1) * 5;
   const faces = Array.from({ length: count }, (_, i) =>
     `<span class="stacked-card" style="top:${i * 5}px;z-index:${i + 1}">${cardFace(card, { tiny: true })}</span>`).join("");
   return `<span class="stacked-pile" style="height:${height}px">${faces}</span><span class="stack-count">${count}</span>`;
+}
+
+function geishaFlag(info, end = false) {
+  return `<span class="flag${end ? " end" : ""}"${end ? ' aria-hidden="true"' : ""}>` +
+    `<b>${info.value}</b><i lang="zh-Hant">${esc(info.flag)}</i></span>`;
 }
 
 function renderBoard(session) {
   const cols = CARD_INFO.map((info, g) => {
     const owner = session.marks[g];
     const ownerKey = owner === 0 ? "human" : owner === 1 ? "bot" : "none";
+    const favor = owner === 0 ? "opp" : owner === 1 ? "me" : "none";
+    const favorLabel = `Żeton przychylności: ${OWNER_LABEL[ownerKey]}`;
     return `<article class="geisha-col card-${g}">` +
       `<div class="geisha-stack opponent">${renderStack(g, session.public.human[g])}</div>` +
-      `<div class="geisha-card">` +
-      `<header class="geisha-head"><span class="geisha-num">${info.value}<small>pkt</small></span>` +
-      `<span class="geisha-meta"><strong>${esc(info.item)}</strong><span>${esc(info.color)}</span></span></header>` +
-      `<div class="favor-token owner-${ownerKey}" title="Żeton przychylności: ${OWNER_LABEL[ownerKey]}">花</div>` +
-      `<div class="favor-label owner-${ownerKey}">${OWNER_LABEL[ownerKey]}</div>` +
+      `<div class="geisha-card" data-favor="${favor}" aria-label="${esc(cardName(g))}, ${OWNER_LABEL[ownerKey]}">` +
+      geishaFlag(info) + geishaFlag(info, true) +
+      `<span class="favor-token" role="img" aria-label="${favorLabel}" title="${favorLabel}"></span>` +
       `</div>` +
       `<div class="geisha-stack bot">${renderStack(g, session.public.bot[g])}</div>` +
       `</article>`;
@@ -39,13 +48,13 @@ function renderBoard(session) {
 }
 
 function secretContent(card, unknown) {
-  if (card !== null && card !== undefined) return cardFace(card, { tiny: true });
+  if (card !== null && card !== undefined) return cardFace(card, { mini: true });
   if (unknown) return `<span class="unknown-pill">nieznany</span>`;
   return `<span class="empty">—</span>`;
 }
 
 function discardContent(session, side) {
-  if (session.discards[side].length) return cardStack(session.discards[side]);
+  if (session.discards[side].length) return cardStack(session.discards[side], { mini: true });
   if (side === "human" && session.unknown.trade_off > 0) {
     return `<span class="unknown-pill">${session.unknown.trade_off} nieznane karty</span>`;
   }
@@ -70,11 +79,11 @@ function renderSeatZone(side, session) {
       pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`)
     : pile("Sekret", secretContent(session.secrets.bot, false)) +
       pile("Odrzucone", discardContent(session, "bot")) +
-      pile("Ręka bota", cardStack(session.hands.bot));
+      pile("Ręka bota", cardStack(session.hands.bot, { mini: true }));
   return `<section class="seat-zone ${side}${active}" aria-label="${name}">` +
     `<div class="seat-identity"><span class="seat-name">${name}</span>` +
     `<div class="seat-score"><strong>${session.score[seat]}</strong><span>pkt</span><em>${session.geishas[seat]} gejsze</em></div>` +
-    `<div class="tokens">${usedActions(session.used[side])}</div></div>` +
+    `<div class="tokens">${usedActions(side, session.used[side])}</div></div>` +
     `<div class="piles">${piles}</div></section>`;
 }
 
@@ -99,7 +108,7 @@ function renderBox(session) {
     const info = CARD_INFO[box.deduced];
     return `<aside class="box-area deduced" title="W pudełku: ${esc(cardName(box.deduced))}" aria-label="Pudełko: ${esc(cardName(box.deduced))}">` +
       `<span class="deck-label">Pudełko</span>${cardFace(box.deduced)}` +
-      `<span class="box-name">${esc(info.item)}<small>${esc(info.color)}</small></span>` +
+      `<span class="box-name"><span class="box-title">${itemIcon(box.deduced)}${esc(info.item)}</span><small>${esc(info.color)}</small></span>` +
       `<span class="box-caption">wydedukowana</span></aside>`;
   }
   const names = box.candidates.map((card) => cardName(card)).join(", ");
@@ -126,6 +135,7 @@ export function renderGame(session, ui) {
     `<span class="sub">podgląd decyzji bota</span></div></div>` +
     `<div class="topbar-right"><span class="round-tag">Runda ${session.round} · ${esc(bot.name)}${bot.version ? ` v${esc(bot.version)}` : ""} · limit ${session.timeout_s} s</span>` +
     `<span class="status-pill phase-${phase}">${esc(status)}</span>` +
+    themeToggle() +
     `<button type="button" class="ghost" data-undo ${session.can_undo && !ui.busy ? "" : "disabled"}>Cofnij</button>` +
     `<button type="button" class="ghost" data-new-game>Nowa gra</button></div></header>` +
     `<div class="workspace"><main class="table-column">` +

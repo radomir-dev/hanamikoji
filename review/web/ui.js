@@ -4,6 +4,8 @@ export function esc(value) {
   })[ch]);
 }
 
+const FLAG_NAMES = ["日式篠笛", "舞扇", "古書卷軸", "三味線", "油紙傘", "茶具", "櫻花髮簪"];
+
 export const KIND_LABELS = {
   round_start: "start rundy",
   draw: "dobranie",
@@ -17,15 +19,26 @@ export function cardName(card, cards) {
   return `${info.color} · ${info.item} · ${info.value} pkt`;
 }
 
-export function cardFace(card, cards, { tiny = false } = {}) {
+export function cardFace(card, cards, { tiny = false, mini = false } = {}) {
   if (typeof card !== "number" || cards[card] === undefined) {
-    return `<span class="card-face card-unknown${tiny ? " tiny" : ""}" title="Karta nieznana">` +
-      `<span class="card-num">?</span><span class="card-pts">ukryta</span></span>`;
+    const classes = ["card-face", "card-unknown"];
+    if (tiny) classes.push("tiny");
+    if (mini) classes.push("mini");
+    const content = mini ? `<span class="card-mini-num">?</span>` : `<span class="card-num">?</span><span class="card-pts">ukryta</span>`;
+    return `<span class="${classes.join(" ")}" role="img" aria-label="Karta nieznana" title="Karta nieznana">${content}</span>`;
   }
   const info = cards[card];
   const title = `${info.color} gejsza · ${info.item} · ${info.value} pkt`;
-  return `<span class="card-face card-${card}${tiny ? " tiny" : ""}" title="${esc(title)}">` +
-    `<span class="card-num">${info.value}</span><span class="card-pts">${esc(info.item)}</span></span>`;
+  const classes = ["card-face", `card-${card}`];
+  if (tiny) classes.push("tiny");
+  if (mini) classes.push("mini");
+  if (mini) {
+    return `<span class="${classes.join(" ")}" role="img" aria-label="${esc(title)}" title="${esc(title)}">` +
+      `<span class="card-mini-num">${info.value}</span></span>`;
+  }
+  return `<span class="${classes.join(" ")}" role="img" aria-label="${esc(title)}" title="${esc(title)}">` +
+    `<span class="flag"><b>${info.value}</b><i lang="zh-Hant">${esc(FLAG_NAMES[card] || "")}</i></span>` +
+    `<span class="flag end" aria-hidden="true"><b>${info.value}</b></span></span>`;
 }
 
 export function cardList(list, cards, opts = {}) {
@@ -37,13 +50,15 @@ export function cardList(list, cards, opts = {}) {
 function secretValue(value, cards) {
   if (value === "?") return `<span class="unknown-pill">nieznany</span>`;
   if (value === null || value === undefined) return `<span class="empty">—</span>`;
-  return cardFace(value, cards, { tiny: true });
+  return cardFace(value, cards, { mini: true });
 }
 
-function usedTokens(used, actions) {
-  return actions.map((action) => {
+function usedTiles(used, actions, player) {
+  return actions.map((action, index) => {
     const done = used.includes(action.key);
-    return `<span class="token${done ? " used" : ""}">${esc(action.label)}${done ? " ✓" : ""}</span>`;
+    const tileAction = action.key === "trade_off" ? "discard" : action.key;
+    return `<span class="tile" data-action="${tileAction}" data-player="${player}" data-used="${done}" ` +
+      `role="img" aria-label="${esc(action.label)}" title="${esc(action.label)}"><b>${index + 1}</b></span>`;
   }).join("");
 }
 
@@ -98,19 +113,23 @@ export function describeStep(step, selection, data, names) {
   };
 }
 
+function geishaFlag(info, g, end = false) {
+  return `<span class="flag${end ? " end" : ""}"${end ? ' aria-hidden="true"' : ""}>` +
+    `<b>${info.value}</b><i lang="zh-Hant">${esc(FLAG_NAMES[g] || "")}</i></span>`;
+}
+
 export function renderBoard(projected, data, heroSeat, opponentSeat, names) {
   const cols = data.cards.map((info, g) => {
     const owner = projected.marks[g];
     const ownerName = owner === 0 || owner === 1 ? names[data.players[owner].id] : "wolna gejsza";
-    const tokenClass = owner === 0 ? "owner-0" : owner === 1 ? "owner-1" : "owner-none";
+    const favor = owner === heroSeat ? "me" : owner === opponentSeat ? "opp" : "none";
+    const favorLabel = `Żeton przychylności: ${ownerName}`;
     return `<article class="geisha card-${g}">` +
       `<div class="public-stack top" title="Karty gracza ${esc(names[data.players[opponentSeat].id])}">` +
       publicStack(projected.public[opponentSeat][g], g, data.cards) + `</div>` +
-      `<div class="geisha-card">` +
-      `<header class="geisha-head"><span class="geisha-num">${info.value}<small>pkt</small></span>` +
-      `<span><strong>${esc(info.item)}</strong><span>${esc(info.color)}</span></span></header>` +
-      `<div class="favor-token ${tokenClass}">花</div>` +
-      `<div class="favor-label ${tokenClass}">${esc(ownerName)}</div>` +
+      `<div class="geisha-card" data-favor="${favor}" aria-label="${esc(cardName(g, data.cards))}, ${esc(ownerName)}">` +
+      geishaFlag(info, g) + geishaFlag(info, g, true) +
+      `<span class="favor-token" role="img" aria-label="${esc(favorLabel)}" title="${esc(favorLabel)}"></span>` +
       `</div>` +
       `<div class="public-stack bottom" title="Karty gracza ${esc(names[data.players[heroSeat].id])}">` +
       publicStack(projected.public[heroSeat][g], g, data.cards) + `</div>` +
@@ -128,19 +147,20 @@ export function renderSeat(seatIndex, projected, data, names, active) {
   const player = data.players[seatIndex];
   const own = projected.seat(seatIndex);
   const hand = own.seenHand
-    ? cardList(own.hand, data.cards)
+    ? cardList(own.hand, data.cards, { mini: true })
     : `<span class="unknown-pill">${own.handCount} kart</span>`;
   const discards = own.seenDiscards
-    ? cardList(own.discards, data.cards)
+    ? cardList(own.discards, data.cards, { mini: true })
     : own.hiddenDiscards
       ? `<span class="unknown-pill">${own.hiddenDiscards} nieznane karty</span>`
       : `<span class="empty">—</span>`;
   const secret = secretValue(own.secret, data.cards);
+  const tilePlayer = player.id === data.hero ? "hero" : "opp";
   return `<section class="seat-zone${active ? " active" : ""}">` +
     `<div class="seat-identity"><span class="seat-name">${esc(player.name)}</span>` +
     `<div class="seat-score"><strong>${projected.score[seatIndex]}</strong><span>pkt</span>` +
     `<em>${projected.geishas[seatIndex]} gejsze</em></div>` +
-    `<div class="tokens">${usedTokens(own.used, data.actions)}</div></div>` +
+    `<div class="tokens">${usedTiles(own.used, data.actions, tilePlayer)}</div></div>` +
     `<div class="piles">` +
     `<div class="pile"><span class="pile-label">Ręka <span class="pile-count">${own.handCount}</span></span>` +
     `<div class="pile-value">${hand}</div></div>` +

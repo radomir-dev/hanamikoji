@@ -31,9 +31,7 @@ function picker(hand) {
     const info = CARD_INFO[card];
     return `<button type="button" class="card-choice card-${card}" data-add-hand="${card}" ${disabled ? "disabled" : ""} ` +
       `title="${left > 0 ? `Dodaj: ${esc(info.color)} gejsza, ${esc(info.item)}` : "Brak dostępnych kopii"}">` +
-      `<span class="choice-num">${info.value}<small> pkt</small></span>` +
-      `<span class="choice-pts">${esc(info.item)} · ${esc(info.color)}</span>` +
-      `<span class="choice-left">${left} szt.</span></button>`;
+      `${cardFace(card)}<span class="choice-left">${left} szt.</span></button>`;
   }).join("");
 }
 
