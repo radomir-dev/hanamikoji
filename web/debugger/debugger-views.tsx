@@ -85,7 +85,7 @@ const TableColumn = ({
   ui: UiState;
   handlers: DebuggerHandlers;
 }) => (
-  <main className="table-column">
+  <main className="workspace-main">
     <TableScene session={session} />
     <Prompt session={session} ui={ui} handlers={handlers} />
   </main>

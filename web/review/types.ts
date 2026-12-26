@@ -197,28 +197,13 @@ export interface SeatProjection {
   secret: number | "?" | null;
 }
 
-export interface TruthProjection {
-  truth: true;
-  marks: number[];
-  score: [number, number];
-  geishas: [number, number];
-  public: [number[], number[]];
-  pending: PendingOffer | null;
-  handCounts: number[];
-  deckRemaining: number;
-  removed: number;
-  seat: (seat: number) => SeatProjection;
-}
-
 export interface ViewProjection {
-  truth: false;
   marks: number[];
   score: [number, number];
   geishas: [number, number];
   public: [number[], number[]];
   pending: PendingOffer | null;
   handCounts: [number, number];
-  deckRemaining: number;
   unseen?: number[];
   opponentHidden?: OpponentHidden;
   otherSeat: number;
@@ -226,7 +211,7 @@ export interface ViewProjection {
   seat: (seat: number) => SeatProjection;
 }
 
-export type Projection = TruthProjection | ViewProjection;
+export type Projection = ViewProjection;
 
 export interface StepDescription {
   title: string;

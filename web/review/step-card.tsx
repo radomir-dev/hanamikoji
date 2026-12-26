@@ -27,10 +27,8 @@ interface StepCardProps {
   onMode: (mode: Mode) => void;
 }
 
-const viewOptionsFor = (data: ReviewData): ViewOption[] => [
-  ...data.players.map((player) => ({ value: player.id, label: player.name })),
-  { value: "truth", label: "Pełna prawda" },
-];
+const viewOptionsFor = (data: ReviewData): ViewOption[] =>
+  data.players.map((player) => ({ value: player.id, label: player.name }));
 
 const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => (
   <div className="toggle-row">

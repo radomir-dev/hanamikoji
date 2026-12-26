@@ -1,14 +1,11 @@
 import type {
   Mode,
   PlayerView,
-  Projection,
   ReviewData,
   SeatProjection,
   Selection,
   Snapshot,
   Step,
-  TruthProjection,
-  TruthSnapshot,
   ViewProjection,
 } from "./types.ts";
 
@@ -17,35 +14,6 @@ export const namesFor = (data: ReviewData): Record<string, string> =>
 
 export const defaultMode = (step: Step): Mode =>
   (step.kind === "action" || step.kind === "response") && step.before ? "before" : "after";
-
-const truthSeat =
-  (truth: TruthSnapshot) =>
-  (seat: number): SeatProjection => {
-    const hand = truth.hands[seat] ?? [];
-    return {
-      seenHand: true,
-      hand,
-      handCount: hand.length,
-      seenDiscards: true,
-      discards: truth.discards[seat] ?? [],
-      hiddenDiscards: 0,
-      used: truth.used[seat] ?? [],
-      secret: truth.secrets[seat] ?? null,
-    };
-  };
-
-const truthProjection = (truth: TruthSnapshot): TruthProjection => ({
-  truth: true,
-  marks: truth.marks,
-  score: truth.score,
-  geishas: truth.geishas,
-  public: truth.public,
-  pending: truth.pending,
-  handCounts: truth.hands.map((hand) => hand.length),
-  deckRemaining: truth.deck_remaining,
-  removed: truth.removed,
-  seat: truthSeat(truth),
-});
 
 const secretFor = (seat: number, own: boolean, view: PlayerView): number | "?" | null => {
   if (own) {
@@ -82,14 +50,12 @@ const geishaCounts = (owners: number[]): [number, number] => [
 ];
 
 const viewProjection = (view: PlayerView, selectedSeat: number): ViewProjection => ({
-  truth: false,
   marks: view.geisha_owner,
   score: view.score,
   geishas: geishaCounts(view.geisha_owner),
   public: view.public,
   pending: view.pending,
   handCounts: view.hand_counts,
-  deckRemaining: view.draw_pile_remaining,
   unseen: view.unseen_counts,
   opponentHidden: view.opponent_hidden,
   otherSeat: 1 - selectedSeat,
@@ -105,11 +71,8 @@ const viewFor = (snapshot: Snapshot, selection: Selection): PlayerView => {
   return view;
 };
 
-export const project = (step: Step, mode: Mode, selection: Selection, data: ReviewData): Projection => {
+export const project = (step: Step, mode: Mode, selection: Selection, data: ReviewData): ViewProjection => {
   const snapshot = mode === "before" && step.before ? step.before : step.after;
-  if (selection === "truth") {
-    return truthProjection(snapshot.truth);
-  }
   const selectedSeat = data.players.findIndex((player) => player.id === selection);
   return viewProjection(viewFor(snapshot, selection), selectedSeat);
 };

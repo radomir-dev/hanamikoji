@@ -68,7 +68,7 @@ export const describeStep = (
   names: Record<string, string>
 ): StepDescription => {
   const actor = actorLabel(step, names);
-  const knows = selection === "truth" || selection === step.actor;
+  const knows = selection === step.actor;
   const name: CardNamer = (card) => cardName(card, data.cards);
   if (step.kind === "round_start") {
     return {

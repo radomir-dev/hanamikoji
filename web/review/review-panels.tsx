@@ -109,21 +109,11 @@ export const Evaluation = ({ decision, data }: { decision: Decision | undefined;
   );
 };
 
-const TruthKnowledge = () => (
-  <section className="knowledge">
-    <h2>Pełna prawda</h2>
-    <p className="muted">
-      Widok wszystkich kart z logu — tylko do oceny po fakcie. Przełącz na widok gracza, aby zobaczyć wyłącznie to, co
-      on wiedział.
-    </p>
-  </section>
-);
-
 const UnseenGrid = ({ data, unseen }: { data: ReviewData; unseen: number[] }) => (
   <div className="unseen-grid" title="Liczba nieznanych kopii każdej karty">
     {data.cards.map((_, card) => (
       <span key={card} className={`unseen-item card-${card}`}>
-        <CardFace card={card} cards={data.cards} tiny />
+        <CardFace card={card} cards={data.cards} />
         <span className="unseen-count">×{unseen[card] ?? 0}</span>
       </span>
     ))}
@@ -150,8 +140,7 @@ const PlayerKnowledge = ({
       <h2>Co wiedział {names[selection]}</h2>
       <p className="muted">
         Nieznane karty: {totalUnseen} (ręka przeciwnika: {projected.handCounts[other]}, ukryty sekret:{" "}
-        {hidden.secret ? 1 : 0}, odrzucone przeciwnika: {hidden.discards}, talia: {projected.deckRemaining}, pudełko:
-        1).
+        {hidden.secret ? 1 : 0}, odrzucone przeciwnika: {hidden.discards}).
       </p>
       <UnseenGrid data={data} unseen={unseen} />
     </section>
@@ -168,9 +157,4 @@ export const Knowledge = ({
   selection: string;
   data: ReviewData;
   names: Record<string, string>;
-}) => {
-  if (projected.truth) {
-    return <TruthKnowledge />;
-  }
-  return <PlayerKnowledge projected={projected} selection={selection} data={data} names={names} />;
-};
+}) => <PlayerKnowledge projected={projected} selection={selection} data={data} names={names} />;

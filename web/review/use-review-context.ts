@@ -28,7 +28,7 @@ const selectionFor = (data: ReviewData, view: string | null): Selection => {
   if (view === null || view === "") {
     return data.hero;
   }
-  const valid = view === "truth" || data.players.some((player) => player.id === view);
+  const valid = data.players.some((player) => player.id === view);
   return valid ? view : data.hero;
 };
 

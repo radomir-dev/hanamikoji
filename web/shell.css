@@ -35,6 +35,13 @@ h1, h2, h3, p { margin: 0; }
 [data-theme="dark"] .theme-toggle .to-light { display: block; }
 
 .game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; position: relative; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.workspace-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.side-panel { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; padding-right: 2px; }
+.side-section { padding: 15px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.section-title h2 { font-family: var(--serif); font-size: 18px; font-weight: 600; }
+.table-hint { color: var(--text-2); font-size: 11px; }
 .setup-shell { max-width: 860px; }
 .setup-card, .log-upload { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px 30px 30px; box-shadow: var(--shadow); }
 .setup-card h1, .log-upload h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }
@@ -52,6 +59,10 @@ h1, h2, h3, p { margin: 0; }
 .app-tabs a { padding: 7px 15px; border-radius: 8px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; }
 .app-tabs a:hover:not(.active) { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .app-tabs a.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 1fr; }
+  .side-panel { position: static; max-height: none; overflow: visible; }
+}
 @media (max-width: 640px) {
   .app-nav { padding: 12px 10px 2px; gap: 8px 10px; }
   .game-shell, .shell, .setup-shell { padding: 12px 10px 30px; }

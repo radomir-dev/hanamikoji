@@ -53,11 +53,11 @@ test("deep link load, step navigation and view toggle", async ({ page }) => {
   await navigateTo(page, tracker, { label: "next step 3", button: "Następny", step: 4 });
   await navigateTo(page, tracker, { label: "previous step", button: "Poprzedni", step: 3 });
   await clickSidebarStep(page, tracker, 7, 8);
-  const truth = page.getByRole("button", { name: "Pełna prawda", exact: true });
-  await click(tracker, "view switch to truth", truth);
-  await expect(truth).toHaveAttribute("aria-pressed", "true");
-  await click(tracker, "view switch to player", page.locator("[data-view]").first());
-  await expect(truth).toHaveAttribute("aria-pressed", "false");
+  const other = page.locator("[data-view]").nth(1);
+  await click(tracker, "view switch to opponent", other);
+  await expect(other).toHaveAttribute("aria-pressed", "true");
+  await click(tracker, "view switch to hero", page.locator("[data-view]").first());
+  await expect(other).toHaveAttribute("aria-pressed", "false");
   tracker.assertClean();
 });
 
