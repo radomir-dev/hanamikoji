@@ -4,12 +4,14 @@ from __future__ import annotations
 import json
 import mimetypes
 import threading
+from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
 from hanamikoji.registry import load_registry
 from hanamikoji.validation import IllegalMove
+from hanamikoji.codec import CodecError
 from review.bga_index import BgaLogError
 
 from debugger.session import CommandError
@@ -31,9 +33,34 @@ class StudioServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     server: StudioServer
+    MAX_REQUEST_LINE = 256 * 1024
 
     def log_message(self, format: str, *args) -> None:
         pass
+
+    def handle_one_request(self) -> None:
+        try:
+            self.raw_requestline = self.rfile.readline(self.MAX_REQUEST_LINE + 1)
+            if len(self.raw_requestline) > self.MAX_REQUEST_LINE:
+                self.requestline = ""
+                self.request_version = ""
+                self.command = ""
+                self.send_error(HTTPStatus.REQUEST_URI_TOO_LONG)
+                return
+            if not self.raw_requestline:
+                self.close_connection = True
+                return
+            if not self.parse_request():
+                return
+            method_name = "do_" + self.command
+            if not hasattr(self, method_name):
+                self.send_error(HTTPStatus.NOT_IMPLEMENTED, f"Unsupported method ({self.command!r})")
+                return
+            getattr(self, method_name)()
+            self.wfile.flush()
+        except TimeoutError as exc:
+            self.log_error("Request timed out: %r", exc)
+            self.close_connection = True
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
         self.send_response(status)
@@ -66,10 +93,11 @@ class Handler(BaseHTTPRequestHandler):
         return data
 
     def _load_log(self, data: dict) -> dict:
+        player = data.get("player")
+        if "token" in data:
+            return self.server.review.load_token(data.get("token"), player)
         raw = data
-        player = None
         if "data" not in data and ("log" in data or "content" in data):
-            player = data.get("player")
             raw = data.get("log", data.get("content"))
         return self.server.review.load_raw(raw, player)
 
@@ -96,6 +124,8 @@ class Handler(BaseHTTPRequestHandler):
             data = self._body()
             if route == "/api/session":
                 self._json(200, {"session": self.server.debugger.start_session(data)})
+            elif route == "/api/session/restore":
+                self._json(200, {"session": self.server.debugger.restore_session(data.get("state"))})
             elif route.startswith("/api/session/"):
                 name = route.removeprefix("/api/session/")
                 self._json(200, {"session": self.server.debugger.command(name, data)})
@@ -103,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, self._load_log(data))
             else:
                 self._error(404, "not found")
-        except (CommandError, IllegalMove, BgaLogError) as exc:
+        except (CommandError, IllegalMove, BgaLogError, CodecError) as exc:
             self._error(400, str(exc))
 
     def do_DELETE(self) -> None:
@@ -141,9 +171,11 @@ def create_server(registry_path: Path, timeout: float = 2.0, host: str = "127.0.
     server = StudioServer((host, port), Handler)
     server.debugger = DebuggerState(registry, str(path.parent), timeout)
     if review is not None:
-        log, hero, evaluation = review
-        server.review = ReviewState(log, hero, evaluation)
+        log, hero, evaluation = review[:3]
+        raw = review[3] if len(review) > 3 else None
+        server.review = ReviewState(log, hero, evaluation, raw)
     else:
         server.review = ReviewState()
-    server.web_dir = WEB_DIR.resolve()
+    dist = WEB_DIR / "dist"
+    server.web_dir = (dist if (dist / "index.html").is_file() else WEB_DIR).resolve()
     return server

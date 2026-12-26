@@ -7,3 +7,4 @@ tournament/results/**/replays/
 tournament/results/**/results.json
 tournament/results/latest/
 node_modules/
+web/dist/

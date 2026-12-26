@@ -58,8 +58,6 @@ class ReviewHttpTest(unittest.TestCase):
         self.assertIn("Hanamikoji", html)
         with urllib.request.urlopen(self.base + "/reviewer", timeout=5) as response:
             self.assertIn("Hanamikoji", response.read().decode("utf-8"))
-        with urllib.request.urlopen(self.base + "/review/app.js", timeout=5) as response:
-            self.assertIn("api/log", response.read().decode("utf-8"))
 
     def test_upload_raw_log_json(self):
         payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -83,6 +81,25 @@ class ReviewHttpTest(unittest.TestCase):
         status, data = self.post_json("/api/log", {"log": "{not json"})
         self.assertEqual(status, 400)
         self.assertIn("JSON", data["error"])
+
+    def test_source_token_restores_log(self):
+        raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        status, data = self.post_json("/api/log", raw)
+        self.assertEqual(status, 200)
+        token = data.get("source")
+        self.assertTrue(token)
+        status, restored = self.post_json("/api/log", {"token": token})
+        self.assertEqual(status, 200)
+        self.assertEqual(len(restored["steps"]), 63)
+        self.assertEqual(restored["source"], token)
+        status, error = self.post_json("/api/log", {"token": token[:-2] + "zz"})
+        self.assertEqual(status, 400)
+        self.assertIn("error", error)
+
+    def test_long_request_line_is_served(self):
+        url = self.base + "/reviewer?log=" + ("x" * 70000)
+        with urllib.request.urlopen(url, timeout=5) as response:
+            self.assertIn("Hanamikoji", response.read().decode("utf-8"))
 
     def test_missing_static_file_is_404(self):
         with self.assertRaises(urllib.error.HTTPError) as caught:

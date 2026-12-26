@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 
 from debugger.session import CommandError, DebugSession
+from hanamikoji.codec import CodecError, decode_json
 from hanamikoji.debug_game import validate_bot_hand
 
 
@@ -36,6 +37,23 @@ class DebuggerState:
             if self.session is not None:
                 self.session.close()
             self.session = DebugSession(spec, self.cwd, hand, first_player, self.timeout)
+            return self.session.snapshot()
+
+    def restore_session(self, token: object) -> dict:
+        if not isinstance(token, str) or not token:
+            raise CommandError("state token is required")
+        try:
+            state = decode_json(token)
+        except CodecError as exc:
+            raise CommandError(str(exc)) from exc
+        if not isinstance(state, dict) or not isinstance(state.get("bot"), str):
+            raise CommandError("invalid session state")
+        spec = self.spec(state["bot"])
+        with self.lock:
+            session = DebugSession.from_state(spec, self.cwd, self.timeout, state)
+            if self.session is not None:
+                self.session.close()
+            self.session = session
             return self.session.snapshot()
 
     def require_session(self) -> DebugSession:

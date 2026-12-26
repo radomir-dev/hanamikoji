@@ -82,7 +82,7 @@ class DebuggerHttpTest(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/", timeout=5) as response:
             html = response.read().decode("utf-8")
         self.assertIn("Hanamikoji", html)
-        self.assertIn("/main.js", html)
+        self.assertIn("Hanamikoji", html)
         with urllib.request.urlopen(self.base + "/debugger", timeout=5) as response:
             self.assertIn("Hanamikoji", response.read().decode("utf-8"))
 

@@ -1,5 +1,3 @@
-import { cardFace, esc } from "./ui.js";
-
 export function namesFor(data) {
   return Object.fromEntries(data.players.map((player) => [player.id, player.name]));
 }
@@ -46,20 +44,4 @@ export function project(step, mode, selection, data) {
       };
     },
   };
-}
-
-export function pendingHtml(pending, data, names) {
-  if (!pending) return "";
-  const cards = data.cards;
-  const cardList = (list) => `<span class="card-stack">${[...list].sort((a, b) => a - b)
-    .map((card) => cardFace(card, cards)).join("")}</span>`;
-  const offerer = names[pending.offerer] || pending.offerer;
-  if (pending.kind === "gift") {
-    return `<div class="pending-offer"><strong>${esc(offerer)} oferuje Kompromis</strong>` +
-      `${cardList(pending.cards)}<span class="muted">Drugi gracz wybiera 1 kartę.</span></div>`;
-  }
-  const groups = pending.groups.map((group) => `<span class="offer-group">${cardList(group)}</span>`)
-    .join(`<span class="muted">albo</span>`);
-  return `<div class="pending-offer"><strong>${esc(offerer)} oferuje Podwójny Podarunek</strong>` +
-    `${groups}<span class="muted">Drugi gracz wybiera zestaw.</span></div>`;
 }
