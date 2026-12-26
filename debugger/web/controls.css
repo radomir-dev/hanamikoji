@@ -85,7 +85,7 @@
   .piles { flex-basis: 100%; }
   .pile { flex: 1 1 92px; }
   .pile.hand-count { flex: 1 1 92px; max-width: none; }
-  .board-row { grid-template-columns: minmax(0, 1fr) 96px; gap: 7px; }
+  .board-row { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .deck-area { padding: 8px 3px; min-height: 146px; }
   .deck-note { max-width: 7ch; }
   .box-candidates { max-width: 86px; }

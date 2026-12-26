@@ -45,9 +45,9 @@
 .pool-size, .unknown-pill { font-family: var(--mono); font-size: 11px; color: var(--ink); background: rgba(213, 204, 217, 0.5); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
 .unknown-pill { background: repeating-linear-gradient(135deg, #ddd5de 0 5px, #cbc0cc 5px 10px); color: #51464d; border: 1px dashed #8f818c; }
 
-.board-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; align-items: stretch; }
+.board-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
 .board-wrap { overflow-x: auto; padding: 2px 2px 4px; }
-.right-piles { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.right-piles { display: none; }
 .board { display: grid; grid-template-columns: repeat(7, minmax(96px, 1fr)); gap: 8px; min-width: 720px; }
 .geisha-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .geisha-stack { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 58px; padding: 2px 0; }
