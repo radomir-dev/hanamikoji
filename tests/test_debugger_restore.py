@@ -55,7 +55,6 @@ class DebugRestoreTest(unittest.TestCase):
         original.submit_action({"action": "secret"})
         original.choose_draw(5)
         original.calculate_bot_action()
-        original.confirm_bot_decision()
         snap = original.snapshot()
         restored = DebugSession.from_state(spec, str(ROOT), 2.0, decode_json(snap["state"]))
         self.addCleanup(restored.close)
@@ -75,7 +74,6 @@ class DebugRestoreTest(unittest.TestCase):
         self.addCleanup(restored.close)
         self.assertIsNone(restored.proc)
         restored.calculate_bot_action()
-        restored.confirm_bot_decision()
         self.assertIsNotNone(restored.proc)
         self.assertEqual(restored.snapshot()["phase"], "human_choice")
 

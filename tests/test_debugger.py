@@ -77,7 +77,6 @@ class DebugSessionTest(DebuggerTestCase):
         with self.assertRaises(CommandError):
             bot.choose_draw(4)
         bot.calculate_bot_action()
-        bot.confirm_bot_decision()
         snap = bot.snapshot()
         self.assertEqual(snap["phase"], "human_choice")
         self.assertEqual(snap["pending"]["active"], "bot")
@@ -120,7 +119,6 @@ class DebugSessionTest(DebuggerTestCase):
         bot.choose_draw(5)
         self.assertEqual(bot.snapshot()["phase"], "bot_action")
         bot.calculate_bot_action()
-        bot.confirm_bot_decision()
         bot.submit_choice(0)
         bot.submit_action({"action": "trade_off"})
         snap = bot.snapshot()
@@ -129,7 +127,6 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["discards"]["human"], [])
         bot.choose_draw(5)
         bot.calculate_bot_action()
-        bot.confirm_bot_decision()
         bot.submit_choice(1)
         bot.submit_action({"action": "gift", "cards": [6, 6, 5]})
         bot.confirm_bot_decision()

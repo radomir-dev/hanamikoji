@@ -230,11 +230,15 @@ class DebugSession:
         action = reply.get("action")
         entry["result"] = action
         self.decision = {"kind": "action", "action": copy.deepcopy(action), "entry": entry}
+        if isinstance(action, dict) and action.get("action") in ("gift", "competition"):
+            self._apply_decision()
     def confirm_bot_decision(self, _payload: object = None) -> None:
-        decision = self.decision
-        if decision is None:
+        if self.decision is None:
             raise CommandError("the bot has no decision to confirm")
         self._record("confirm", None)
+        self._apply_decision()
+    def _apply_decision(self) -> None:
+        decision = self.decision
         self.decision = None
         entry = decision.get("entry")
         try:

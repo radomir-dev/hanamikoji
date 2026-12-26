@@ -51,7 +51,7 @@ const ChoiceDecision = ({
   const picked = options[decision.choice] ?? [];
   return (
     <>
-      <h2>Bot wybiera z oferty</h2>
+      <h2>Bot wybrał:</h2>
       {decision.forced ? (
         <p className="prompt-lead">Wszystkie opcje są równoważne, więc wybór jest oczywisty.</p>
       ) : null}
