@@ -21,7 +21,7 @@ function renderStack(card, count) {
   if (count === 0) return `<span class="empty">—</span>`;
   const faces = Array.from({ length: count }, () =>
     `<span class="stacked-card">${cardFace(card, { tiny: true })}</span>`).join("");
-  return `<span class="stacked-pile" data-count="${count}">${faces}</span><span class="stack-count">${count}</span>`;
+  return `<span class="stacked-pile" data-count="${count}">${faces}</span>`;
 }
 
 function geishaFlag(info, end = false) {
