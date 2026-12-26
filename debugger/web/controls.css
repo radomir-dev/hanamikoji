@@ -26,6 +26,11 @@
 .group-title { display: block; margin-bottom: 4px; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; color: var(--text-2); }
 .group-slots { display: grid; grid-template-columns: repeat(2, 44px); gap: 6px; }
 .pool-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.draw-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 4px 2px; }
+.draw-card { display: block; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.draw-card .card-face { width: 112px; transition: transform 0.12s; }
+.draw-card:hover:not(:disabled) .card-face { transform: translateY(-3px); }
+.draw-card.selected .card-face { outline: 3px solid var(--accent); outline-offset: 3px; }
 .pool-card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px 7px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); transition: border-color 0.12s, background 0.12s; }
 .pool-card:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); }
 .pool-card:disabled { opacity: 0.34; }

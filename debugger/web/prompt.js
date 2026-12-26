@@ -6,14 +6,17 @@ function poolCard(card, badge, attr, disabled, title) {
     `${cardFace(card)}${count}</button>`;
 }
 
-function drawPrompt(session) {
+function drawPrompt(session, ui) {
   const counts = Array(7).fill(0);
   session.hands.human.forEach((card) => { counts[card] += 1; });
+  const picked = ui.drawChoice !== null && counts[ui.drawChoice] > 0 ? ui.drawChoice : null;
   const buttons = counts.map((count, card) => count > 0
-    ? poolCard(card, "", `data-draw-card="${card}"`, false, `Bot dobiera kartę: ${cardName(card)}`)
+    ? `<button type="button" class="draw-card${picked === card ? " selected" : ""}" data-draw-card="${card}" ` +
+      `aria-pressed="${picked === card}" title="Bot dobiera kartę: ${esc(cardName(card))}">${cardFace(card)}</button>`
     : "").join("");
-  return `<h2>Tura bota: wybierz kartę, którą dobiera</h2>` +
-    `<div class="pool-grid">${buttons}</div>`;
+  return `<h2>Dobierz kartę</h2>` +
+    `<div class="draw-grid">${buttons}</div>` +
+    `<div class="prompt-actions"><button type="button" class="primary" data-confirm-draw ${picked === null ? "disabled" : ""}>Zatwierdź</button></div>`;
 }
 
 function botActionPrompt(session) {
@@ -143,7 +146,7 @@ export function renderPrompt(session, ui) {
   }
   let content = session.notice ? `<p class="prompt-notice" role="status">${esc(session.notice)}</p>` : "";
   let extraClass = "";
-  if (session.phase === "bot_draw") content += drawPrompt(session);
+  if (session.phase === "bot_draw") { content += drawPrompt(session, ui); extraClass = " draw-prompt"; }
   else if (session.phase === "bot_action") content += botActionPrompt(session);
   else if (session.phase === "human_action") { content += humanActionPrompt(session, ui); extraClass = " action-prompt"; }
   else if (session.phase === "human_choice") content += offerPrompt(session, ui);
