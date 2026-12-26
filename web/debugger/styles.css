@@ -88,7 +88,7 @@ h1, h2, p { margin: 0; }
 }
 .card-choice:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18); }
 .card-choice:disabled { opacity: 0.38; }
-.card-picker .card-face { width: 100%; max-width: 72px; }
+.card-picker .card-face { width: 100%; max-width: var(--card-lg); }
 .choice-left { font-family: var(--mono); font-size: 10.5px; color: var(--text-2); background: var(--raised); border-radius: 5px; padding: 2px 5px; }
 .pool-note { color: var(--text-2); font-size: 12px; line-height: 1.5; margin: -3px 0 18px; }
 .form-error { margin: 0 0 12px; padding: 9px 11px; border-radius: 9px; background: var(--danger-soft); color: var(--red-ink); font-size: 13px; line-height: 1.45; }

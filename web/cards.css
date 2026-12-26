@@ -8,7 +8,7 @@
 .card-6 { --card-color: var(--pink); --card-label: var(--pink-ink); --card-art: radial-gradient(circle at 50% 44%,#ffe9a0 0 5%,#0000 5.5%),radial-gradient(circle at 50% 33%,#fff 0 9%,#0000 9.5%),radial-gradient(circle at 66% 41%,#ffdbe3 0 9%,#0000 9.5%),radial-gradient(circle at 60% 54%,#fff 0 9%,#0000 9.5%),radial-gradient(circle at 40% 54%,#ffdbe3 0 9%,#0000 9.5%),radial-gradient(circle at 34% 41%,#fff 0 9%,#0000 9.5%),radial-gradient(circle at 50% 74%,#f08ca2 0 3%,#0000 3.5%),radial-gradient(circle at 50% 82%,#f5b0bc 0 2.5%,#0000 3%),linear-gradient(160deg,#c98ca0,#7d566d 50%,#3b2a3a); }
 
 .card-face, .geisha-card {
-  position: relative; display: block; width: var(--card-face-w, 38px); max-width: 100%; aspect-ratio: 2 / 3;
+  position: relative; display: block; width: var(--card-md); max-width: 100%; aspect-ratio: 2 / 3;
   padding: 0; border: 0; border-radius: 6% / 4%; overflow: hidden; container-type: inline-size;
   background: var(--card-art); color: #1E1517; line-height: 1; text-align: left; vertical-align: middle;
   isolation: isolate; box-shadow: 0 0 0 1px #1e151766, 0 2px 5px #0004;
@@ -51,7 +51,7 @@
 .geisha-card[data-favor="opp"] .favor-token { transform: translateY(-56cqw); }
 
 .card-face.mini {
-  display: grid; place-items: center; width: 26px; aspect-ratio: 3 / 4; border-radius: 5px;
+  display: grid; place-items: center; width: var(--card-sm); aspect-ratio: 3 / 4; border-radius: 5px;
   background: linear-gradient(150deg, color-mix(in srgb, var(--card-color) 78%, #fff) 0%, var(--card-color) 55%, color-mix(in srgb, var(--card-color) 78%, #1E1517) 100%);
   color: #1E1517; box-shadow: 0 0 0 1px #1e151766, 0 1px 3px #0003;
 }
@@ -63,7 +63,7 @@
   color: var(--text-2); border: 1px dashed var(--border); box-shadow: none;
 }
 .card-face.card-unknown::before, .card-face.card-unknown::after { display: none; }
-.card-face.tiny { width: 26px; border-radius: 5px; }
+.card-face.tiny { width: var(--card-sm); border-radius: 5px; }
 .card-face.muted { filter: grayscale(1); opacity: 0.4; }
 .card-num { font-family: var(--serif); font-weight: 700; font-size: 17px; }
 .card-pts { font-size: 7.5px; font-weight: 600; opacity: 0.78; letter-spacing: 0.02em; text-align: center; }
