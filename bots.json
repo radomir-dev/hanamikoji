@@ -142,5 +142,12 @@
     "language": "python + Java",
     "timeout": 3.0,
     "source": "adapter for EastDetective/ProjectHanamikoji@e98e6686 AiBrain fuzzy logic (headless worker built via bots/setup_east.sh)"
+  },
+  {
+    "name": "triw_normal",
+    "command": ["python3", "-m", "bots.triw_normal_bot"],
+    "language": "python",
+    "timeout": 5.0,
+    "source": "adapter/shim for Triw-12/hanamikoji_solve@e5c4d068 algos/Algo_normal/algo_normal.py (setup via bots/setup_triw.sh)"
   }
 ]

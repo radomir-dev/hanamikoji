@@ -65,10 +65,10 @@ Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgen
 
 Źródło: `Triw-12/hanamikoji_solve@e5c4d06832ea5e5a3f7fb46182bc6577f4bc3def` (brak licencji).
 
-- [ ] Przenieść `algos/Algo_normal/algo_normal.py` z API Prologin na nasz widok (`round_history`, `public`, `marks`, `actions_used`) albo uruchomić przez silnik Prologin z `AntoninLoubiere/Hanamikoji`.
-- [ ] Sprawdzić, czy `algos/Algo_dénombrement_finaux/champion.c` jest pełnym botem, i ewentualnie dodać drugi port.
-- [ ] Testy + smoke.
-- [ ] Bramka wyjścia: bot gra legalnie i jest zarejestrowany w `bots.json`.
+- [x] Przenieść `algos/Algo_normal/algo_normal.py` na nasz widok przez shim Prologin API (`bots/triw_api.py`, adapter `bots/triw_normal_bot.py`); setup w `bots/setup_triw.sh`.
+- [x] Sprawdzić `algos/Algo_dénombrement_finaux/champion.c`: pełny bot C pod API Prologin; drugi port odłożony (wymaga shimu API w C).
+- [x] Testy + smoke `results/triw-smoke/standings.md` (1. `greedy` 3 pkt, 2. `triw_normal` 3 pkt, 3. `random` 0 pkt).
+- [x] Bramka wyjścia: `triw_normal` gra legalnie, testy 36/36, wpis w `bots.json` i `UPSTREAM.md`.
 
 ## Faza 6 — turniej zbiorczy i domknięcie
 

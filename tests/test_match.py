@@ -14,6 +14,7 @@ VENDOR_CHECKS = {
     "cl0udtide_buaa": ROOT / "bots/vendor/cl0udtide/src/T3/t3-as/build/release.js",
     "lazyfish_buaa": ROOT / "bots/vendor/lazyfish/src/T3/t3-as/build/release.js",
     "east_fuzzy": ROOT / "bots/vendor/east/build/EastWorker.class",
+    "triw_normal": ROOT / "bots/vendor/triw/algos/Algo_normal/algo_normal.py",
 }
 DQN_READY = (ROOT / "bots/vendor/dqn-venv/bin/python").exists() and (
     ROOT / "bots/vendor/will/Models/DQN_Model_baseline.pth"
