@@ -1,0 +1,94 @@
+"""Controlled-card variant of the rules engine for the debugger."""
+from __future__ import annotations
+
+from collections import Counter
+
+from .cards import CARD_COUNTS, FULL_DECK
+from .rules import Game
+from .validation import IllegalMove, card_int
+
+HUMAN = 0
+BOT = 1
+BOT_HAND_SIZE = 6
+
+
+def validate_bot_hand(cards: object) -> list[int]:
+    if not isinstance(cards, list) or len(cards) != BOT_HAND_SIZE:
+        raise IllegalMove(f"bot hand must contain exactly {BOT_HAND_SIZE} cards")
+    hand = sorted(card_int(card) for card in cards)
+    counts = Counter(hand)
+    for card, count in counts.items():
+        if count > CARD_COUNTS[card]:
+            raise IllegalMove(f"deck only has {CARD_COUNTS[card]} copies of card {card}")
+    return hand
+
+
+class DebugGame(Game):
+    def __init__(self, first_player: int = HUMAN, max_rounds: int = 100):
+        self.seed = 0
+        self.max_rounds = max_rounds
+        self.round = 0
+        self.first_player = first_player
+        self.marks = [-1] * 7
+        self.turns_taken = 0
+        self.winner = None
+        self.waiting = ("setup", HUMAN)
+        self.pending = None
+        self._drawn = None
+        self.hands = [[], []]
+        self.removed = None
+        self.draw_pile = []
+        self.public = [[0] * 7, [0] * 7]
+        self.secrets: list[int | None] = [None, None]
+        self.discards: list[list[int]] = [[], []]
+        self.used: list[set[str]] = [set(), set()]
+        self.history: list[dict] = []
+
+    def _setup_round(self) -> None:
+        self.hands = [[], []]
+        self.draw_pile = []
+        self.public = [[0] * 7, [0] * 7]
+        self.secrets = [None, None]
+        self.discards = [[], []]
+        self.used = [set(), set()]
+        self.turns_taken = 0
+        self.pending = None
+        self.history = []
+        self._drawn = None
+        self.waiting = ("setup", HUMAN)
+
+    def setup_round(self, bot_hand: object) -> None:
+        if self.waiting[0] != "setup":
+            raise IllegalMove("round is already in progress")
+        hand = validate_bot_hand(bot_hand)
+        pool = FULL_DECK.copy()
+        for card in hand:
+            pool.remove(card)
+        self.removed = None
+        self.hands = [pool, hand]
+        self.draw_pile = [0] * 7  # bots only read the remaining count
+        active = self.first_player ^ (self.turns_taken % 2)
+        self.waiting = ("draw", BOT) if active == BOT else ("action", HUMAN)
+        self._drawn = None
+
+    def _draw_and_wait(self) -> None:
+        active = self.first_player ^ (self.turns_taken % 2)
+        self._drawn = None
+        self.waiting = ("draw", BOT) if active == BOT else ("action", HUMAN)
+
+    def supply_bot_draw(self, card: object) -> None:
+        if self.waiting != ("draw", BOT):
+            raise IllegalMove("bot is not waiting for a draw")
+        card = card_int(card)
+        if card not in self.hands[HUMAN]:
+            raise IllegalMove(f"card {card} is not in the remaining pool")
+        self.hands[HUMAN].remove(card)
+        self.hands[BOT].append(card)
+        self.hands[BOT].sort()
+        self._drawn = card
+        self.waiting = ("action", BOT)
+
+    def _score_round(self) -> None:
+        if len(self.hands[HUMAN]) == 1:
+            self.removed = self.hands[HUMAN].pop()
+        super()._score_round()

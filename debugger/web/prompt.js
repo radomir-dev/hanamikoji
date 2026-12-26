@@ -1,0 +1,129 @@
+import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc } from "./ui.js";
+
+function poolCard(card, badge, attr, disabled, title) {
+  return `<button type="button" class="pool-card" ${attr} ${disabled ? "disabled" : ""} title="${esc(title)}">` +
+    `${cardFace(card)}<span class="pool-count">${esc(badge)}</span></button>`;
+}
+
+function drawPrompt(session) {
+  const counts = Array(7).fill(0);
+  session.hands.human.forEach((card) => { counts[card] += 1; });
+  const buttons = counts.map((count, card) => count > 0
+    ? poolCard(card, `×${count}`, `data-draw-card="${card}"`, false, `Bot dobiera kartę: ${cardName(card)}`)
+    : "").join("");
+  return `<h2>Tura bota: wybierz kartę, którą dobiera</h2>` +
+    `<p class="prompt-lead">Karta trafi do ręki bota, a on od razu wybierze swoją akcję.</p>` +
+    `<div class="pool-grid">${buttons}</div>`;
+}
+
+function removeSlots(cards, slots, offset = 0) {
+  const items = [];
+  for (let i = 0; i < slots; i += 1) {
+    if (i < cards.length) {
+      const card = cards[i];
+      items.push(`<button type="button" class="slot filled" data-remove-selected="${i + offset}" title="Usuń kartę">` +
+        `${cardFace(card, { tiny: true })}<span class="slot-x">×</span></button>`);
+    } else {
+      items.push(`<span class="slot empty-slot" aria-hidden="true"></span>`);
+    }
+  }
+  return items.join("");
+}
+
+function selectionBox(actionName, selected) {
+  if (actionName === "competition") {
+    return `<div class="comp-groups">` +
+      `<div class="group-box"><span class="group-title">Grupa A</span><div class="group-slots">${removeSlots(selected.slice(0, 2), 2, 0)}</div></div>` +
+      `<div class="group-box"><span class="group-title">Grupa B</span><div class="group-slots">${removeSlots(selected.slice(2, 4), 2, 2)}</div></div>` +
+      `</div>`;
+  }
+  return `<div class="selected-row">${removeSlots(selected, ACTIONS[actionName].needs, 0)}</div>`;
+}
+
+const ACTION_HINTS = {
+  secret: "Karta trafi zakryta po twojej stronie stołu.",
+  trade_off: "Dwie karty zostaną odrzucone bez pokazywania ich botowi.",
+  gift: "Bot wybierze jedną z trzech kart, pozostałe dwie trafią do ciebie.",
+  competition: "Podziel cztery karty na dwie grupy; bot wybierze jedną grupę dla siebie.",
+};
+
+function humanActionPrompt(session, ui) {
+  const used = new Set(session.used.human);
+  const actionName = ACTIONS[ui.selectedAction] && session.available_actions.includes(ui.selectedAction)
+    ? ui.selectedAction
+    : (ACTION_ORDER.find((name) => session.available_actions.includes(name)) || null);
+  const selected = ui.selectedCards;
+  const tabs = ACTION_ORDER.map((name) => {
+    const info = ACTIONS[name];
+    const disabled = used.has(name);
+    return `<button type="button" class="action-tab${name === actionName ? " active" : ""}" data-pick-action="${name}" ${disabled ? "disabled" : ""}>` +
+      `<span>${info.label}</span><small>${info.needs} ${info.needs === 1 ? "karta" : info.needs < 4 ? "karty" : "karty"}</small></button>`;
+  }).join("");
+  if (!actionName) {
+    return `<h2>Twoja tura</h2><p class="prompt-lead">Wszystkie akcje w tej rundzie są już użyte.</p>`;
+  }
+  const needs = ACTIONS[actionName].needs;
+  const counts = Array(7).fill(0);
+  session.hands.human.forEach((card) => { counts[card] += 1; });
+  const picked = Array(7).fill(0);
+  selected.forEach((card) => { picked[card] += 1; });
+  const poolButtons = counts.map((count, card) => {
+    const left = count - picked[card];
+    if (count === 0) return "";
+    const disabled = left <= 0 || selected.length >= needs;
+    return poolCard(card, `zostało ${left}`, `data-add-card="${card}"`, disabled, `Dodaj do akcji: ${cardName(card)}`);
+  }).join("");
+  const ready = selected.length === needs;
+  return `<div class="prompt-head"><h2>Twoja tura</h2><span class="counter">${selected.length} / ${needs} kart</span></div>` +
+    `<div class="action-tabs">${tabs}</div>` +
+    `<p class="prompt-lead">${ACTION_HINTS[actionName]}</p>` +
+    selectionBox(actionName, selected) +
+    `<div class="pool-grid">${poolButtons}</div>` +
+    `<div class="prompt-actions"><button type="button" class="ghost" data-clear-selection ${selected.length ? "" : "disabled"}>Wyczyść</button>` +
+    `<button type="button" class="primary" data-submit-action ${ready ? "" : "disabled"}>Wykonaj: ${ACTIONS[actionName].label}</button></div>`;
+}
+
+function offerPrompt(session) {
+  const pending = session.pending;
+  if (pending.kind === "gift") {
+    const buttons = pending.cards.map((card, index) =>
+      `<button type="button" class="offer-button" data-choose-offer="${index}" title="Przyjmij tę kartę">` +
+      `${cardFace(card)}<span>Weź</span></button>`).join("");
+    return `<h2>Bot oferuje Prezent</h2><p class="prompt-lead">Wybierz kartę, którą przyjmujesz. Pozostałe dwie trafią do bota.</p>` +
+      `<div class="offer-row">${buttons}</div>`;
+  }
+  const buttons = pending.groups.map((group, index) =>
+    `<button type="button" class="offer-button group-offer" data-choose-offer="${index}" title="Przyjmij tę grupę">` +
+    `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
+  return `<h2>Bot oferuje Konkurs</h2><p class="prompt-lead">Wybierz grupę, którą przyjmujesz. Druga grupa trafi do bota.</p>` +
+    `<div class="offer-row">${buttons}</div>`;
+}
+
+function endPrompt(session) {
+  if (session.phase === "error") {
+    return `<h2>Bot zgłosił błąd</h2><p class="prompt-lead">Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</p>` +
+      `<pre class="error-box">${esc(session.error)}</pre>` +
+      `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
+  }
+  const winner = session.winner;
+  const title = winner === -1 ? "Remis" : winner === 0 ? "Wygrywasz" : "Wygrywa bot";
+  const detail = winner === -1 ? "Nikt nie zdobył przewagi." : (winner === 0 ? "Zdobywasz wymaganą przewagę." : `${session.bot.name} zdobywa wymaganą przewagę.`);
+  return `<h2>Koniec gry — ${title}</h2>` +
+    `<p class="prompt-lead">${esc(detail)} Wynik: ${session.score[0]} : ${session.score[1]} pkt, gejsze ${session.geishas[0]} : ${session.geishas[1]}.</p>` +
+    `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
+}
+
+export function renderPrompt(session, ui) {
+  if (ui.busy) {
+    return `<section class="prompt busy"><span class="spinner" aria-hidden="true"></span><p>${esc(ui.busyText || "Bot myśli…")}</p></section>`;
+  }
+  let content = "";
+  let extraClass = "";
+  if (session.phase === "bot_draw") content = drawPrompt(session);
+  else if (session.phase === "human_action") content = humanActionPrompt(session, ui);
+  else if (session.phase === "human_choice") content = offerPrompt(session);
+  else if (session.phase === "game_over" || session.phase === "error") { content = endPrompt(session); extraClass = " end-prompt"; }
+  else content = `<h2>Nowa runda</h2><p class="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>`;
+  if (ui.actionError) content += `<p class="form-error" role="alert">${esc(ui.actionError)}</p>`;
+  return `<section class="prompt ${extraClass}">${content}</section>`;
+}
