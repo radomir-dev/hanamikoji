@@ -41,9 +41,9 @@ function selectionBox(actionName, selected) {
 }
 
 const ACTION_HINTS = {
-  secret: "Karta trafi zakryta po twojej stronie stołu.",
-  trade_off: "Dwie karty zostaną odrzucone bez pokazywania ich botowi.",
-  gift: "Bot wybierze jedną z trzech kart, pozostałe dwie trafią do ciebie.",
+  secret: "Wskaż kartę, która trafi zakryta po stronie przeciwnika — albo wykonaj Sekret bez wybierania karty.",
+  trade_off: "Wskaż dwie karty do odrzucenia — albo wykonaj Eliminację bez wybierania kart.",
+  gift: "Bot wybierze jedną z trzech kart, pozostałe dwie trafią do przeciwnika.",
   competition: "Podziel cztery karty na dwie grupy; bot wybierze jedną grupę dla siebie.",
 };
 
@@ -60,9 +60,10 @@ function humanActionPrompt(session, ui) {
       `<span>${info.label}</span><small>${info.needs} ${info.needs === 1 ? "karta" : info.needs < 4 ? "karty" : "karty"}</small></button>`;
   }).join("");
   if (!actionName) {
-    return `<h2>Twoja tura</h2><p class="prompt-lead">Wszystkie akcje w tej rundzie są już użyte.</p>`;
+    return `<h2>Tura przeciwnika</h2><p class="prompt-lead">Wszystkie akcje w tej rundzie są już użyte.</p>`;
   }
   const needs = ACTIONS[actionName].needs;
+  const optionalHidden = actionName === "secret" || actionName === "trade_off";
   const counts = Array(7).fill(0);
   session.hands.human.forEach((card) => { counts[card] += 1; });
   const picked = Array(7).fill(0);
@@ -73,14 +74,28 @@ function humanActionPrompt(session, ui) {
     const disabled = left <= 0 || selected.length >= needs;
     return poolCard(card, `zostało ${left}`, `data-add-card="${card}"`, disabled, `Dodaj do akcji: ${cardName(card)}`);
   }).join("");
-  const ready = selected.length === needs;
-  return `<div class="prompt-head"><h2>Twoja tura</h2><span class="counter">${selected.length} / ${needs} kart</span></div>` +
+  const hidden = optionalHidden && selected.length === 0;
+  const ready = selected.length === needs || hidden;
+  const submitLabel = hidden ? `Wykonaj bez kart: ${ACTIONS[actionName].label}` : `Wykonaj: ${ACTIONS[actionName].label}`;
+  return `<div class="prompt-head"><h2>Tura przeciwnika</h2><span class="counter">${selected.length} / ${needs} kart</span></div>` +
     `<div class="action-tabs">${tabs}</div>` +
     `<p class="prompt-lead">${ACTION_HINTS[actionName]}</p>` +
     selectionBox(actionName, selected) +
     `<div class="pool-grid">${poolButtons}</div>` +
     `<div class="prompt-actions"><button type="button" class="ghost" data-clear-selection ${selected.length ? "" : "disabled"}>Wyczyść</button>` +
-    `<button type="button" class="primary" data-submit-action ${ready ? "" : "disabled"}>Wykonaj: ${ACTIONS[actionName].label}</button></div>`;
+    `<button type="button" class="primary" data-submit-action ${ready ? "" : "disabled"}>${submitLabel}</button></div>`;
+}
+
+function revealPrompt(session) {
+  const counts = Array(7).fill(0);
+  session.hands.human.forEach((card) => { counts[card] += 1; });
+  const buttons = counts.map((count, card) => count > 0
+    ? poolCard(card, `×${count}`, `data-reveal-card="${card}"`, false, `Ujawnij jako Sekret: ${cardName(card)}`)
+    : "").join("");
+  return `<h2>Ujawnij Sekret przeciwnika</h2>` +
+    `<p class="prompt-lead">Sekret nie miał wskazanej karty. Wybierz kartę z pozostałej puli, która była ukryta — ` +
+    `bot podejmował decyzje, nie znając jej.</p>` +
+    `<div class="pool-grid">${buttons}</div>`;
 }
 
 function offerPrompt(session) {
@@ -88,14 +103,14 @@ function offerPrompt(session) {
   if (pending.kind === "gift") {
     const buttons = pending.cards.map((card, index) =>
       `<button type="button" class="offer-button" data-choose-offer="${index}" title="Przyjmij tę kartę">` +
-      `${cardFace(card)}<span>Weź</span></button>`).join("");
-    return `<h2>Bot oferuje Prezent</h2><p class="prompt-lead">Wybierz kartę, którą przyjmujesz. Pozostałe dwie trafią do bota.</p>` +
+      `${cardFace(card)}<span>Wybierz</span></button>`).join("");
+    return `<h2>Bot oferuje Prezent</h2><p class="prompt-lead">Wybierz kartę, którą przyjmuje przeciwnik. Pozostałe dwie trafią do bota.</p>` +
       `<div class="offer-row">${buttons}</div>`;
   }
   const buttons = pending.groups.map((group, index) =>
     `<button type="button" class="offer-button group-offer" data-choose-offer="${index}" title="Przyjmij tę grupę">` +
     `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
-  return `<h2>Bot oferuje Konkurs</h2><p class="prompt-lead">Wybierz grupę, którą przyjmujesz. Druga grupa trafi do bota.</p>` +
+  return `<h2>Bot oferuje Konkurs</h2><p class="prompt-lead">Wybierz grupę, którą przyjmuje przeciwnik. Druga grupa trafi do bota.</p>` +
     `<div class="offer-row">${buttons}</div>`;
 }
 
@@ -106,8 +121,8 @@ function endPrompt(session) {
       `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
   }
   const winner = session.winner;
-  const title = winner === -1 ? "Remis" : winner === 0 ? "Wygrywasz" : "Wygrywa bot";
-  const detail = winner === -1 ? "Nikt nie zdobył przewagi." : (winner === 0 ? "Zdobywasz wymaganą przewagę." : `${session.bot.name} zdobywa wymaganą przewagę.`);
+  const title = winner === -1 ? "Remis" : winner === 0 ? "Wygrywa przeciwnik" : "Wygrywa bot";
+  const detail = winner === -1 ? "Nikt nie zdobył przewagi." : (winner === 0 ? "Przeciwnik zdobywa wymaganą przewagę." : `${session.bot.name} zdobywa wymaganą przewagę.`);
   return `<h2>Koniec gry — ${title}</h2>` +
     `<p class="prompt-lead">${esc(detail)} Wynik: ${session.score[0]} : ${session.score[1]} pkt, gejsze ${session.geishas[0]} : ${session.geishas[1]}.</p>` +
     `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
@@ -122,6 +137,7 @@ export function renderPrompt(session, ui) {
   if (session.phase === "bot_draw") content = drawPrompt(session);
   else if (session.phase === "human_action") content = humanActionPrompt(session, ui);
   else if (session.phase === "human_choice") content = offerPrompt(session);
+  else if (session.phase === "reveal_secret") content = revealPrompt(session);
   else if (session.phase === "game_over" || session.phase === "error") { content = endPrompt(session); extraClass = " end-prompt"; }
   else content = `<h2>Nowa runda</h2><p class="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>`;
   if (ui.actionError) content += `<p class="form-error" role="alert">${esc(ui.actionError)}</p>`;

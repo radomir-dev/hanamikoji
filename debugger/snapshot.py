@@ -24,9 +24,17 @@ def offer_payload(pending: dict | None) -> dict | None:
 
 
 def _active_player(game) -> int | None:
-    if game.winner is not None or game.waiting[0] == "setup":
+    if game.winner is not None or game.waiting[0] in ("setup", "reveal"):
         return None
     return game.first_player ^ (game.turns_taken % 2)
+
+
+def _deck_remaining(game, phase: str) -> int:
+    if phase == "setup":
+        return 8
+    if phase == "bot_draw":
+        return max(0, 8 - game.turns_taken)
+    return max(0, 7 - game.turns_taken)
 
 
 def build_snapshot(
@@ -54,6 +62,8 @@ def build_snapshot(
         "hands": {"human": sorted(game.hands[HUMAN]), "bot": sorted(game.hands[BOT])},
         "secrets": {"human": game.secrets[HUMAN], "bot": game.secrets[BOT]},
         "discards": {"human": sorted(game.discards[HUMAN]), "bot": sorted(game.discards[BOT])},
+        "unknown": {"secret": bool(game.secret_pending), "trade_off": game.unknown_trade_off},
+        "deck_remaining": _deck_remaining(game, phase),
         "used": {"human": sorted(game.used[HUMAN]), "bot": sorted(game.used[BOT])},
         "available_actions": sorted(set(ACTIONS) - game.used[HUMAN]),
         "pending": offer_payload(game.pending),

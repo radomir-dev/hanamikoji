@@ -81,8 +81,7 @@ function startNewGame() {
   }, null, "Uruchamiam bota…", true);
 }
 function submitRoundHand() {
-  if (state.busy) return;
-  submitSetup("/api/session/hand", { cards: state.setupHand }, state.session, "Zaczynam rundę…", false);
+  if (!state.busy) submitSetup("/api/session/hand", { cards: state.setupHand }, state.session, "Zaczynam rundę…", false);
 }
 async function runCommand(name, body, busyText) {
   if (state.busy || !state.session) return;
@@ -104,16 +103,16 @@ async function runCommand(name, body, busyText) {
   render();
 }
 function submitAction() {
-  const session = state.session;
-  const name = state.selectedAction;
-  const cards = state.selectedCards;
-  if (!session || session.phase !== "human_action" || !name || cards.length !== ACTIONS[name].needs) return;
+  const session = state.session, name = state.selectedAction, cards = state.selectedCards;
+  const hidden = (name === "secret" || name === "trade_off") && cards.length === 0;
+  if (!session || session.phase !== "human_action" || !name) return;
+  if (!hidden && cards.length !== ACTIONS[name].needs) return;
   let action;
-  if (name === "secret") action = { action: "secret", card: cards[0] };
+  if (hidden) action = { action: name };
+  else if (name === "secret") action = { action: "secret", card: cards[0] };
   else if (name === "competition") action = { action: "competition", groups: [cards.slice(0, 2), cards.slice(2, 4)] };
   else action = { action: name, cards: cards.slice() };
-  const text = name === "secret" || name === "trade_off" ? "Wykonuję akcję…" : "Bot odpowiada na ofertę…";
-  runCommand("action", { action }, text);
+  runCommand("action", { action }, name === "secret" || name === "trade_off" ? "Wykonuję akcję…" : "Bot odpowiada na ofertę…");
 }
 function addCard(card) {
   const session = state.session;
@@ -136,7 +135,7 @@ function addHandCard(card) {
 async function newGame() {
   if (state.busy) return;
   const phase = state.session && state.session.phase;
-  if (["bot_draw", "human_action", "human_choice"].includes(phase) &&
+  if (["bot_draw", "human_action", "human_choice", "reveal_secret"].includes(phase) &&
       !window.confirm("Porzucić trwającą partię i ustawić nową?")) return;
   state.busy = true;
   render();
@@ -153,7 +152,7 @@ async function newGame() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card]," +
-    "[data-choose-offer],[data-toggle-log],[data-new-game]");
+    "[data-choose-offer],[data-reveal-card],[data-toggle-log],[data-new-game]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
   if (state.busy && data.toggleLog === undefined) return;
@@ -172,6 +171,7 @@ document.addEventListener("click", (event) => {
   else if (data.submitAction !== undefined) submitAction();
   else if (data.drawCard !== undefined && session && session.phase === "bot_draw") runCommand("draw", { card: Number(data.drawCard) }, "Bot wybiera akcję…");
   else if (data.chooseOffer !== undefined && session && session.phase === "human_choice") runCommand("choice", { choice: Number(data.chooseOffer) }, "Przetwarzam ofertę…");
+  else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
   else if (data.toggleLog !== undefined) {
     const id = Number(data.toggleLog);
     state.expandedLog = state.expandedLog === id ? null : id;

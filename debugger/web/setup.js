@@ -50,14 +50,14 @@ function botSelect(state) {
 function firstPlayerPicker(state) {
   return `<div class="field-group"><span class="field-label">Pierwszy gracz</span>` +
     `<div class="segmented">` +
-    `<label><input type="radio" name="setup-first" value="0" data-setup-first ${state.setupFirst === 0 ? "checked" : ""}><span>Ty</span></label>` +
+    `<label><input type="radio" name="setup-first" value="0" data-setup-first ${state.setupFirst === 0 ? "checked" : ""}><span>Przeciwnik</span></label>` +
     `<label><input type="radio" name="setup-first" value="1" data-setup-first ${state.setupFirst === 1 ? "checked" : ""}><span>Bot</span></label>` +
     `</div></div>`;
 }
 
 function configureFields(state, nextRound) {
   if (nextRound) {
-    const starter = state.session && state.session.first_player === 1 ? "Bot" : "Ty";
+    const starter = state.session && state.session.first_player === 1 ? "Bot" : "Przeciwnik";
     return `<div class="round-note"><span>Runda ${state.session.round}</span><span>Zaczyna: ${starter}</span></div>`;
   }
   return `<div class="setup-fields">${botSelect(state)}${firstPlayerPicker(state)}</div>`;
@@ -68,8 +68,8 @@ export function renderSetupForm(state, nextRound = false) {
   const ready = setupHand.length === 6 && (nextRound || Boolean(setupBot));
   const eyebrow = nextRound ? "Nowa runda" : "Nowa gra";
   const title = nextRound ? `Ustaw rękę bota na rundę ${state.session.round}` : "Ustaw stół pod debugowanie";
-  const lead = "Wybierz 6 kart bota. Wszystkie pozostałe karty trafiają do twojej puli — " +
-    "w swoich akcjach możesz zagrać dowolne z nich.";
+  const lead = "Wybierz 6 kart bota. Wszystkie pozostałe karty trafiają do puli przeciwnika — " +
+    "w swoich akcjach może zagrać dowolne z nich.";
   const buttonText = busy ? "Przetwarzam…" : (nextRound ? "Zacznij rundę" : "Rozpocznij grę");
   return `<section class="setup-card${nextRound ? " in-modal" : ""}">` +
     `<p class="eyebrow">${eyebrow}</p><h1>${esc(title)}</h1><p class="lead">${lead}</p>` +
@@ -77,7 +77,7 @@ export function renderSetupForm(state, nextRound = false) {
     `<div class="hand-head"><h2>Ręka bota</h2><span class="counter">${setupHand.length} / 6</span></div>` +
     `<div class="hand-slots">${handSlots(setupHand)}</div>` +
     `<div class="card-picker">${picker(setupHand)}</div>` +
-    `<p class="pool-note">Pozostałe karty: ${15 - setupHand.length}. Po wybraniu sześciu twoja pula będzie miała 15 kart.</p>` +
+    `<p class="pool-note">Pozostałe karty: ${15 - setupHand.length}. Po wybraniu sześciu pula przeciwnika będzie miała 15 kart.</p>` +
     (formError ? `<p class="form-error" role="alert">${esc(formError)}</p>` : "") +
     `<button type="button" class="primary wide" data-start-game ${ready && !busy ? "" : "disabled"}>` +
     `${esc(buttonText)}</button></section>`;

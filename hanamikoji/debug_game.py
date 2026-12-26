@@ -43,6 +43,8 @@ class DebugGame(Game):
         self.discards: list[list[int]] = [[], []]
         self.used: list[set[str]] = [set(), set()]
         self.history: list[dict] = []
+        self.secret_pending = False
+        self.unknown_trade_off = 0
 
     def _setup_round(self) -> None:
         self.hands = [[], []]
@@ -55,6 +57,8 @@ class DebugGame(Game):
         self.pending = None
         self.history = []
         self._drawn = None
+        self.secret_pending = False
+        self.unknown_trade_off = 0
         self.waiting = ("setup", HUMAN)
 
     def setup_round(self, bot_hand: object) -> None:
@@ -65,6 +69,8 @@ class DebugGame(Game):
         for card in hand:
             pool.remove(card)
         self.removed = None
+        self.secret_pending = False
+        self.unknown_trade_off = 0
         self.hands = [pool, hand]
         self.draw_pile = [0] * 7  # bots only read the remaining count
         active = self.first_player ^ (self.turns_taken % 2)
@@ -88,7 +94,47 @@ class DebugGame(Game):
         self._drawn = card
         self.waiting = ("action", BOT)
 
+    def apply_hidden_action(self, player: int, name: str) -> None:
+        if player != HUMAN:
+            raise IllegalMove("only the opponent can play a hidden action")
+        if self.waiting != ("action", player):
+            raise IllegalMove(f"player {player} is not choosing an action")
+        if name not in ("secret", "trade_off"):
+            raise IllegalMove(f"action needs cards: {name!r}")
+        if name in self.used[player]:
+            raise IllegalMove(f"action already used: {name}")
+        self.used[player].add(name)
+        if name == "secret":
+            self.secret_pending = True
+            self.history.append({"seat": player, "action": name, "cards": [None]})
+        else:
+            self.unknown_trade_off += 2
+            self.history.append({"seat": player, "action": name, "cards": [None, None]})
+        self._finish_turn()
+
+    def reveal_secret(self, card: object) -> None:
+        if self.waiting != ("reveal", HUMAN):
+            raise IllegalMove("there is no hidden secret to reveal")
+        card = card_int(card)
+        if card not in self.hands[HUMAN]:
+            raise IllegalMove(f"card {card} is not in the remaining pool")
+        self.hands[HUMAN].remove(card)
+        self.secrets[HUMAN] = card
+        self.secret_pending = False
+        self._score_round()
+
+    def _finish_turn(self) -> None:
+        self.turns_taken += 1
+        self._drawn = None
+        if self.turns_taken == 8:
+            if self.secret_pending:
+                self.waiting = ("reveal", HUMAN)
+            else:
+                self._score_round()
+        else:
+            self._draw_and_wait()
+
     def _score_round(self) -> None:
-        if len(self.hands[HUMAN]) == 1:
+        if self.unknown_trade_off == 0 and len(self.hands[HUMAN]) == 1:
             self.removed = self.hands[HUMAN].pop()
         super()._score_round()

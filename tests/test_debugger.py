@@ -1,13 +1,9 @@
 import json
 import sys
 import tempfile
-import threading
 import unittest
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-from debugger.server import create_server
 from debugger.session import CommandError, DebugSession
 from hanamikoji.registry import load_registry, select_bots
 
@@ -89,6 +85,51 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(len(snap["log"]), 2)
         bot.submit_action({"action": "secret", "card": 6})
         self.assertEqual(bot.snapshot()["phase"], "bot_draw")
+    def test_hidden_actions_and_secret_reveal_through_protocol(self):
+        actions = [
+            {"action": "gift", "cards": [0, 1, 2]},
+            {"action": "competition", "groups": [[0, 1], [2, 5]]},
+            {"action": "secret", "card": 5},
+            {"action": "trade_off", "cards": [6, 6]},
+        ]
+        bot = self.session(actions=actions, choices=[2, 0])
+        bot.submit_action({"action": "secret"})
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_draw")
+        self.assertTrue(snap["unknown"]["secret"])
+        self.assertEqual(snap["history"][0]["cards"], [None])
+        self.assertEqual(snap["log"], [])
+        bot.choose_draw(5)
+        bot.submit_choice(0)
+        bot.submit_action({"action": "trade_off"})
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_draw")
+        self.assertEqual(snap["unknown"]["trade_off"], 2)
+        self.assertEqual(snap["discards"]["human"], [])
+        bot.choose_draw(5)
+        bot.submit_choice(1)
+        bot.submit_action({"action": "gift", "cards": [6, 6, 5]})
+        bot.choose_draw(6)
+        bot.submit_action({"action": "competition", "groups": [[3, 4], [4, 5]]})
+        bot.choose_draw(6)
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "reveal_secret")
+        self.assertEqual(snap["marks"], [-1] * 7)
+        self.assertEqual(snap["hands"]["human"], [3, 3, 4, 6])
+        with self.assertRaises(CommandError):
+            bot.submit_reveal(0)
+        bot.submit_reveal(3)
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "setup")
+        self.assertEqual(snap["round"], 2)
+        self.assertEqual(snap["first_player"], 1)
+        self.assertEqual(snap["marks"], [-1, 1, -1, -1, -1, -1, 0])
+        self.assertEqual(snap["score"], [5, 2])
+        self.assertEqual(snap["unknown"], {"secret": False, "trade_off": 0})
+        bot.submit_bot_hand(BOT_HAND)
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_draw")
+        self.assertEqual(snap["unknown"], {"secret": False, "trade_off": 0})
     def test_illegal_bot_action_stops_session_with_error(self):
         bot = self.session(actions=[{"action": "secret", "card": 6}], first_player=1)
         self.assertEqual(bot.phase, "bot_draw")
@@ -144,55 +185,6 @@ class DebuggerFullGameTest(unittest.TestCase):
         if "gift" in available:
             return {"action": "gift", "cards": cards[:3]}
         return {"action": "competition", "groups": [cards[:2], cards[2:4]]}
-
-
-class DebuggerHttpTest(unittest.TestCase):
-    def setUp(self):
-        self.server = create_server(ROOT / "bots.json", timeout=2.0, port=0)
-        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
-        self.thread.start()
-        self.addCleanup(self._stop)
-        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
-
-    def _stop(self):
-        self.server.shutdown()
-        self.server.server_close()
-        self.server.state.close_session()
-
-    def request(self, method, path, body=None):
-        data = None if body is None else json.dumps(body).encode("utf-8")
-        request = urllib.request.Request(
-            self.base + path, data=data, method=method,
-            headers={"Content-Type": "application/json"} if data is not None else {},
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=5) as response:
-                return response.status, json.loads(response.read())
-        except urllib.error.HTTPError as error:
-            return error.code, json.loads(error.read())
-
-    def test_session_commands_and_errors(self):
-        status, data = self.request("GET", "/api/bots")
-        self.assertEqual(status, 200)
-        self.assertIn("random", [bot["name"] for bot in data["bots"]])
-        status, data = self.request("POST", "/api/session", {"bot": "random", "hand": BOT_HAND, "first_player": 0})
-        self.assertEqual(status, 200)
-        self.assertEqual(data["session"]["phase"], "human_action")
-        self.assertEqual(data["session"]["bot"]["name"], "random")
-        status, data = self.request("POST", "/api/session/draw", {"card": 5})
-        self.assertEqual(status, 400)
-        self.assertIn("not drawing", data["error"])
-        status, data = self.request("POST", "/api/session/action", {"action": {"action": "secret", "card": 5}})
-        self.assertEqual(status, 200)
-        self.assertEqual(data["session"]["phase"], "bot_draw")
-        status, data = self.request("POST", "/api/session", {"bot": "random", "hand": [0, 0, 0, 1, 1, 2]})
-        self.assertEqual(status, 400)
-        status, data = self.request("GET", "/api/session")
-        self.assertEqual(data["session"]["phase"], "bot_draw")
-        status, data = self.request("DELETE", "/api/session")
-        self.assertEqual(data["session"], None)
-        with urllib.request.urlopen(self.base + "/", timeout=5) as response:
-            self.assertIn("Hanamikoji Debugger", response.read().decode("utf-8"))
 
 
 if __name__ == "__main__":

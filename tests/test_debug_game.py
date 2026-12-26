@@ -84,6 +84,52 @@ class DebugGameRoundTest(unittest.TestCase):
         self.assertEqual([game.score(0), game.score(1)], [5, 2])
         self.assertEqual(game.secrets, [None, None])
 
+    def test_hidden_trade_off_keeps_cards_unspecified(self):
+        game = self.game
+        game.apply_hidden_action(HUMAN, "trade_off")
+        self.assertEqual(game.used[HUMAN], {"trade_off"})
+        self.assertEqual(game.unknown_trade_off, 2)
+        self.assertEqual(game.discards[HUMAN], [])
+        self.assertEqual(len(game.hands[HUMAN]), 15)
+        self.assertEqual(game.history[0]["cards"], [None, None])
+        self.assertEqual(game.view(BOT)["round_history"][0]["cards"], [None, None])
+        with self.assertRaises(IllegalMove):
+            game.apply_hidden_action(HUMAN, "gift")
+
+    def test_hidden_secret_is_revealed_after_last_turn(self):
+        game = self.game
+        game.apply_hidden_action(HUMAN, "secret")
+        self.assertEqual(game.waiting, ("draw", BOT))
+        self.assertEqual(game.history[0]["cards"], [None])
+        self.assertEqual(game.view(BOT)["round_history"][0]["cards"], [None])
+        self._bot(5, {"action": "gift", "cards": [0, 1, 2]})
+        game.apply_choice(HUMAN, 0)
+        game.apply_hidden_action(HUMAN, "trade_off")
+        self._bot(5, {"action": "competition", "groups": [[0, 1], [2, 5]]})
+        game.apply_choice(HUMAN, 1)
+        game.apply_action(HUMAN, {"action": "gift", "cards": [6, 6, 5]})
+        game.apply_choice(BOT, 2)
+        self._bot(6, {"action": "secret", "card": 5})
+        game.apply_action(HUMAN, {"action": "competition", "groups": [[3, 4], [4, 5]]})
+        game.apply_choice(BOT, 0)
+        self._bot(6, {"action": "trade_off", "cards": [6, 6]})
+        self.assertEqual(game.waiting, ("reveal", HUMAN))
+        self.assertEqual(game.turns_taken, 8)
+        self.assertEqual(game.marks, [-1] * 7)
+        self.assertEqual(game.hands[HUMAN], [3, 3, 4, 6])
+        with self.assertRaises(IllegalMove):
+            game.reveal_secret(0)
+        game.reveal_secret(3)
+        self.assertEqual(game.waiting, ("setup", HUMAN))
+        self.assertEqual(game.marks, [-1, 1, -1, -1, -1, -1, 0])
+        self.assertEqual([game.score(0), game.score(1)], [5, 2])
+        self.assertIsNone(game.removed)
+        self.assertFalse(game.secret_pending)
+        with self.assertRaises(IllegalMove):
+            game.reveal_secret(6)
+        game.setup_round(BOT_HAND)
+        self.assertEqual(game.unknown_trade_off, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

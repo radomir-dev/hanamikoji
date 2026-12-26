@@ -51,6 +51,8 @@ class DebugSession:
         kind, seat = self.game.waiting
         if kind == "setup":
             return "setup"
+        if kind == "reveal":
+            return "reveal_secret"
         if kind == "draw":
             return "bot_draw"
         if kind == "choice":
@@ -62,21 +64,11 @@ class DebugSession:
         proc.start()
         self.bot_version = proc.version
     def _bot_info(self) -> dict:
-        return {
-            "name": self.spec["name"],
-            "version": self.bot_version,
-            "language": self.spec.get("language", ""),
-            "source": self.spec.get("source", ""),
-        }
+        return {"name": self.spec["name"], "version": self.bot_version,
+                "language": self.spec.get("language", ""), "source": self.spec.get("source", "")}
     def snapshot(self) -> dict:
-        return build_snapshot(
-            self.game,
-            bot=self._bot_info(),
-            phase=self.phase,
-            log=self.log,
-            error=self.error,
-            timeout=self.timeout,
-        )
+        return build_snapshot(self.game, bot=self._bot_info(), phase=self.phase,
+                              log=self.log, error=self.error, timeout=self.timeout)
     def _fail(self, message: str) -> None:
         self.error = message
         if self.proc is not None:
@@ -84,29 +76,17 @@ class DebugSession:
             self.proc = None
     def _finish_game(self) -> None:
         if self.proc is not None:
-            self.proc.finish(
-                {
-                    "winner_seat": self.game.winner,
-                    "reason": "normal",
-                    "score": [self.game.score(HUMAN), self.game.score(BOT)],
-                }
-            )
+            payload = {"winner_seat": self.game.winner, "reason": "normal",
+                       "score": [self.game.score(HUMAN), self.game.score(BOT)]}
+            self.proc.finish(payload)
             self.proc = None
     def close(self) -> None:
         if self.proc is not None:
             self.proc.close()
             self.proc = None
     def _ask_bot(self, kind: str, state: dict, offer: dict | None = None) -> tuple[dict, dict | None]:
-        entry = {
-            "id": self._next_log_id,
-            "kind": kind,
-            "state": state,
-            "offer": offer,
-            "reply": None,
-            "result": None,
-            "latency_ms": None,
-            "error": None,
-        }
+        entry = {"id": self._next_log_id, "kind": kind, "state": state, "offer": offer,
+                 "reply": None, "result": None, "latency_ms": None, "error": None}
         self._next_log_id += 1
         self.log.append(entry)
         if self.proc is None:
@@ -152,10 +132,23 @@ class DebugSession:
             self._record_illegal(entry, exc)
             return
         self._check_winner()
+    @staticmethod
+    def _is_hidden_action(action: object) -> bool:
+        if not isinstance(action, dict):
+            return False
+        if action.get("action") == "secret":
+            return "card" not in action
+        if action.get("action") == "trade_off":
+            return "cards" not in action
+        return False
     def submit_action(self, action: object) -> None:
         if self.phase != "human_action":
             raise CommandError("it is not the human's action right now")
         try:
+            if isinstance(action, dict) and self._is_hidden_action(action):
+                self.game.apply_hidden_action(HUMAN, action["action"])
+                self._check_winner()
+                return
             self.game.apply_action(HUMAN, action)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
@@ -179,6 +172,14 @@ class DebugSession:
             raise CommandError("there is no bot offer to answer")
         try:
             self.game.apply_choice(HUMAN, choice)
+        except IllegalMove as exc:
+            raise CommandError(str(exc)) from exc
+        self._check_winner()
+    def submit_reveal(self, card: object) -> None:
+        if self.phase != "reveal_secret":
+            raise CommandError("there is no hidden secret to reveal")
+        try:
+            self.game.reveal_secret(card)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._check_winner()

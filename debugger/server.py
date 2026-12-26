@@ -61,6 +61,8 @@ class AppState:
                 session.submit_action(data.get("action"))
             elif name == "choice":
                 session.submit_choice(data.get("choice"))
+            elif name == "reveal":
+                session.submit_reveal(data.get("card"))
             else:
                 raise CommandError(f"unknown command: {name}")
             return session.snapshot()
