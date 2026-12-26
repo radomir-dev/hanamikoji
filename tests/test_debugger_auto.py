@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from debugger.auto import AUTO_ACTION_NOTICE, TRIVIAL_OFFER_NOTICE
+from debugger.auto import AUTO_ACTION_NOTICE
 from debugger.session import DebugSession
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,6 +72,11 @@ class DebugAutoTest(unittest.TestCase):
         bot.calculate_bot_action()
         bot.confirm_bot_decision()
         snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "bot_decision")
+        self.assertEqual(snap["bot_decision"], {"kind": "auto_offer"})
+        self.assertIsNotNone(snap["pending"])
+        bot.confirm_bot_decision()
+        snap = bot.snapshot()
         self.assertEqual(snap["phase"], "human_action")
         self.assertIsNone(snap["pending"])
         self.assertEqual(snap["public"]["human"][0], 1)
@@ -79,7 +84,6 @@ class DebugAutoTest(unittest.TestCase):
         self.assertEqual(snap["public"]["bot"][0], 1)
         self.assertEqual(snap["public"]["bot"][1], 1)
         self.assertEqual(len(snap["log"]), 1)
-        self.assertEqual(snap["notice"], TRIVIAL_OFFER_NOTICE)
 
     def _hidden_only_session(self):
         actions = [

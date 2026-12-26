@@ -62,6 +62,34 @@ const ChoiceDecision = ({
   );
 };
 
+const AutoOfferDecision = ({ offer }: { offer: Offer | null }) => {
+  if (offer === null) {
+    return null;
+  }
+  const title = offer.kind === "gift" ? "Kompromis z takich samych kart" : "Podwójny Podarunek z identycznych grup";
+  return (
+    <>
+      <h2>Bot wybrał {title}</h2>
+      <p className="prompt-lead">Wszystkie opcje są takie same, więc przeciwnik wybrał automatycznie.</p>
+      <div className="offer-row">
+        {offerOptions(offer).map((cards, index) => (
+          <CardRow key={index} cards={cards} />
+        ))}
+      </div>
+    </>
+  );
+};
+
+const DecisionBody = ({ decision, offer }: { decision: BotDecision; offer: Offer | null }) => {
+  if (decision.kind === "action") {
+    return <ActionDecision action={decision.action} />;
+  }
+  if (decision.kind === "auto_offer") {
+    return <AutoOfferDecision offer={offer} />;
+  }
+  return <ChoiceDecision decision={decision} offer={offer} />;
+};
+
 export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {
   const decision = session.bot_decision;
   if (decision === null) {
@@ -69,11 +97,7 @@ export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {
   }
   return (
     <>
-      {decision.kind === "action" ? (
-        <ActionDecision action={decision.action} />
-      ) : (
-        <ChoiceDecision decision={decision} offer={session.pending} />
-      )}
+      <DecisionBody decision={decision} offer={session.pending} />
       <div className="prompt-actions">
         <Button disabled={!session.can_undo} variant="outline" onClick={handlers.handleUndo}>
           Cofnij

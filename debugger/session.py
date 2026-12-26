@@ -209,6 +209,9 @@ class DebugSession:
             return
         self.notice = settle(self.game) or self.notice
         self._check_winner()
+        if self.game.winner is None and self.game.waiting == ("choice", HUMAN):
+            if trivial_offer_choice(self.game.pending) is not None:
+                self.decision = {"kind": "auto_offer", "entry": None}
     def choose_draw(self, card: object) -> None:
         if self.phase != "bot_draw":
             raise CommandError("bot is not drawing right now")
@@ -237,6 +240,8 @@ class DebugSession:
         try:
             if decision["kind"] == "action":
                 self.game.apply_action(BOT, decision["action"])
+            elif decision["kind"] == "auto_offer":
+                self.game.apply_choice(HUMAN, 0)
             else:
                 self.game.apply_choice(BOT, decision["choice"])
         except IllegalMove as exc:

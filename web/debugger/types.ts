@@ -105,7 +105,8 @@ export type LogSummaryEntry =
 
 export type BotDecision =
   | { kind: "action"; action: ActionPayload }
-  | { kind: "choice"; choice: number; forced: boolean };
+  | { kind: "choice"; choice: number; forced: boolean }
+  | { kind: "auto_offer" };
 
 export interface SessionSnapshot {
   phase: Phase;
