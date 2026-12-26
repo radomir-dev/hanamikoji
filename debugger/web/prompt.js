@@ -1,4 +1,4 @@
-import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc, logSummary } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, cardFace, cardName, esc } from "./ui.js";
 
 function poolCard(card, badge, attr, disabled, title) {
   return `<button type="button" class="pool-card" ${attr} ${disabled ? "disabled" : ""} title="${esc(title)}">` +
@@ -135,20 +135,11 @@ function endPrompt(session) {
     `<div class="prompt-actions"><button type="button" class="primary" data-new-game>Nowa gra</button></div>`;
 }
 
-function latestBotBanner(session) {
-  const entry = session.log[session.log.length - 1];
-  if (!entry) return "";
-  const label = entry.kind === "choose_action" ? "Bot wybrał akcję" : "Bot odpowiedział na ofertę";
-  return `<div class="bot-announcement"><span class="announce-label">${label}</span>` +
-    `<span class="announce-body">${logSummary(entry)}</span></div>`;
-}
-
 export function renderPrompt(session, ui) {
   if (ui.busy) {
     return `<section class="prompt busy"><span class="spinner" aria-hidden="true"></span><p>${esc(ui.busyText || "Bot myśli…")}</p></section>`;
   }
   let content = session.notice ? `<p class="prompt-notice" role="status">${esc(session.notice)}</p>` : "";
-  if (session.phase !== "error" && session.phase !== "setup") content += latestBotBanner(session);
   let extraClass = "";
   if (session.phase === "bot_draw") content += drawPrompt(session);
   else if (session.phase === "human_action") content += humanActionPrompt(session, ui);

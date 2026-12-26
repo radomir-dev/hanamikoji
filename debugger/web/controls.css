@@ -6,10 +6,6 @@
 .prompt.busy { align-items: center; justify-content: center; text-align: center; color: var(--text-2); gap: 14px; }
 .prompt.busy p { font-family: var(--serif); font-size: 19px; color: var(--text); }
 .prompt-notice { padding: 8px 11px; border-radius: 9px; background: var(--accent-soft); color: var(--text); font-size: 12.5px; line-height: 1.45; }
-.bot-announcement { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 12.5px; }
-.announce-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.announce-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; line-height: 1.85; }
-.announce-body .card-stack { gap: 6px; }
 .spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--raised); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .action-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
