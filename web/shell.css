@@ -34,7 +34,7 @@ h1, h2, h3, p { margin: 0; }
 [data-theme="dark"] .theme-toggle .to-dark { display: none; }
 [data-theme="dark"] .theme-toggle .to-light { display: block; }
 
-.game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; }
+.game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; position: relative; }
 .setup-shell { max-width: 860px; }
 .setup-card, .log-upload { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 28px 30px 30px; box-shadow: var(--shadow); }
 .setup-card h1, .log-upload h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }

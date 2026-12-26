@@ -6,10 +6,11 @@
     "dev": "NODE_OPTIONS=--max-http-header-size=524288 vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "ultracite check web vite.config.ts",
-    "fix": "ultracite fix web vite.config.ts",
+    "check": "ultracite check web vite.config.ts playwright.config.ts",
+    "fix": "ultracite fix web vite.config.ts playwright.config.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings --type-aware --type-check web vite.config.ts"
+    "lint": "oxlint --deny-warnings --type-aware --type-check web vite.config.ts playwright.config.ts",
+    "cls": "npm run build && playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -26,6 +27,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

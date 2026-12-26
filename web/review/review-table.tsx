@@ -140,7 +140,9 @@ export const TableScene = ({
   <section className="table-scene">
     <Seat seatIndex={opponentSeat} projected={projected} data={data} active={activeSeat === opponentSeat} />
     <div className="table-middle">
-      <PendingOffer pending={projected.pending} data={data} names={names} />
+      <div className="pending-slot">
+        <PendingOffer pending={projected.pending} data={data} names={names} />
+      </div>
       <Board projected={projected} data={data} heroSeat={heroSeat} opponentSeat={opponentSeat} names={names} />
     </div>
     <Seat seatIndex={heroSeat} projected={projected} data={data} active={activeSeat === heroSeat} />

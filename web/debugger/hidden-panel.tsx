@@ -8,11 +8,27 @@ const GROUP_LABELS: Record<string, string> = {
   deck: "Talia",
 };
 
+const GROUP_KEYS = ["hand", "secret", "discards", "deck"];
+
+const groupsFor = (hidden: HiddenStats | null): HiddenGroupData[] => {
+  if (hidden === null) {
+    return GROUP_KEYS.map((key) => ({ key, capacity: 0, expected: [], probabilities: [] }));
+  }
+  return hidden.groups.filter((group) => group.key !== "box");
+};
+
+const PlaceholderChip = ({ card }: { card: Card }) => (
+  <span className="hidden-chip placeholder" aria-hidden="true">
+    <CardFace card={card} mini />
+    <b>0.0</b>
+  </span>
+);
+
 const HiddenChip = ({ card, group }: { card: Card; group: HiddenGroupData }) => {
   const expected = group.expected[card];
   const probability = group.probabilities[card] ?? 0;
   if (expected === undefined || expected === 0) {
-    return null;
+    return <PlaceholderChip card={card} />;
   }
   const value = group.capacity === 1 ? `${Math.round(probability * 100)}%` : expected.toFixed(1);
   const title =
@@ -37,10 +53,14 @@ const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
         <span>{count}</span>
       </div>
       <div className="hidden-chips">
-        {group.capacity === 0 ? (
-          <span className="empty">—</span>
-        ) : (
-          CARD_INFO.map((_, card) => <HiddenChip key={card} card={card} group={group} />)
+        {CARD_INFO.map((_, card) =>
+          group.capacity === 0 && card === 0 ? (
+            <span key={card} className="hidden-empty empty">
+              —
+            </span>
+          ) : (
+            <HiddenChip key={card} card={card} group={group} />
+          )
         )}
       </div>
     </div>
@@ -49,24 +69,20 @@ const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
 
 export const HiddenPanel = ({ session }: { session: SessionSnapshot }) => {
   const hidden: HiddenStats | null = session.hidden;
-  if (!hidden) {
-    return null;
-  }
+  const total = hidden === null ? "—" : `${hidden.total} nieznanych`;
   return (
     <section className="side-section hidden-section">
       <div className="section-title">
         <h2>Ukryte karty bota</h2>
-        <span className="table-hint">{hidden.total} nieznanych</span>
+        <span className="table-hint">{total}</span>
       </div>
       <p className="hidden-note">
         Rozkład równomierny względem wiedzy bota. Dla grup 1-kartowych procent, dla pozostałych oczekiwana liczba kart.
       </p>
       <div className="hidden-groups">
-        {hidden.groups
-          .filter((group) => group.key !== "box")
-          .map((group) => (
-            <HiddenGroup key={group.key} group={group} />
-          ))}
+        {groupsFor(hidden).map((group) => (
+          <HiddenGroup key={group.key} group={group} />
+        ))}
       </div>
     </section>
   );

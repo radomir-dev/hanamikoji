@@ -5,9 +5,11 @@
 .hidden-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 11.5px; }
 .hidden-group-head strong { font-weight: 700; }
 .hidden-group-head span { color: var(--text-2); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
-.hidden-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.hidden-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center; }
 .hidden-chip {
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 7px;
   background: var(--surface); border: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px;
 }
 .hidden-chip b { font-weight: 700; color: var(--text); }
+.hidden-chip.placeholder { visibility: hidden; }
+.hidden-empty { align-self: center; }
