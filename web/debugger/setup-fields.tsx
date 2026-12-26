@@ -12,7 +12,6 @@ interface BotFieldProps {
 const botLabel = (bot: BotOption) => (bot.language ? `${bot.name} — ${bot.language}` : bot.name);
 
 const BotField = ({ setupBot, bots, onBotChange }: BotFieldProps) => {
-  const selected = bots.find((bot) => bot.name === setupBot);
   const items = bots.map((bot) => ({ label: botLabel(bot), value: bot.name }));
   const handleBotChange = (value: string | null) => {
     if (value !== null) {
@@ -36,7 +35,6 @@ const BotField = ({ setupBot, bots, onBotChange }: BotFieldProps) => {
           ))}
         </SelectContent>
       </Select>
-      {selected && selected.source ? <p className="bot-source">{selected.source}</p> : null}
     </div>
   );
 };

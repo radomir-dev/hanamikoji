@@ -52,10 +52,8 @@ h1, h2, p { margin: 0; }
 .setup-card.in-modal { border: none; border-radius: 22px; padding: 28px 30px 30px; box-shadow: none; }
 .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 8px; }
 .setup-card h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }
-.lead { color: var(--text-2); line-height: 1.55; max-width: 64ch; margin-bottom: 22px; }
 .setup-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; margin-bottom: 22px; }
 .field-label { display: block; margin-bottom: 7px; font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-2); }
-.bot-source { margin-top: 7px; font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
 .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); gap: 3px; }
 .segmented label { position: relative; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }

@@ -5,10 +5,6 @@ import { countCards } from "./card-counts.ts";
 import { Fields, RoundNote } from "./setup-fields.tsx";
 import type { BotOption, Card, CardInfo } from "./types.ts";
 
-const LEAD =
-  "Wybierz 6 kart bota. Wszystkie pozostałe karty trafiają do puli przeciwnika — " +
-  "w swoich akcjach może zagrać dowolne z nich.";
-
 const infoFor = (card: Card): CardInfo => {
   const info = CARD_INFO[card];
   if (!info) {
@@ -149,8 +145,7 @@ export const SetupForm = (props: SetupFormProps) => {
   return (
     <section className={`setup-card${props.nextRound ? " in-modal" : ""}`}>
       <p className="eyebrow">{props.nextRound ? "Nowa runda" : "Nowa gra"}</p>
-      <h1>{props.nextRound ? `Ustaw rękę bota na rundę ${props.round}` : "Ustaw stół pod debugowanie"}</h1>
-      <p className="lead">{LEAD}</p>
+      {props.nextRound ? <h1>Ustaw rękę bota na rundę {props.round}</h1> : null}
       {props.nextRound ? (
         <RoundNote round={props.round} firstPlayer={props.firstPlayer} />
       ) : (
