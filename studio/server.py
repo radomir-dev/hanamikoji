@@ -134,7 +134,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def create_server(registry_path: Path, timeout: float = 2.0, host: str = "127.0.0.1",
-                  port: int = 8765,
+                  port: int = 8791,
                   review: tuple[dict, str, dict | None] | None = None) -> StudioServer:
     path = registry_path.resolve()
     registry = load_registry(path)

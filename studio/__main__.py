@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", default="bots.json")
     parser.add_argument("--timeout", type=float, default=2.0, help="seconds per bot request")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=8791)
     parser.add_argument("--log", type=Path, help="initial BGA .logs JSON file for the reviewer")
     parser.add_argument("--player", help="player name or id to focus in the reviewer")
     parser.add_argument("--eval", dest="eval_path", type=Path, help="evaluation JSON for the reviewer")
