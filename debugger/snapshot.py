@@ -31,6 +31,16 @@ def _active_player(game) -> int | None:
     return game.first_player ^ (game.turns_taken % 2)
 
 
+ACTION_CARD_COSTS = {"secret": 1, "trade_off": 2, "gift": 3, "competition": 4}
+
+
+def _opponent_hand_count(game, phase: str) -> int:
+    played = [entry for entry in game.history if entry["seat"] == HUMAN]
+    draws = len(played) + (1 if phase == "human_action" else 0)
+    spent = sum(ACTION_CARD_COSTS[entry["action"]] for entry in played)
+    return 6 + draws - spent
+
+
 def _percentages(counts: list[int]) -> list[int]:
     total = sum(counts)
     if total == 0:
@@ -97,6 +107,7 @@ def build_snapshot(
         "geishas": [game.geisha_count(HUMAN), game.geisha_count(BOT)],
         "public": {"human": list(game.public[HUMAN]), "bot": list(game.public[BOT])},
         "hands": {"human": sorted(game.hands[HUMAN]), "bot": sorted(game.hands[BOT])},
+        "hand_counts": {"human": _opponent_hand_count(game, phase), "bot": len(game.hands[BOT])},
         "secrets": {"human": game.secrets[HUMAN], "bot": game.secrets[BOT]},
         "discards": {"human": sorted(game.discards[HUMAN]), "bot": sorted(game.discards[BOT])},
         "unknown": {"secret": bool(game.secret_pending), "trade_off": game.unknown_trade_off},

@@ -48,17 +48,19 @@ function renderBoard(session) {
   return `<div class="board">${cols}</div>`;
 }
 
+function unknownCards(count) {
+  return `<span class="card-stack">${Array.from({ length: count }, () => cardFace(null, { mini: true })).join("")}</span>`;
+}
+
 function secretContent(card, unknown) {
   if (card !== null && card !== undefined) return cardFace(card, { mini: true });
-  if (unknown) return `<span class="unknown-pill">nieznany</span>`;
+  if (unknown) return unknownCards(1);
   return `<span class="empty">—</span>`;
 }
 
 function discardContent(session, side) {
   if (session.discards[side].length) return cardStack(session.discards[side], { mini: true });
-  if (side === "human" && session.unknown.trade_off > 0) {
-    return `<span class="unknown-pill">${session.unknown.trade_off} nieznane karty</span>`;
-  }
+  if (side === "human" && session.unknown.trade_off > 0) return unknownCards(session.unknown.trade_off);
   return `<span class="empty">—</span>`;
 }
 
@@ -75,12 +77,12 @@ function renderSeatZone(side, session) {
   const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
   const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
   const piles = side === "human"
-    ? pile("Ręka", `<span class="pool-size">${session.hands.human.length} kart</span>`, "", "hand-count") +
-      pile("Sekret", secretContent(session.secrets.human, session.unknown.secret), `${secretCount}/1`) +
-      pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`)
-    : pile("Sekret", secretContent(session.secrets.bot, false)) +
-      pile("Odrzucone", discardContent(session, "bot")) +
-      pile("Ręka bota", cardStack(session.hands.bot, { mini: true }));
+    ? pile("Sekret", secretContent(session.secrets.human, session.unknown.secret), `${secretCount}/1`, "secret-pile") +
+      pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`, "discard-pile") +
+      pile("Ręka", `<span class="pool-size">${session.hand_counts.human} kart</span>`, "", "hand-pile")
+    : pile("Sekret", secretContent(session.secrets.bot, false), "", "secret-pile") +
+      pile("Odrzucone", discardContent(session, "bot"), "", "discard-pile") +
+      pile("Ręka bota", cardStack(session.hands.bot, { mini: true }), "", "hand-pile");
   return `<section class="seat-zone ${side}${active}" aria-label="${name}">` +
     `<div class="seat-identity"><span class="seat-name">${name}</span>` +
     `<div class="seat-score"><strong>${session.score[seat]}</strong><span>pkt</span><em>${session.geishas[seat]} gejsze</em></div>` +
@@ -107,7 +109,7 @@ function renderBoxPanel(session) {
       `<span class="box-prob-pct${bot === 100 ? " certain" : ""}" title="${esc(botTitle)}">${bot}%</span>` +
       `<span class="box-prob-pct${opponent === 100 ? " certain" : ""}" title="${esc(oppTitle)}">${opponent}%</span></li>`;
   }).join("");
-  return `<section class="side-section" aria-label="Spalona">` +
+  return `<section class="side-section" aria-label="Spalona" hidden>` +
     `<div class="section-title"><h2>Spalona</h2><span class="table-hint">szansa z nieznanych kart</span></div>` +
     `<div class="box-prob-head"><span>Karta</span><span>Bot</span><span>Przeciwnik</span></div>` +
     `<ol class="box-prob-list">${rows}</ol></section>`;
