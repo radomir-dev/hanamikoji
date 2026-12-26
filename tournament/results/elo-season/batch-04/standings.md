@@ -1,0 +1,26 @@
+| # | bot | pts | W | D | L | forfeits |
+|---|-----|-----|---|---|---|----------|
+| 1 | buaa_montecarlo | 213 | 213 | 0 | 17 | 0 |
+| 2 | triw_normal | 182 | 182 | 0 | 48 | 0 |
+| 3 | claude_ai | 178 | 178 | 0 | 52 | 0 |
+| 4 | buaa_classmate | 177 | 177 | 0 | 53 | 0 |
+| 5 | greedy | 170 | 170 | 0 | 60 | 0 |
+| 6 | cl0udtide_buaa | 164 | 164 | 0 | 66 | 0 |
+| 7 | lazyfish_buaa | 112 | 112 | 0 | 118 | 0 |
+| 8 | will_clever | 110 | 110 | 0 | 120 | 0 |
+| 9 | will_dqn2 | 110 | 110 | 0 | 120 | 0 |
+| 10 | will_max | 108 | 108 | 0 | 122 | 0 |
+| 11 | felix_smarter_keri | 106 | 106 | 0 | 124 | 0 |
+| 12 | east_fuzzy | 105 | 105 | 0 | 125 | 0 |
+| 13 | prologin_champion | 102 | 102 | 0 | 128 | 0 |
+| 14 | will_dqn_baseline | 94 | 94 | 0 | 136 | 0 |
+| 15 | auto_bot | 93 | 93 | 0 | 137 | 0 |
+| 16 | will_dqn_vs_rand | 90 | 90 | 0 | 140 | 0 |
+| 17 | felix_robert | 89 | 89 | 0 | 141 | 0 |
+| 18 | felix_keri | 88 | 88 | 0 | 142 | 0 |
+| 19 | felix_pink5 | 85 | 85 | 0 | 145 | 0 |
+| 20 | will_dqn6 | 84 | 84 | 0 | 146 | 0 |
+| 21 | will_random | 84 | 84 | 0 | 146 | 0 |
+| 22 | random | 76 | 76 | 0 | 154 | 0 |
+| 23 | will_min | 76 | 76 | 0 | 154 | 0 |
+| 24 | pyhanamikoji | 64 | 64 | 0 | 166 | 0 |
