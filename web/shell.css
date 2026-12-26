@@ -32,7 +32,7 @@ h1, h2, h3, p { margin: 0; }
 .theme-toggle { white-space: nowrap; }
 .theme-toggle .to-light { display: none; }
 [data-theme="dark"] .theme-toggle .to-dark { display: none; }
-[data-theme="dark"] .theme-toggle .to-light { display: inline; }
+[data-theme="dark"] .theme-toggle .to-light { display: block; }
 
 .game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; }
 .setup-shell { max-width: 860px; }

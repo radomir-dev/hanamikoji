@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import type { MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -56,13 +57,14 @@ const RouteTabs = ({ onNavigate }: { onNavigate: Navigate }) => (
 const ThemeToggle = ({ onToggle }: { onToggle: () => void }) => (
   <Button
     variant="outline"
+    size="icon"
     className="theme-toggle"
     title="Przełącz motyw"
     aria-label="Przełącz motyw"
     onClick={onToggle}
   >
-    <span className="to-dark">Ciemny</span>
-    <span className="to-light">Jasny</span>
+    <Moon className="to-dark" />
+    <Sun className="to-light" />
   </Button>
 );
 
