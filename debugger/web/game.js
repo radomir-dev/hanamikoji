@@ -85,7 +85,8 @@ function renderSeatZone(side, session) {
   const piles = side === "human"
     ? pile("Sekret", secretContent(session.secrets.human, session.unknown.secret), `${secretCount}/1`, "secret-pile") +
       pile("Odrzucone", discardContent(session, "human"), `${discardCount}/2`, "discard-pile") +
-      pile("Ręka", `<span class="pool-size">${cardCountLabel(session.hand_counts.human)}</span>`, "", "hand-pile")
+      pile("Ręka", session.hand_counts.human ? unknownCards(session.hand_counts.human) : `<span class="empty">—</span>`,
+        cardCountLabel(session.hand_counts.human), "hand-pile")
     : pile("Sekret", secretContent(session.secrets.bot, false), "", "secret-pile") +
       pile("Odrzucone", discardContent(session, "bot"), "", "discard-pile") +
       pile("Ręka bota", cardStack(session.hands.bot, { mini: true }), "", "hand-pile");
