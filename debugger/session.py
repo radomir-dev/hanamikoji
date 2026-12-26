@@ -33,6 +33,7 @@ class DebugSession:
         self.log: list[dict] = []
         self._next_log_id = 1
         self.commands, self.notice = [], None
+        self.decision: dict | None = None
         self._replay_log: deque | None = None
         self._config = {"bot_spec": dict(bot_spec), "cwd": cwd, "hand": list(formatted), "first_player": first_player, "timeout": timeout}
         self.game = DebugGame(first_player=first_player)
@@ -48,6 +49,8 @@ class DebugSession:
             return "error"
         if self.game.winner is not None:
             return "game_over"
+        if self.decision is not None:
+            return "bot_decision"
         kind, seat = self.game.waiting
         if kind == "setup":
             return "setup"
@@ -86,7 +89,7 @@ class DebugSession:
 
     def snapshot(self) -> dict:
         data = build_snapshot(self.game, bot=self._bot_info(), phase=self.phase, log=self.log, error=self.error, timeout=self.timeout)
-        return {**data, "notice": self.notice, "can_undo": bool(self.commands), "state": self.state_token()}
+        return {**data, "bot_decision": self._decision_payload(), "notice": self.notice, "can_undo": bool(self.commands), "state": self.state_token()}
 
     @classmethod
     def from_state(cls, bot_spec: dict, cwd: str, timeout: float, state: object) -> "DebugSession":
@@ -124,6 +127,11 @@ class DebugSession:
         session.error = state.get("error")
         session.bot_version = str(state.get("bot_version", "") or "")
         return session
+    def _decision_payload(self) -> dict | None:
+        if self.decision is None:
+            return None
+        return {key: copy.deepcopy(value) for key, value in self.decision.items() if key != "entry"}
+
     def _record(self, name: str, payload: object) -> None:
         self.commands.append((name, copy.deepcopy(payload)))
         self.notice = None
@@ -218,9 +226,22 @@ class DebugSession:
             return
         action = reply.get("action")
         entry["result"] = action
+        self.decision = {"kind": "action", "action": copy.deepcopy(action), "entry": entry}
+    def confirm_bot_decision(self, _payload: object = None) -> None:
+        decision = self.decision
+        if decision is None:
+            raise CommandError("the bot has no decision to confirm")
+        self._record("confirm", None)
+        self.decision = None
+        entry = decision.get("entry")
         try:
-            self.game.apply_action(BOT, action)
+            if decision["kind"] == "action":
+                self.game.apply_action(BOT, decision["action"])
+            else:
+                self.game.apply_choice(BOT, decision["choice"])
         except IllegalMove as exc:
+            if entry is None:
+                raise CommandError(str(exc)) from exc
             self._record_illegal(entry, exc)
             return
         self._settle()
@@ -239,8 +260,11 @@ class DebugSession:
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("action", action)
-        if self.game.pending is None or trivial_offer_choice(self.game.pending) is not None:
+        if self.game.pending is None:
             self._settle()
+            return
+        if trivial_offer_choice(self.game.pending) is not None:
+            self.decision = {"kind": "choice", "choice": 0, "forced": True, "entry": None}
             return
         offer = offer_payload(self.game.pending)
         entry, reply = self._ask_bot("respond_offer", self.game.view(BOT), offer)
@@ -248,12 +272,7 @@ class DebugSession:
             return
         choice = reply.get("choice")
         entry["result"] = choice
-        try:
-            self.game.apply_choice(BOT, choice)
-        except IllegalMove as exc:
-            self._record_illegal(entry, exc)
-            return
-        self._settle()
+        self.decision = {"kind": "choice", "choice": choice, "forced": False, "entry": entry}
     def submit_choice(self, choice: object) -> None:
         if self.phase != "human_choice":
             raise CommandError("there is no bot offer to answer")

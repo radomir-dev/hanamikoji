@@ -75,7 +75,7 @@ export type DebuggerContext = DebuggerQuery & DebuggerState;
 
 export type ActiveDebuggerContext = DebuggerContext & { session: SessionSnapshot };
 
-export type CommandName = "action" | "draw" | "choice" | "reveal" | "undo" | "calculate";
+export type CommandName = "action" | "draw" | "choice" | "reveal" | "undo" | "calculate" | "confirm";
 
 export interface CommandOptions {
   name: CommandName;

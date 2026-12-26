@@ -153,6 +153,9 @@ const buildSecondaryHandlers = (ctx: DebuggerContext) => ({
   handleCalculateBot: () => {
     void runCommand(ctx, { name: "calculate", body: {}, message: "Bot liczy ruch…" });
   },
+  handleConfirmBotDecision: () => {
+    void runCommand(ctx, { name: "confirm", body: {}, message: "Wykonuję decyzję bota…" });
+  },
   handlePickOffer: (index: number) => {
     pickOffer(ctx, index);
   },

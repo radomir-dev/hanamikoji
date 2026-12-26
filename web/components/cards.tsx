@@ -47,6 +47,7 @@ export const PHASE_LABELS: Record<string, string> = {
   setup: "Nowa runda",
   bot_draw: "Tura bota",
   bot_action: "Bot gotowy",
+  bot_decision: "Decyzja bota",
   human_action: "Tura przeciwnika",
   human_choice: "Odpowiedz na ofertę",
   reveal_secret: "Ujawnij Sekret",

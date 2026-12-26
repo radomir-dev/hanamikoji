@@ -2,7 +2,14 @@ import { ACTIONS, ACTION_ORDER, PHASE_LABELS } from "../components/cards.tsx";
 import type { ActiveDebuggerContext, DebuggerContext } from "./debugger-context.ts";
 import type { ActionName, ActionPayload, BotOption, Card, Phase, SessionSnapshot, UiState } from "./types.ts";
 
-const ACTIVE_PHASES = new Set<Phase>(["bot_draw", "bot_action", "human_action", "human_choice", "reveal_secret"]);
+const ACTIVE_PHASES = new Set<Phase>([
+  "bot_draw",
+  "bot_action",
+  "bot_decision",
+  "human_action",
+  "human_choice",
+  "reveal_secret",
+]);
 
 export const isActionName = (value: string | null): value is ActionName =>
   typeof value === "string" && Object.hasOwn(ACTIONS, value);

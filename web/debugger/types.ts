@@ -6,6 +6,7 @@ export type Phase =
   | "setup"
   | "bot_draw"
   | "bot_action"
+  | "bot_decision"
   | "human_action"
   | "human_choice"
   | "reveal_secret"
@@ -102,6 +103,10 @@ export type LogSummaryEntry =
   | { kind: "choose_action"; result: ActionPayload | null; offer?: Offer | null; error?: string | null }
   | { kind: "respond_offer"; result: number | null; offer?: Offer | null; error?: string | null };
 
+export type BotDecision =
+  | { kind: "action"; action: ActionPayload }
+  | { kind: "choice"; choice: number; forced: boolean };
+
 export interface SessionSnapshot {
   phase: Phase;
   bot: SessionBot;
@@ -123,6 +128,7 @@ export interface SessionSnapshot {
   used: Record<PlayerSide, ActionName[]>;
   available_actions: ActionName[];
   pending: Offer | null;
+  bot_decision: BotDecision | null;
   history: HistoryEntry[];
   winner: number | null;
   log: LogEntry[];
@@ -164,6 +170,7 @@ export interface DebuggerHandlers {
   handleDrawCard: (card: Card) => void;
   handleConfirmDraw: () => void;
   handleCalculateBot: () => void;
+  handleConfirmBotDecision: () => void;
   handlePickOffer: (index: number) => void;
   handleConfirmOffer: () => void;
   handleRevealCard: (card: Card) => void;

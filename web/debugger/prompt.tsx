@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { BotDecisionPrompt } from "./prompt-bot-decision.tsx";
 import { DrawPrompt, OfferPrompt, RevealPrompt } from "./prompt-choice.tsx";
 import { EndPrompt } from "./prompt-end.tsx";
 import { HumanActionPrompt } from "./prompt-human.tsx";
@@ -42,6 +43,7 @@ interface PhaseView {
 const PHASE_VIEWS: Partial<Record<Phase, PhaseView>> = {
   bot_draw: { extraClass: " draw-prompt", View: DrawPrompt },
   bot_action: { extraClass: "", View: BotActionPrompt },
+  bot_decision: { extraClass: "", View: BotDecisionPrompt },
   human_action: { extraClass: " action-prompt", View: HumanActionPrompt },
   human_choice: { extraClass: "", View: OfferPrompt },
   reveal_secret: { extraClass: "", View: RevealPrompt },

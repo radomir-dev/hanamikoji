@@ -73,6 +73,8 @@ class DebuggerState:
                 session.choose_draw(data.get("card"))
             elif name == "calculate":
                 session.calculate_bot_action()
+            elif name == "confirm":
+                session.confirm_bot_decision()
             elif name == "action":
                 session.submit_action(data.get("action"))
             elif name == "choice":
