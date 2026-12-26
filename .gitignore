@@ -10,3 +10,4 @@ node_modules/
 web/dist/
 test-results/
 playwright-report/
+!tournament/results/elo-season/**/results.json
