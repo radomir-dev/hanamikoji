@@ -85,8 +85,9 @@ function renderSeatZone(side, session) {
       pile("Ręka bota", cardStack(session.hands.bot, { mini: true }), "", "hand-pile");
   return `<section class="seat-zone ${side}${active}" aria-label="${name}">` +
     `<div class="seat-identity"><span class="seat-name">${name}</span>` +
+    `<div class="seat-identity-main">` +
     `<div class="seat-score"><strong>${session.score[seat]}</strong><span>pkt</span><em>${session.geishas[seat]} gejsze</em></div>` +
-    `<div class="tokens">${usedActions(side, session.used[side])}</div></div>` +
+    `<div class="tokens">${usedActions(side, session.used[side])}</div></div></div>` +
     `<div class="piles">${piles}</div></section>`;
 }
 
