@@ -33,7 +33,11 @@ export function ReviewerApp() {
   const log = useLogSource(query);
   const upload = useUploadLog(query, log);
 
-  if (log.loading) return <div className="loading">Ładowanie…</div>;
-  if (!log.data) return <UploadScreen loadError={log.loadError} upload={upload} />;
+  if (log.loading) {
+    return <div className="loading">Ładowanie…</div>;
+  }
+  if (!log.data) {
+    return <UploadScreen loadError={log.loadError} upload={upload} />;
+  }
   return <ReviewBoard data={log.data} query={query} upload={upload} />;
 }

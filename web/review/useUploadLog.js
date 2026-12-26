@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import { parseLog, postLog } from "./reviewApi.js";
 
 function applyUpload(query, log, result) {
@@ -28,7 +29,9 @@ async function uploadPayload(ctx, payload) {
 }
 
 async function sendFile(ctx) {
-  if (!ctx.file) return;
+  if (!ctx.file) {
+    return;
+  }
   try {
     await uploadPayload(ctx, parseLog(await ctx.file.text()));
   } catch (error) {

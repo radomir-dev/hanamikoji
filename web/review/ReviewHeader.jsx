@@ -1,7 +1,9 @@
 import { UploadPanel } from "./ReviewUpload.jsx";
 
 function UploadDrawer({ upload }) {
-  if (!upload.open) return null;
+  if (!upload.open) {
+    return null;
+  }
   return (
     <div className="upload-drawer">
       <UploadPanel

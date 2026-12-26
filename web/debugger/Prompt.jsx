@@ -49,13 +49,17 @@ const PHASE_VIEWS = {
 
 function promptBody(session, ui, handlers) {
   const entry = PHASE_VIEWS[session.phase];
-  if (!entry) return { content: <NewRoundPrompt />, extraClass: "" };
-  const View = entry.View;
+  if (!entry) {
+    return { content: <NewRoundPrompt />, extraClass: "" };
+  }
+  const { View } = entry;
   return { content: <View session={session} ui={ui} handlers={handlers} />, extraClass: entry.extraClass };
 }
 
 export function Prompt({ session, ui, handlers }) {
-  if (ui.busy) return <BusyPrompt text={ui.busyText} />;
+  if (ui.busy) {
+    return <BusyPrompt text={ui.busyText} />;
+  }
   const { content, extraClass } = promptBody(session, ui, handlers);
   return (
     <section className={`prompt${extraClass}`}>

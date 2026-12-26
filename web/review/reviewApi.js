@@ -1,10 +1,12 @@
 export function parseLog(text) {
   const trimmed = text.trim();
-  if (!trimmed) throw new Error("Pusta treść — wybierz plik albo wklej JSON.");
+  if (!trimmed) {
+    throw new Error("Pusta treść — wybierz plik albo wklej JSON.");
+  }
   try {
     return JSON.parse(trimmed);
   } catch (error) {
-    throw new Error(`Nieprawidłowy JSON: ${error.message}`);
+    throw new Error(`Nieprawidłowy JSON: ${error.message}`, { cause: error });
   }
 }
 
@@ -20,6 +22,8 @@ export async function postLog(payload) {
   } catch {
     throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
   }
-  if (!response.ok) throw new Error(data.error || `Błąd serwera (${response.status})`);
+  if (!response.ok) {
+    throw new Error(data.error || `Błąd serwera (${response.status})`);
+  }
   return data;
 }

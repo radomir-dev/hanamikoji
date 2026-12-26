@@ -1,12 +1,18 @@
 function winnerTitle(winner) {
-  if (winner === -1) return "Remis";
+  if (winner === -1) {
+    return "Remis";
+  }
   return winner === 0 ? "Wygrywa przeciwnik" : "Wygrywa bot";
 }
 
 function winnerDetail(session) {
-  const winner = session.winner;
-  if (winner === -1) return "Nikt nie zdobył przewagi.";
-  if (winner === 0) return "Przeciwnik zdobywa wymaganą przewagę.";
+  const { winner } = session;
+  if (winner === -1) {
+    return "Nikt nie zdobył przewagi.";
+  }
+  if (winner === 0) {
+    return "Przeciwnik zdobywa wymaganą przewagę.";
+  }
   return `${session.bot.name} zdobywa wymaganą przewagę.`;
 }
 
@@ -26,7 +32,9 @@ function ErrorPrompt({ session, handlers }) {
 }
 
 export function EndPrompt({ session, handlers }) {
-  if (session.phase === "error") return <ErrorPrompt session={session} handlers={handlers} />;
+  if (session.phase === "error") {
+    return <ErrorPrompt session={session} handlers={handlers} />;
+  }
   return (
     <>
       <h2>Koniec gry — {winnerTitle(session.winner)}</h2>

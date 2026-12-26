@@ -41,7 +41,7 @@ function BoxRow({ box, card, info }) {
 }
 
 export function BoxPanel({ session }) {
-  const box = session.box;
+  const { box } = session;
   return (
     <section className="side-section" aria-label="Spalona" hidden>
       <div className="section-title">

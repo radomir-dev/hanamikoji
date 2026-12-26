@@ -1,7 +1,7 @@
-import { Evaluation, Knowledge, StepList } from "./ReviewPanels.jsx";
 import { ReviewHeader } from "./ReviewHeader.jsx";
-import { StepCard } from "./StepCard.jsx";
+import { Evaluation, Knowledge, StepList } from "./ReviewPanels.jsx";
 import { TableScene } from "./ReviewTable.jsx";
+import { StepCard } from "./StepCard.jsx";
 import { useReviewContext } from "./useReviewContext.js";
 
 function decisionFor(data, stepIndex) {

@@ -10,7 +10,9 @@ const GROUP_LABELS = {
 function HiddenChip({ card, group }) {
   const expected = group.expected[card];
   const probability = group.probabilities[card];
-  if (!expected) return null;
+  if (!expected) {
+    return null;
+  }
   const value = group.capacity === 1 ? `${Math.round(probability * 100)}%` : expected.toFixed(1);
   const title =
     `${cardName(card)}: ${(probability * 100).toFixed(1)}% szansy na choć jedną kartę ` +
@@ -44,8 +46,10 @@ function HiddenGroup({ group }) {
 }
 
 export function HiddenPanel({ session }) {
-  const hidden = session.hidden;
-  if (!hidden) return null;
+  const { hidden } = session;
+  if (!hidden) {
+    return null;
+  }
   return (
     <section className="side-section hidden-section">
       <div className="section-title">

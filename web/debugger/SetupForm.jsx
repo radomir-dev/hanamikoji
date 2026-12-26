@@ -9,7 +9,9 @@ function HandSlots({ hand, onRemove }) {
   return (
     <div className="hand-slots">
       {Array.from({ length: 6 }, (_, index) => {
-        if (index >= hand.length) return <span key={index} className="slot empty-slot" aria-hidden="true" />;
+        if (index >= hand.length) {
+          return <span key={index} className="slot empty-slot" aria-hidden="true" />;
+        }
         const info = CARD_INFO[hand[index]];
         return (
           <button

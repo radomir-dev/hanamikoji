@@ -8,11 +8,16 @@ const VERDICTS = {
 };
 
 function actionLabel(action, data) {
-  const cards = data.cards;
-  if (action.action === "secret") return `Sekret: ${cardName(action.card, cards)}`;
-  if (action.action === "trade_off")
+  const { cards } = data;
+  if (action.action === "secret") {
+    return `Sekret: ${cardName(action.card, cards)}`;
+  }
+  if (action.action === "trade_off") {
     return `Eliminacja: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
-  if (action.action === "gift") return `Kompromis: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
+  }
+  if (action.action === "gift") {
+    return `Kompromis: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
+  }
   const groups = action.groups
     .map((group) => `[${group.map((card) => cardName(card, cards)).join(", ")}]`)
     .join(" albo ");
@@ -20,7 +25,9 @@ function actionLabel(action, data) {
 }
 
 function moveLabel(move, data) {
-  if (move.action) return actionLabel(move.action, data);
+  if (move.action) {
+    return actionLabel(move.action, data);
+  }
   const cards = (move.cards || []).map((card) => cardName(card, data.cards)).join(", ");
   return `wybór ${Number(move.choice) + 1}: ${cards}`;
 }
@@ -90,7 +97,9 @@ function EvalTop({ decision, data, top }) {
 }
 
 export function Evaluation({ decision, data }) {
-  if (!decision) return null;
+  if (!decision) {
+    return null;
+  }
   const verdict = VERDICTS[decision.verdict] || decision.verdict;
   const top = (decision.top || []).slice(0, 5);
   return (
@@ -146,17 +155,19 @@ function PlayerKnowledge({ projected, selection, data, names }) {
 }
 
 export function Knowledge({ projected, selection, data, names }) {
-  if (projected.truth) return <TruthKnowledge />;
+  if (projected.truth) {
+    return <TruthKnowledge />;
+  }
   return <PlayerKnowledge projected={projected} selection={selection} data={data} names={names} />;
 }
 
 export function StepList({ data, names, index, onStep }) {
   const rounds = [];
   for (const step of data.steps) {
-    if (!rounds.length || rounds[rounds.length - 1].number !== step.round) {
+    if (!rounds.length || rounds.at(-1).number !== step.round) {
       rounds.push({ number: step.round, steps: [] });
     }
-    rounds[rounds.length - 1].steps.push(step);
+    rounds.at(-1).steps.push(step);
   }
   return (
     <div className="step-list">

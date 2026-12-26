@@ -12,7 +12,9 @@ function geishaFlag(info, g, end = false) {
 }
 
 function PublicStack({ count, card, cards }) {
-  if (!count) return <span className="empty">—</span>;
+  if (!count) {
+    return <span className="empty">—</span>;
+  }
   return (
     <span className="public-pile" data-count={count}>
       {Array.from({ length: count }, (_, index) => (
@@ -83,8 +85,12 @@ function Board({ projected, data, heroSeat, opponentSeat, names }) {
 }
 
 function secretValue(value, cards) {
-  if (value === "?") return <span className="unknown-pill">nieznany</span>;
-  if (value === null || value === undefined) return <span className="empty">—</span>;
+  if (value === "?") {
+    return <span className="unknown-pill">nieznany</span>;
+  }
+  if (value === null || value === undefined) {
+    return <span className="empty">—</span>;
+  }
   return <CardFace card={value} cards={cards} mini />;
 }
 
@@ -110,13 +116,19 @@ function usedTiles(used, actions, player) {
 }
 
 function handContent(own, data) {
-  if (own.seenHand) return <CardStack cards={own.hand} cardsInfo={data.cards} />;
+  if (own.seenHand) {
+    return <CardStack cards={own.hand} cardsInfo={data.cards} />;
+  }
   return <span className="unknown-pill">{own.handCount} kart</span>;
 }
 
 function discardsContent(own, data) {
-  if (own.seenDiscards) return <CardStack cards={own.discards} cardsInfo={data.cards} />;
-  if (own.hiddenDiscards) return <span className="unknown-pill">{own.hiddenDiscards} nieznane karty</span>;
+  if (own.seenDiscards) {
+    return <CardStack cards={own.discards} cardsInfo={data.cards} />;
+  }
+  if (own.hiddenDiscards) {
+    return <span className="unknown-pill">{own.hiddenDiscards} nieznane karty</span>;
+  }
   return <span className="empty">—</span>;
 }
 

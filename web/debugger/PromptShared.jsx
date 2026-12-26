@@ -11,7 +11,9 @@ export function PoolCard({ card, badge, disabled, title, onClick }) {
 
 export function RemoveSlots({ cards, slots, offset, onRemove }) {
   return Array.from({ length: slots }, (_, index) => {
-    if (index >= cards.length) return <span key={index} className="slot empty-slot" aria-hidden="true" />;
+    if (index >= cards.length) {
+      return <span key={index} className="slot empty-slot" aria-hidden="true" />;
+    }
     return (
       <button
         key={index}

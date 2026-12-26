@@ -35,9 +35,15 @@ function truthProjection(truth) {
 }
 
 function secretFor(seat, own, view) {
-  if (own) return view.secret;
-  if (view.secrets_revealed) return (view.revealed_secrets || [])[seat] ?? null;
-  if (view.opponent_hidden.secret) return "?";
+  if (own) {
+    return view.secret;
+  }
+  if (view.secrets_revealed) {
+    return (view.revealed_secrets || [])[seat] ?? null;
+  }
+  if (view.opponent_hidden.secret) {
+    return "?";
+  }
   return null;
 }
 
@@ -78,7 +84,9 @@ function viewProjection(view, selectedSeat) {
 
 export function project(step, mode, selection, data) {
   const snapshot = mode === "before" && step.before ? step.before : step.after;
-  if (selection === "truth") return truthProjection(snapshot.truth);
+  if (selection === "truth") {
+    return truthProjection(snapshot.truth);
+  }
   const selectedSeat = data.players.findIndex((player) => player.id === selection);
   return viewProjection(snapshot.views[selection], selectedSeat);
 }

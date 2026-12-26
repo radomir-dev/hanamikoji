@@ -6,7 +6,9 @@ const GIFT_TITLE = "Bot oferuje Kompromis - Co wybiera przeciwnik?";
 const COMPETITION_TITLE = "Bot oferuje Podwójny Podarunek - co wybiera przeciwnik?";
 
 function DrawCard({ card, count, picked, onDrawCard }) {
-  if (count === 0) return null;
+  if (count === 0) {
+    return null;
+  }
   const selected = picked === card;
   return (
     <button
@@ -60,7 +62,7 @@ export function RevealPrompt({ session, handlers }) {
               title={`Ujawnij jako Sekret: ${cardName(card)}`}
               onClick={() => handlers.onRevealCard(card)}
             />
-          ) : null,
+          ) : null
         )}
       </div>
     </>
@@ -102,7 +104,7 @@ function OfferGroupButton({ group, index, choice, onPick }) {
 }
 
 export function OfferPrompt({ session, ui, handlers }) {
-  const pending = session.pending;
+  const { pending } = session;
   const choice = Number.isInteger(ui.offerChoice) ? ui.offerChoice : null;
   const isGift = pending.kind === "gift";
   const title = isGift ? GIFT_TITLE : COMPETITION_TITLE;

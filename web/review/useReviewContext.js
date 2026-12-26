@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+
 import { describeStep } from "./labels.js";
 import { defaultMode, namesFor, project } from "./model.js";
 import { useStepNavigation } from "./useReviewNavigation.js";
@@ -9,7 +10,9 @@ function selectionFor(data, view) {
 }
 
 function resolveMode(modeParam, step) {
-  if (modeParam === "before" || modeParam === "after") return modeParam;
+  if (modeParam === "before" || modeParam === "after") {
+    return modeParam;
+  }
   return step ? defaultMode(step) : "after";
 }
 
@@ -19,7 +22,9 @@ function appliedModeFor(modeParam, step) {
 }
 
 function seatIndexFor(data, playerId) {
-  if (!playerId) return -1;
+  if (!playerId) {
+    return -1;
+  }
   return data.players.findIndex((player) => player.id === playerId);
 }
 

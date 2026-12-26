@@ -1,29 +1,43 @@
 import { useEffect } from "react";
+
 import { api } from "./debuggerApi.js";
 import { findFallbackBot, syncOfferAndDraw, syncPhaseSelection, syncSetupFromSnapshot } from "./debuggerHelpers.js";
 
 function applyBotFallback(list, opts) {
-  if (opts.botParam) return;
+  if (opts.botParam) {
+    return;
+  }
   const fallback = findFallbackBot(list);
-  if (fallback) opts.setBotParam(fallback, { history: "replace" });
+  if (fallback) {
+    opts.setBotParam(fallback, { history: "replace" });
+  }
 }
 
 async function restoreInitial(opts) {
   opts.restoringRef.current = opts.token;
   const data = await api("/api/session/restore", { method: "POST", body: { state: opts.token } });
-  if (opts.isCancelled()) return;
+  if (opts.isCancelled()) {
+    return;
+  }
   opts.setSession(data.session);
   syncSetupFromSnapshot(data.session, opts);
 }
 
 function handleInitialError(error, opts) {
-  if (opts.isCancelled()) return;
-  if (opts.token) opts.setFatalError(error.message);
-  else opts.setFormError(error.message);
+  if (opts.isCancelled()) {
+    return;
+  }
+  if (opts.token) {
+    opts.setFatalError(error.message);
+  } else {
+    opts.setFormError(error.message);
+  }
 }
 
 function finishInitial(opts) {
-  if (opts.isCancelled()) return;
+  if (opts.isCancelled()) {
+    return;
+  }
   opts.setBotsLoaded(true);
   opts.restoringRef.current = null;
 }
@@ -31,12 +45,16 @@ function finishInitial(opts) {
 async function loadInitial(opts) {
   try {
     const data = await api("/api/bots");
-    if (opts.isCancelled()) return;
+    if (opts.isCancelled()) {
+      return;
+    }
     const list = data.bots;
     opts.setBots(list);
     opts.setBotsLoaded(true);
     applyBotFallback(list, opts);
-    if (opts.token) await restoreInitial(opts);
+    if (opts.token) {
+      await restoreInitial(opts);
+    }
   } catch (error) {
     handleInitialError(error, opts);
   } finally {
@@ -86,8 +104,12 @@ export function useTokenRestoreEffect(opts) {
       opts.setFatalError("");
       return;
     }
-    if (session && token === session.state) return;
-    if (restoringRef.current === token) return;
+    if (session && token === session.state) {
+      return;
+    }
+    if (restoringRef.current === token) {
+      return;
+    }
     restoreSessionToken(token, opts);
   }, [token, session]);
 }
@@ -95,7 +117,9 @@ export function useTokenRestoreEffect(opts) {
 export function useParamSyncEffect(ctx) {
   const { session, actionParam, cardsParam, offerParam, drawParam } = ctx;
   useEffect(() => {
-    if (!session) return;
+    if (!session) {
+      return;
+    }
     syncPhaseSelection(ctx);
     syncOfferAndDraw(ctx);
   }, [session?.state, actionParam, cardsParam, offerParam, drawParam]);

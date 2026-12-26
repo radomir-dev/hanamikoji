@@ -8,7 +8,7 @@ function UsedActions({ side, used }) {
   return ACTION_ORDER.map((name, index) => {
     const done = used.includes(name);
     const tileAction = name === "trade_off" ? "discard" : name;
-    const label = ACTIONS[name].label;
+    const { label } = ACTIONS[name];
     return (
       <span
         key={name}
@@ -27,7 +27,9 @@ function UsedActions({ side, used }) {
 }
 
 function Stack({ card, count }) {
-  if (count === 0) return <span className="empty">—</span>;
+  if (count === 0) {
+    return <span className="empty">—</span>;
+  }
   return (
     <span className="stacked-pile" data-count={count}>
       {Array.from({ length: count }, (_, index) => (
@@ -87,20 +89,32 @@ function UnknownCards({ count }) {
 }
 
 function SecretContent({ card, unknown }) {
-  if (card !== null && card !== undefined) return <CardFace card={card} mini />;
-  if (unknown) return <UnknownCards count={1} />;
+  if (card !== null && card !== undefined) {
+    return <CardFace card={card} mini />;
+  }
+  if (unknown) {
+    return <UnknownCards count={1} />;
+  }
   return <span className="empty">—</span>;
 }
 
 function DiscardContent({ session, side }) {
-  if (session.discards[side].length) return <CardStack cards={session.discards[side]} mini />;
-  if (side === "human" && session.unknown.trade_off > 0) return <UnknownCards count={session.unknown.trade_off} />;
+  if (session.discards[side].length) {
+    return <CardStack cards={session.discards[side]} mini />;
+  }
+  if (side === "human" && session.unknown.trade_off > 0) {
+    return <UnknownCards count={session.unknown.trade_off} />;
+  }
   return <span className="empty">—</span>;
 }
 
 function cardCountLabel(count) {
-  if (count === 1) return "1 karta";
-  if (count >= 2 && count <= 4) return `${count} karty`;
+  if (count === 1) {
+    return "1 karta";
+  }
+  if (count >= 2 && count <= 4) {
+    return `${count} karty`;
+  }
   return `${count} kart`;
 }
 

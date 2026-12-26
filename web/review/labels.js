@@ -13,7 +13,9 @@ function cardList(cards, name) {
 }
 
 function actionText(action, knows, name) {
-  if (action.action === "gift") return `Kompromis: ${cardList(action.cards, name)}.`;
+  if (action.action === "gift") {
+    return `Kompromis: ${cardList(action.cards, name)}.`;
+  }
   if (action.action === "competition") {
     const groups = action.groups.map((group) => `[${cardList(group, name)}]`).join(" albo ");
     return `Podwójny Podarunek: ${groups}.`;

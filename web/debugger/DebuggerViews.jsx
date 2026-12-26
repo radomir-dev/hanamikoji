@@ -1,6 +1,6 @@
-import { SetupForm } from "./SetupForm.jsx";
 import { TableScene } from "./GameTable.jsx";
 import { Prompt } from "./Prompt.jsx";
+import { SetupForm } from "./SetupForm.jsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./SidePanels.jsx";
 
 export function FatalErrorScreen({ fatalError, onNewGame }) {
@@ -44,7 +44,7 @@ export function SetupScreen({ ctx, actions }) {
 }
 
 function RoundSetupModal({ ctx, actions }) {
-  const session = ctx.session;
+  const { session } = ctx;
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true">
@@ -117,8 +117,8 @@ function SideColumn({ session }) {
 }
 
 export function GameScreen({ ctx, status, ui, actions }) {
-  const session = ctx.session;
-  const phase = session.phase;
+  const { session } = ctx;
+  const { phase } = session;
   return (
     <div className="game-shell">
       <GameTopbar session={session} phase={phase} status={status} busy={ctx.busy} handlers={actions.handlers} />

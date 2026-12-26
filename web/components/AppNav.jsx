@@ -1,5 +1,7 @@
 function onLinkClick(event, path, onNavigate) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+    return;
+  }
   event.preventDefault();
   onNavigate(path);
 }

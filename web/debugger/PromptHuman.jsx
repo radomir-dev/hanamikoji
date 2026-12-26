@@ -4,7 +4,9 @@ import { PoolCard, RemoveSlots } from "./PromptShared.jsx";
 
 function resolveAction(session, ui) {
   const allowed = session.available_actions;
-  if (ACTIONS[ui.selectedAction] && allowed.includes(ui.selectedAction)) return ui.selectedAction;
+  if (ACTIONS[ui.selectedAction] && allowed.includes(ui.selectedAction)) {
+    return ui.selectedAction;
+  }
   return ACTION_ORDER.find((name) => allowed.includes(name)) || null;
 }
 
@@ -105,7 +107,9 @@ function ActionPool({ counts, selected, needs, onAddCard }) {
   return (
     <div className="pool-grid">
       {counts.map((count, card) => {
-        if (count === 0) return null;
+        if (count === 0) {
+          return null;
+        }
         const left = count - picked[card];
         const disabled = left <= 0 || selected.length >= needs;
         return (
@@ -138,9 +142,11 @@ function ActionButtons({ actionName, ready, selectedCount, handlers }) {
 
 export function HumanActionPrompt({ session, ui, handlers }) {
   const actionName = resolveAction(session, ui);
-  if (!actionName) return <NoActionsLeft />;
+  if (!actionName) {
+    return <NoActionsLeft />;
+  }
   const selected = ui.selectedCards;
-  const needs = ACTIONS[actionName].needs;
+  const { needs } = ACTIONS[actionName];
   const counts = countCards(session.hands.human);
   const ready = isReady(actionName, selected, needs);
   return (

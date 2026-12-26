@@ -1,96 +1,18 @@
 import { ACTIONS, CARD_COUNTS } from "../components/cards.jsx";
-import { api, parseCards, parseHand } from "./debuggerApi.js";
-import { actionPayload, isActivePhase, resolveAction } from "./debuggerHelpers.js";
+import { parseCards, parseHand } from "./debuggerApi.js";
+import { newGame, runCommand, startGame } from "./debuggerCommands.js";
+import { actionPayload, resolveAction } from "./debuggerHelpers.js";
 
-export function applySnapshot(ctx, snap, history = "push") {
-  const { setSession, setToken, setBotParam, setFirstParam, setActionError, setFormError } = ctx;
-  setSession(snap);
-  setToken(snap.state, { history });
-  if (snap.bot?.name) setBotParam(snap.bot.name, { history: "replace" });
-  setFirstParam(snap.first_player, { history: "replace" });
-  setActionError("");
-  setFormError("");
-}
-
-function clearSelectionParams(ctx) {
-  ctx.setActionParam(null, { history: "replace" });
-  ctx.setCardsParam("", { history: "replace" });
-  ctx.setOfferParam(null, { history: "replace" });
-  ctx.setDrawParam(null, { history: "replace" });
-}
-
-export async function runCommand(ctx, options) {
-  const { name, body, message, clearSelection = false, history = "push" } = options;
-  if (ctx.busy || !ctx.session) return;
-  ctx.setBusy(true);
-  ctx.setBusyText(message);
-  ctx.setActionError("");
-  try {
-    const data = await api(`/api/session/${name}`, { method: "POST", body });
-    if (clearSelection) clearSelectionParams(ctx);
-    applySnapshot(ctx, data.session, history);
-  } catch (error) {
-    ctx.setActionError(error.message);
-  } finally {
-    ctx.setBusy(false);
-    ctx.setBusyText("");
-  }
-}
-
-async function startRequest(ctx, session) {
-  if (session) {
-    return api("/api/session/hand", { method: "POST", body: { cards: ctx.setupHand } });
-  }
-  return api("/api/session", {
-    method: "POST",
-    body: { bot: ctx.effectiveBot, hand: ctx.setupHand, first_player: ctx.firstParam },
-  });
-}
-
-export async function startGame(ctx) {
-  const { busy, setupHand, effectiveBot, session } = ctx;
-  if (busy) return;
-  if (setupHand.length !== 6 || !effectiveBot) {
-    ctx.setFormError("Wybierz bota i dokładnie 6 kart.");
-    return;
-  }
-  ctx.setBusy(true);
-  ctx.setBusyText(session ? "Zaczynam rundę…" : "Uruchamiam bota…");
-  ctx.setFormError("");
-  try {
-    const data = await startRequest(ctx, session);
-    ctx.setSetupHandParam("", { history: "replace" });
-    applySnapshot(ctx, data.session);
-  } catch (error) {
-    ctx.setFormError(error.message);
-  } finally {
-    ctx.setBusy(false);
-    ctx.setBusyText("");
-  }
-}
-
-export async function newGame(ctx) {
-  const { busy, session } = ctx;
-  if (busy) return;
-  if (isActivePhase(session?.phase) && !window.confirm("Porzucić trwającą partię i ustawić nową?")) return;
-  ctx.setBusy(true);
-  try {
-    await api("/api/session", { method: "DELETE" });
-  } catch {
-    /* ignore */
-  }
-  ctx.setBusy(false);
-  ctx.setSession(null);
-  ctx.setFatalError("");
-  clearSelectionParams(ctx);
-  ctx.setToken(null, { history: "push" });
-  ctx.setSetupHandParam("", { history: "replace" });
-}
+export { applySnapshot, newGame, runCommand, startGame } from "./debuggerCommands.js";
 
 function appendHandCard(value, card) {
   const hand = parseHand(value);
-  if (hand.length >= 6) return value;
-  if (hand.filter((c) => c === card).length >= CARD_COUNTS[card]) return value;
+  if (hand.length >= 6) {
+    return value;
+  }
+  if (hand.filter((c) => c === card).length >= CARD_COUNTS[card]) {
+    return value;
+  }
   return [...hand, card].join("");
 }
 
@@ -112,7 +34,9 @@ export function removeHandCard(ctx, index) {
 
 export function pickAction(ctx, name) {
   const { session } = ctx;
-  if (!session || session.phase !== "human_action" || !session.available_actions.includes(name)) return;
+  if (!session || session.phase !== "human_action" || !session.available_actions.includes(name)) {
+    return;
+  }
   ctx.setActionParam(name, { history: "replace" });
   ctx.setCardsParam("", { history: "replace" });
   ctx.setActionError("");
@@ -121,15 +45,21 @@ export function pickAction(ctx, name) {
 function appendSelectedCard(value, card, options) {
   const cards = parseCards(value);
   const picked = cards.filter((c) => c === card).length;
-  if (cards.length >= ACTIONS[options.name].needs || picked >= options.inPool) return value;
+  if (cards.length >= ACTIONS[options.name].needs || picked >= options.inPool) {
+    return value;
+  }
   return [...cards, card].join(",");
 }
 
 export function addCard(ctx, card) {
   const { session } = ctx;
-  if (!session || session.phase !== "human_action") return;
+  if (!session || session.phase !== "human_action") {
+    return;
+  }
   const name = resolveAction(session, ctx.actionParam);
-  if (!ACTIONS[name]) return;
+  if (!ACTIONS[name]) {
+    return;
+  }
   const inPool = session.hands.human.filter((c) => c === card).length;
   ctx.setCardsParam((value) => appendSelectedCard(value, card, { name, inPool }), { history: "replace" });
   ctx.setActionError("");
@@ -148,9 +78,13 @@ export function removeSelected(ctx, index) {
 export function submitAction(ctx) {
   const { session, actionParam, selectedCards } = ctx;
   const name = resolveAction(session, actionParam);
-  if (!session || session.phase !== "human_action" || !name) return;
+  if (!session || session.phase !== "human_action" || !name) {
+    return;
+  }
   const action = actionPayload(name, selectedCards);
-  if (!action) return;
+  if (!action) {
+    return;
+  }
   const direct = name === "secret" || name === "trade_off";
   runCommand(ctx, {
     name: "action",

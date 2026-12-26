@@ -1,8 +1,10 @@
-import { useEffect } from "react";
 import { parseAsString, useQueryState } from "nuqs";
+import { useEffect } from "react";
 
 function applyTheme(theme) {
-  if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+  if (theme === "dark" || theme === "light") {
+    document.documentElement.dataset.theme = theme;
+  }
 }
 
 function storedTheme() {
@@ -14,7 +16,9 @@ function storedTheme() {
 }
 
 export function resolveTheme(param) {
-  if (param === "dark" || param === "light") return param;
+  if (param === "dark" || param === "light") {
+    return param;
+  }
   const stored = storedTheme();
   return stored === "dark" || stored === "light" ? stored : "light";
 }

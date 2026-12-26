@@ -40,8 +40,12 @@ function CompetitionOffer({ offerer, pending, data }) {
 }
 
 export function PendingOffer({ pending, data, names }) {
-  if (!pending) return null;
+  if (!pending) {
+    return null;
+  }
   const offerer = names[pending.offerer] || pending.offerer;
-  if (pending.kind === "gift") return <GiftOffer offerer={offerer} pending={pending} data={data} />;
+  if (pending.kind === "gift") {
+    return <GiftOffer offerer={offerer} pending={pending} data={data} />;
+  }
   return <CompetitionOffer offerer={offerer} pending={pending} data={data} />;
 }

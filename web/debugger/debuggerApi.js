@@ -4,15 +4,21 @@ export function parseHand(value) {
   const cards = [];
   for (const ch of value || "") {
     const card = Number(ch);
-    if (!Number.isInteger(card) || card < 0 || card > 6 || cards.length >= 6) continue;
-    if (cards.filter((c) => c === card).length >= CARD_COUNTS[card]) continue;
+    if (!Number.isInteger(card) || card < 0 || card > 6 || cards.length >= 6) {
+      continue;
+    }
+    if (cards.filter((c) => c === card).length >= CARD_COUNTS[card]) {
+      continue;
+    }
     cards.push(card);
   }
   return cards;
 }
 
 export function parseCards(value) {
-  if (!value) return [];
+  if (!value) {
+    return [];
+  }
   return value
     .split(",")
     .map(Number)
@@ -32,6 +38,8 @@ export async function api(path, { method = "GET", body } = {}) {
   } catch {
     throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
   }
-  if (!response.ok) throw new Error(data.error || `Błąd serwera (${response.status})`);
+  if (!response.ok) {
+    throw new Error(data.error || `Błąd serwera (${response.status})`);
+  }
   return data;
 }
