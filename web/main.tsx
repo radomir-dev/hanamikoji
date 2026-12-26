@@ -1,3 +1,4 @@
+import "./tailwind.css";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
