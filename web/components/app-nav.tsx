@@ -1,4 +1,10 @@
-const onLinkClick = (event, path, onNavigate) => {
+import type { MouseEvent } from "react";
+
+import type { RoutePath } from "./routing.ts";
+
+type Navigate = (path: RoutePath) => void;
+
+const onLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, onNavigate: Navigate): void => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
     return;
   }
@@ -6,12 +12,14 @@ const onLinkClick = (event, path, onNavigate) => {
   onNavigate(path);
 };
 
-const BrandLink = ({ onNavigate }) => (
+const BrandLink = ({ onNavigate }: { onNavigate: Navigate }) => (
   <a
     className="app-brand"
     href="/debugger"
     data-route="debugger"
-    onClick={(event) => onLinkClick(event, "/debugger", onNavigate)}
+    onClick={(event) => {
+      onLinkClick(event, "/debugger", onNavigate);
+    }}
   >
     <span className="brand-mark">花</span>
     <span>
@@ -21,18 +29,30 @@ const BrandLink = ({ onNavigate }) => (
   </a>
 );
 
-const RouteTabs = ({ onNavigate }) => (
+const RouteTabs = ({ onNavigate }: { onNavigate: Navigate }) => (
   <nav className="app-tabs" aria-label="Narzędzia">
-    <a href="/debugger" data-route="debugger" onClick={(event) => onLinkClick(event, "/debugger", onNavigate)}>
+    <a
+      href="/debugger"
+      data-route="debugger"
+      onClick={(event) => {
+        onLinkClick(event, "/debugger", onNavigate);
+      }}
+    >
       Debugger
     </a>
-    <a href="/reviewer" data-route="review" onClick={(event) => onLinkClick(event, "/reviewer", onNavigate)}>
+    <a
+      href="/reviewer"
+      data-route="review"
+      onClick={(event) => {
+        onLinkClick(event, "/reviewer", onNavigate);
+      }}
+    >
       Reviewer
     </a>
   </nav>
 );
 
-const ThemeToggle = ({ onToggle }) => (
+const ThemeToggle = ({ onToggle }: { onToggle: () => void }) => (
   <button
     type="button"
     className="ghost theme-toggle"
@@ -45,7 +65,7 @@ const ThemeToggle = ({ onToggle }) => (
   </button>
 );
 
-export const AppNav = ({ onNavigate, onToggleTheme }) => (
+export const AppNav = ({ onNavigate, onToggleTheme }: { onNavigate: Navigate; onToggleTheme: () => void }) => (
   <header className="app-nav">
     <BrandLink onNavigate={onNavigate} />
     <RouteTabs onNavigate={onNavigate} />

@@ -1,6 +1,8 @@
 import { UploadPanel } from "./review-upload.tsx";
+import type { ReviewContext } from "./use-review-context.ts";
+import type { UploadLog } from "./use-upload-log.ts";
 
-const UploadDrawer = ({ upload }) => {
+const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
   if (!upload.open) {
     return null;
   }
@@ -20,7 +22,7 @@ const UploadDrawer = ({ upload }) => {
   );
 };
 
-export const ReviewHeader = ({ review, upload }) => (
+export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
   <>
     <header className="topbar">
       <div className="topbar-info">

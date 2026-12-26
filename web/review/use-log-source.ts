@@ -1,21 +1,30 @@
 import { useEffect, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 
-import { postLog } from "./review-api.ts";
+import { errorMessage, fetchLatestLog, postLog } from "./review-api.ts";
+import type { ReviewData } from "./types.ts";
+import type { ReviewQuery } from "./use-review-query.ts";
 
-const fetchLatestLog = async () => {
-  const response = await fetch("/api/log");
-  if (response.status === 404) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-  return response.json();
-};
+interface LogContext {
+  cancelled: boolean;
+  setData: Dispatch<SetStateAction<ReviewData | null>>;
+  setLoading: Dispatch<SetStateAction<boolean>>;
+  setLoadError: Dispatch<SetStateAction<string>>;
+  query: ReviewQuery;
+}
 
-const loadLinkedLog = async (ctx, logParam, heroParam) => {
+export interface LogSource {
+  data: ReviewData | null;
+  loading: boolean;
+  loadError: string;
+  setData: Dispatch<SetStateAction<ReviewData | null>>;
+  setLoadError: Dispatch<SetStateAction<string>>;
+}
+
+const loadLinkedLog = async (ctx: LogContext, logParam: string, heroParam: string | null): Promise<void> => {
   try {
-    const payload = await postLog({ token: logParam, player: heroParam || undefined });
+    const player = heroParam === null || heroParam === "" ? undefined : heroParam;
+    const payload = await postLog({ token: logParam, player });
     if (ctx.cancelled) {
       return;
     }
@@ -26,12 +35,12 @@ const loadLinkedLog = async (ctx, logParam, heroParam) => {
       return;
     }
     ctx.setData(null);
-    ctx.setLoadError(`Nie udało się odtworzyć logu z linku: ${error.message}`);
+    ctx.setLoadError(`Nie udało się odtworzyć logu z linku: ${errorMessage(error)}`);
     ctx.setLoading(false);
   }
 };
 
-const loadLatestLog = async (ctx) => {
+const loadLatestLog = async (ctx: LogContext): Promise<void> => {
   try {
     const payload = await fetchLatestLog();
     if (ctx.cancelled) {
@@ -39,45 +48,47 @@ const loadLatestLog = async (ctx) => {
     }
     ctx.setData(payload);
     ctx.setLoading(false);
-    if (payload?.source) {
-      ctx.query.setLog(payload.source, { history: "replace" });
-      ctx.query.setHero(payload.hero, { history: "replace" });
+    const source = payload?.source;
+    if (payload !== null && source !== undefined && source !== "") {
+      void ctx.query.setLog(source, { history: "replace" });
+      void ctx.query.setHero(payload.hero, { history: "replace" });
     }
   } catch (error) {
     if (ctx.cancelled) {
       return;
     }
     ctx.setData(null);
-    ctx.setLoadError(`Nie udało się pobrać logu: ${error.message}`);
+    ctx.setLoadError(`Nie udało się pobrać logu: ${errorMessage(error)}`);
     ctx.setLoading(false);
   }
 };
 
-const cleanup = (ctx) => () => {
+const cleanup = (ctx: LogContext) => (): void => {
   ctx.cancelled = true;
 };
 
-export const useLogSource = (query) => {
+export const useLogSource = (query: ReviewQuery): LogSource => {
   const { log: logParam, hero: heroParam } = query;
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<ReviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
-    const ctx = { cancelled: false, setData, setLoading, setLoadError, query };
-    if (logParam) {
-      if (data && data.source === logParam && (!heroParam || data.hero === heroParam)) {
+    const ctx: LogContext = { cancelled: false, setData, setLoading, setLoadError, query };
+    if (logParam !== null && logParam !== "") {
+      const heroMatches = heroParam === null || heroParam === "" || data?.hero === heroParam;
+      if (data?.source === logParam && heroMatches) {
         setLoading(false);
-        return;
+      } else {
+        setLoading(true);
+        setLoadError("");
+        void loadLinkedLog(ctx, logParam, heroParam);
       }
+    } else {
       setLoading(true);
       setLoadError("");
-      loadLinkedLog(ctx, logParam, heroParam);
-      return cleanup(ctx);
+      void loadLatestLog(ctx);
     }
-    setLoading(true);
-    setLoadError("");
-    loadLatestLog(ctx);
     return cleanup(ctx);
   }, [logParam, heroParam]);
 

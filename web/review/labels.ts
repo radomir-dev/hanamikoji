@@ -1,6 +1,7 @@
 import { cardName } from "../components/cards.tsx";
+import type { GameAction, ReviewData, ScoreStep, Selection, Step, StepDescription } from "./types.ts";
 
-export const KIND_LABELS = {
+export const KIND_LABELS: Record<Step["kind"], string> = {
   round_start: "start rundy",
   draw: "dobranie",
   action: "akcja",
@@ -8,9 +9,11 @@ export const KIND_LABELS = {
   score: "rozliczenie",
 };
 
-const cardList = (cards, name) => cards.map(name).join(", ");
+type CardNamer = (card: number | null) => string;
 
-const actionText = (action, knows, name) => {
+const cardList = (cards: number[], name: CardNamer): string => cards.map(name).join(", ");
+
+const actionText = (action: GameAction, knows: boolean, name: CardNamer): string => {
   if (action.action === "gift") {
     return `Kompromis: ${cardList(action.cards, name)}.`;
   }
@@ -24,9 +27,20 @@ const actionText = (action, knows, name) => {
   return knows ? `Eliminacja: ${cardList(action.cards, name)}.` : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
 };
 
-const scoreStep = (step, data, names, name) => {
-  const secrets = step.revealed_secrets || [];
-  const secretText = secrets.map((card, seat) => `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
+const scoreStep = (
+  step: ScoreStep,
+  data: ReviewData,
+  names: Record<string, string>,
+  name: CardNamer
+): StepDescription => {
+  const secrets = step.revealed_secrets ?? [];
+  const secretText = secrets
+    .map((card, seat) => {
+      const player = data.players[seat];
+      const label = player ? names[player.id] : undefined;
+      return `${label}: ${name(card)}`;
+    })
+    .join("; ");
   return {
     title: "Ujawnienie sekretów i rozliczenie rundy",
     detail:
@@ -35,10 +49,27 @@ const scoreStep = (step, data, names, name) => {
   };
 };
 
-export const describeStep = (step, selection, data, names) => {
-  const actor = names[step.actor] || "—";
+const actorNameFor = (step: Step, names: Record<string, string>): string | undefined => {
+  if (step.actor === null || step.actor === "") {
+    return undefined;
+  }
+  return names[step.actor];
+};
+
+const actorLabel = (step: Step, names: Record<string, string>): string => {
+  const actorName = actorNameFor(step, names);
+  return actorName === undefined || actorName === "" ? "—" : actorName;
+};
+
+export const describeStep = (
+  step: Step,
+  selection: Selection,
+  data: ReviewData,
+  names: Record<string, string>
+): StepDescription => {
+  const actor = actorLabel(step, names);
   const knows = selection === "truth" || selection === step.actor;
-  const name = (card) => cardName(card, data.cards);
+  const name: CardNamer = (card) => cardName(card, data.cards);
   if (step.kind === "round_start") {
     return {
       title: `Start rundy ${step.round}`,
@@ -59,7 +90,8 @@ export const describeStep = (step, selection, data, names) => {
   return scoreStep(step, data, names, name);
 };
 
-export const stepLabel = (step, data, names) => {
-  const actor = names[step.actor] ? ` · ${names[step.actor]}` : "";
+export const stepLabel = (step: Step, names: Record<string, string>): string => {
+  const actorName = actorNameFor(step, names);
+  const actor = actorName !== undefined && actorName !== "" ? ` · ${actorName}` : "";
   return `R${step.round} · ${KIND_LABELS[step.kind] || step.kind}${actor}`;
 };

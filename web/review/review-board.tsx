@@ -1,29 +1,35 @@
 import { ReviewHeader } from "./review-header.tsx";
-import { Evaluation, Knowledge, StepList } from "./review-panels.tsx";
+import { Evaluation, Knowledge } from "./review-panels.tsx";
 import { TableScene } from "./review-table.tsx";
 import { StepCard } from "./step-card.tsx";
+import { StepList } from "./step-list.tsx";
+import type { Decision, ReviewData } from "./types.ts";
 import { useReviewContext } from "./use-review-context.ts";
+import type { ReviewContext } from "./use-review-context.ts";
+import type { ReviewQuery } from "./use-review-query.ts";
+import type { UploadLog } from "./use-upload-log.ts";
 
-const decisionFor = (data, stepIndex) => {
-  const decisions = (data.evaluation && data.evaluation.decisions) || [];
-  const evaluations = Object.fromEntries(decisions.map((entry) => [entry.step_index, entry]));
-  return evaluations[stepIndex];
-};
+const decisionFor = (data: ReviewData, stepIndex: number): Decision | undefined =>
+  data.evaluation?.decisions.find((entry) => entry.step_index === stepIndex);
 
-const ReviewInsights = ({ review, data }) => (
+const ReviewInsights = ({ review, data }: { review: ReviewContext; data: ReviewData }) => (
   <>
     <Evaluation decision={decisionFor(data, review.step.index)} data={data} />
     <Knowledge projected={review.projected} selection={review.selection} data={data} names={review.names} />
   </>
 );
 
-const ReviewMain = ({ review, data, query }) => (
+const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: ReviewData; query: ReviewQuery }) => (
   <main>
     <StepCard
       review={review}
       data={data}
-      onSelect={(value) => query.setView(value, { history: "replace" })}
-      onMode={(value) => query.setMode(value, { history: "replace" })}
+      onSelect={(value) => {
+        void query.setView(value, { history: "replace" });
+      }}
+      onMode={(value) => {
+        void query.setMode(value, { history: "replace" });
+      }}
     />
     <TableScene
       projected={review.projected}
@@ -37,7 +43,7 @@ const ReviewMain = ({ review, data, query }) => (
   </main>
 );
 
-export const ReviewBoard = ({ data, query, upload }) => {
+export const ReviewBoard = ({ data, query, upload }: { data: ReviewData; query: ReviewQuery; upload: UploadLog }) => {
   const review = useReviewContext(data, query);
   return (
     <div className="shell">

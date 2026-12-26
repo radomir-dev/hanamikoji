@@ -1,11 +1,38 @@
 import { KIND_LABELS } from "./labels.ts";
+import type { Mode, ReviewData } from "./types.ts";
+import type { ReviewContext } from "./use-review-context.ts";
 
-const viewOptionsFor = (data) => [
+interface ViewOption {
+  value: string;
+  label: string;
+}
+
+interface ViewToggleProps {
+  options: ViewOption[];
+  selection: string;
+  onSelect: (value: string) => void;
+}
+
+interface ModeToggleProps {
+  stateLabel: string;
+  appliedMode: Mode;
+  hasBefore: boolean;
+  onMode: (mode: Mode) => void;
+}
+
+interface StepCardProps {
+  review: ReviewContext;
+  data: ReviewData;
+  onSelect: (value: string) => void;
+  onMode: (mode: Mode) => void;
+}
+
+const viewOptionsFor = (data: ReviewData): ViewOption[] => [
   ...data.players.map((player) => ({ value: player.id, label: player.name })),
   { value: "truth", label: "Pełna prawda" },
 ];
 
-const ViewToggle = ({ options, selection, onSelect }) => (
+const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => (
   <div className="toggle-row">
     <span className="toggle-label">Widok</span>
     <fieldset className="segmented" aria-label="Widok wiedzy">
@@ -16,7 +43,9 @@ const ViewToggle = ({ options, selection, onSelect }) => (
           data-view={option.value}
           className={selection === option.value ? "active" : ""}
           aria-pressed={selection === option.value}
-          onClick={() => onSelect(option.value)}
+          onClick={() => {
+            onSelect(option.value);
+          }}
         >
           {option.label}
         </button>
@@ -25,26 +54,46 @@ const ViewToggle = ({ options, selection, onSelect }) => (
   </div>
 );
 
-const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }) => (
+const ModeButton = ({
+  active,
+  disabled = false,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  label: string;
+  onClick: () => void;
+}) => (
+  <button type="button" className={active ? "active" : ""} disabled={disabled} onClick={onClick}>
+    {label}
+  </button>
+);
+
+const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }: ModeToggleProps) => (
   <div className="toggle-row">
     <span className="toggle-label">{stateLabel}</span>
     <div className="segmented">
-      <button
-        type="button"
-        className={appliedMode === "before" ? "active" : ""}
+      <ModeButton
+        active={appliedMode === "before"}
         disabled={!hasBefore}
-        onClick={() => onMode("before")}
-      >
-        Przed
-      </button>
-      <button type="button" className={appliedMode === "after" ? "active" : ""} onClick={() => onMode("after")}>
-        Po
-      </button>
+        label="Przed"
+        onClick={() => {
+          onMode("before");
+        }}
+      />
+      <ModeButton
+        active={appliedMode === "after"}
+        label="Po"
+        onClick={() => {
+          onMode("after");
+        }}
+      />
     </div>
   </div>
 );
 
-export const StepCard = ({ review, data, onSelect, onMode }) => {
+export const StepCard = ({ review, data, onSelect, onMode }: StepCardProps) => {
   const stateLabel = review.appliedMode === "before" ? "Stan przed krokiem" : "Stan po kroku";
   return (
     <section className="step-card">

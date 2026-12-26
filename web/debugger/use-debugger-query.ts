@@ -1,6 +1,8 @@
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 
-export const useDebuggerQuery = () => {
+import type { DebuggerQuery } from "./debugger-context.ts";
+
+export const useDebuggerQuery = (): DebuggerQuery => {
   const [token, setToken] = useQueryState("h");
   const [botParam, setBotParam] = useQueryState("bot", parseAsString.withDefault(""));
   const [firstParam, setFirstParam] = useQueryState("first", parseAsInteger.withDefault(0));

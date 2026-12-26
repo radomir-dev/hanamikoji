@@ -1,13 +1,17 @@
 import { parseAsString, useQueryState } from "nuqs";
 import { useEffect } from "react";
 
-const applyTheme = (theme) => {
-  if (theme === "dark" || theme === "light") {
+export type Theme = "dark" | "light";
+
+const isTheme = (value: string | null): value is Theme => value === "dark" || value === "light";
+
+const applyTheme = (theme: string | null): void => {
+  if (isTheme(theme)) {
     document.documentElement.dataset.theme = theme;
   }
 };
 
-const storedTheme = () => {
+const storedTheme = (): string | null => {
   try {
     return localStorage.getItem("hanamikoji-theme");
   } catch {
@@ -15,12 +19,12 @@ const storedTheme = () => {
   }
 };
 
-export const resolveTheme = (param) => {
-  if (param === "dark" || param === "light") {
+export const resolveTheme = (param: string | null): Theme => {
+  if (isTheme(param)) {
     return param;
   }
   const stored = storedTheme();
-  return stored === "dark" || stored === "light" ? stored : "light";
+  return isTheme(stored) ? stored : "light";
 };
 
 export const useTheme = () => {
@@ -30,16 +34,16 @@ export const useTheme = () => {
     applyTheme(resolveTheme(themeParam));
   }, [themeParam]);
 
-  const toggle = () => {
-    const next = resolveTheme(themeParam) === "dark" ? "light" : "dark";
+  const handleToggle = (): void => {
+    const next: Theme = resolveTheme(themeParam) === "dark" ? "light" : "dark";
     applyTheme(next);
     try {
       localStorage.setItem("hanamikoji-theme", next);
     } catch {
       /* storage unavailable */
     }
-    setThemeParam(next, { history: "replace" });
+    void setThemeParam(next, { history: "replace" });
   };
 
-  return { themeParam, toggle };
+  return { themeParam, toggle: handleToggle };
 };

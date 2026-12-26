@@ -2,42 +2,83 @@ import { useMemo } from "react";
 
 import { describeStep } from "./labels.ts";
 import { defaultMode, namesFor, project } from "./model.ts";
+import type { Mode, Projection, ReviewData, Selection, Step, StepDescription } from "./types.ts";
 import { useStepNavigation } from "./use-review-navigation.ts";
+import type { ReviewQuery } from "./use-review-query.ts";
 
-const selectionFor = (data, view) => {
-  const valid = view && (view === "truth" || data.players.some((player) => player.id === view));
+export interface ReviewContext {
+  names: Record<string, string>;
+  steps: Step[];
+  index: number;
+  total: number;
+  step: Step;
+  selection: Selection;
+  appliedMode: Mode;
+  heroSeat: number;
+  opponentSeat: number;
+  activeSeat: number;
+  projected: Projection;
+  description: StepDescription;
+  handleGo: (nextIndex: number) => void;
+  handlePrevious: () => void;
+  handleNext: () => void;
+}
+
+const selectionFor = (data: ReviewData, view: string | null): Selection => {
+  if (view === null || view === "") {
+    return data.hero;
+  }
+  const valid = view === "truth" || data.players.some((player) => player.id === view);
   return valid ? view : data.hero;
 };
 
-const resolveMode = (modeParam, step) => {
+const resolveMode = (modeParam: string | null, step: Step): Mode => {
   if (modeParam === "before" || modeParam === "after") {
     return modeParam;
   }
-  return step ? defaultMode(step) : "after";
+  return defaultMode(step);
 };
 
-const appliedModeFor = (modeParam, step) => {
+const appliedModeFor = (modeParam: string | null, step: Step): Mode => {
   const mode = resolveMode(modeParam, step);
   return mode === "before" && step.before ? "before" : "after";
 };
 
-const seatIndexFor = (data, playerId) => {
-  if (!playerId) {
+const seatIndexFor = (data: ReviewData, playerId: string | null): number => {
+  if (playerId === null || playerId === "") {
     return -1;
   }
   return data.players.findIndex((player) => player.id === playerId);
 };
 
-export const useReviewContext = (data, query) => {
-  const names = useMemo(() => namesFor(data), [data]);
-  const steps = data.steps || [];
-  const index = steps.length ? Math.min(Math.max(query.step - 1, 0), steps.length - 1) : 0;
+const requireStep = (steps: Step[], index: number): Step => {
   const step = steps[index];
+  if (!step) {
+    throw new Error("Log nie zawiera kroków.");
+  }
+  return step;
+};
+
+const navigationFor = (handleGo: (nextIndex: number) => void, index: number) => ({
+  handlePrevious: (): void => {
+    handleGo(index - 1);
+  },
+  handleNext: (): void => {
+    handleGo(index + 1);
+  },
+});
+
+export const useReviewContext = (data: ReviewData, query: ReviewQuery): ReviewContext => {
+  const names = useMemo(() => namesFor(data), [data]);
+  const { steps } = data;
+  const index = steps.length ? Math.min(Math.max(query.step - 1, 0), steps.length - 1) : 0;
+  const handleGo = useStepNavigation(query, steps.length, index);
+  const step = requireStep(steps, index);
   const selection = selectionFor(data, query.view);
   const appliedMode = appliedModeFor(query.mode, step);
-  const handleGo = useStepNavigation(query, steps.length, index);
   const heroSeat = seatIndexFor(data, data.hero);
   const activeSeat = seatIndexFor(data, step.actor);
+  const { handlePrevious, handleNext } = navigationFor(handleGo, index);
   return {
     names,
     steps,
@@ -52,7 +93,7 @@ export const useReviewContext = (data, query) => {
     projected: project(step, appliedMode, selection, data),
     description: describeStep(step, selection, data, names),
     handleGo,
-    handlePrevious: () => handleGo(index - 1),
-    handleNext: () => handleGo(index + 1),
+    handlePrevious,
+    handleNext,
   };
 };

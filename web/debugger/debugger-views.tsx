@@ -1,12 +1,14 @@
 import { useState } from "react";
 
+import type { DebuggerContext } from "./debugger-context.ts";
 import { isActivePhase } from "./debugger-helpers.ts";
 import { TableScene } from "./game-table.tsx";
 import { Prompt } from "./prompt.tsx";
 import { SetupForm } from "./setup-form.tsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
+import type { DebuggerActions, DebuggerHandlers, Phase, SessionSnapshot, UiState } from "./types.ts";
 
-export const FatalErrorScreen = ({ fatalError, onNewGame }) => (
+export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string; onNewGame: () => void }) => (
   <div className="setup-shell">
     <section className="setup-card">
       <p className="eyebrow">Głęboki link</p>
@@ -23,7 +25,7 @@ export const FatalErrorScreen = ({ fatalError, onNewGame }) => (
   </div>
 );
 
-export const SetupScreen = ({ ctx, actions }) => (
+export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: DebuggerActions }) => (
   <div className="setup-shell">
     <SetupForm
       setupHand={ctx.setupHand}
@@ -42,31 +44,38 @@ export const SetupScreen = ({ ctx, actions }) => (
   </div>
 );
 
-const RoundSetupModal = ({ ctx, actions }) => {
-  const { session } = ctx;
-  return (
-    <div className="modal-backdrop">
-      <dialog open className="modal" aria-modal="true">
-        <SetupForm
-          setupHand={ctx.setupHand}
-          setupBot={ctx.effectiveBot}
-          bots={ctx.bots}
-          setupFirst={ctx.firstParam}
-          busy={ctx.busy}
-          formError={ctx.formError}
-          nextRound
-          round={session.round}
-          firstPlayer={session.first_player}
-          onAdd={actions.handleAddHandCard}
-          onRemove={actions.handleRemoveHandCard}
-          onStart={actions.handleStartGame}
-        />
-      </dialog>
-    </div>
-  );
-};
+const RoundSetupModal = ({
+  ctx,
+  actions,
+  session,
+}: {
+  ctx: DebuggerContext;
+  actions: DebuggerActions;
+  session: SessionSnapshot;
+}) => (
+  <div className="modal-backdrop">
+    <dialog open className="modal" aria-modal="true">
+      <SetupForm
+        setupHand={ctx.setupHand}
+        setupBot={ctx.effectiveBot}
+        bots={ctx.bots}
+        setupFirst={ctx.firstParam}
+        busy={ctx.busy}
+        formError={ctx.formError}
+        nextRound
+        round={session.round}
+        firstPlayer={session.first_player}
+        onAdd={actions.handleAddHandCard}
+        onRemove={actions.handleRemoveHandCard}
+        onBotChange={actions.handleBotChange}
+        onFirstChange={actions.handleFirstChange}
+        onStart={actions.handleStartGame}
+      />
+    </dialog>
+  </div>
+);
 
-const ConfirmNewGame = ({ onCancel, onConfirm }) => (
+const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => (
   <div className="modal-backdrop">
     <dialog open className="modal confirm-modal" aria-modal="true">
       <h2>Porzucić trwającą partię i ustawić nową?</h2>
@@ -82,7 +91,7 @@ const ConfirmNewGame = ({ onCancel, onConfirm }) => (
   </div>
 );
 
-const useNewGameConfirm = (phase, onNewGame) => {
+const useNewGameConfirm = (phase: Phase, onNewGame: () => void) => {
   const [confirming, setConfirming] = useState(false);
   const handleClick = () => {
     if (isActivePhase(phase)) {
@@ -95,11 +104,21 @@ const useNewGameConfirm = (phase, onNewGame) => {
     setConfirming(false);
     onNewGame();
   };
-  const handleCancel = () => setConfirming(false);
+  const handleCancel = () => {
+    setConfirming(false);
+  };
   return { confirming, handleCancel, handleClick, handleConfirm };
 };
 
-const GameTopbar = ({ session, phase, status, busy, handlers }) => {
+interface GameTopbarProps {
+  session: SessionSnapshot;
+  phase: Phase;
+  status: string;
+  busy: boolean;
+  handlers: DebuggerHandlers;
+}
+
+const GameTopbar = ({ session, phase, status, busy, handlers }: GameTopbarProps) => {
   const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(phase, handlers.handleNewGame);
   return (
     <header className="topbar">
@@ -121,14 +140,22 @@ const GameTopbar = ({ session, phase, status, busy, handlers }) => {
   );
 };
 
-const TableColumn = ({ session, ui, handlers }) => (
+const TableColumn = ({
+  session,
+  ui,
+  handlers,
+}: {
+  session: SessionSnapshot;
+  ui: UiState;
+  handlers: DebuggerHandlers;
+}) => (
   <main className="table-column">
     <TableScene session={session} />
     <Prompt session={session} ui={ui} handlers={handlers} />
   </main>
 );
 
-const SideColumn = ({ session }) => (
+const SideColumn = ({ session }: { session: SessionSnapshot }) => (
   <aside className="side-panel">
     <BoxPanel session={session} />
     <HiddenPanel session={session} />
@@ -144,8 +171,21 @@ const SideColumn = ({ session }) => (
   </aside>
 );
 
-export const GameScreen = ({ ctx, status, ui, actions }) => {
+export const GameScreen = ({
+  ctx,
+  status,
+  ui,
+  actions,
+}: {
+  ctx: DebuggerContext;
+  status: string;
+  ui: UiState;
+  actions: DebuggerActions;
+}) => {
   const { session } = ctx;
+  if (!session) {
+    return null;
+  }
   const { phase } = session;
   return (
     <div className="game-shell">
@@ -154,7 +194,7 @@ export const GameScreen = ({ ctx, status, ui, actions }) => {
         <TableColumn session={session} ui={ui} handlers={actions.handlers} />
         <SideColumn session={session} />
       </div>
-      {phase === "setup" ? <RoundSetupModal ctx={ctx} actions={actions} /> : null}
+      {phase === "setup" ? <RoundSetupModal ctx={ctx} actions={actions} session={session} /> : null}
     </div>
   );
 };

@@ -1,19 +1,24 @@
 import { useEffect } from "react";
 
-import { ROUTES, normalizedPath, rawPath, setViewCss, syncTabs } from "./routing.ts";
+import { ROUTES, isRoutePath, normalizedPath, rawPath, setViewCss, syncTabs } from "./routing.ts";
+import type { RoutePath } from "./routing.ts";
 
-export const usePopstate = (onChange) => {
+export const usePopstate = (onChange: (pathname: RoutePath) => void): void => {
   useEffect(() => {
-    if (!ROUTES[rawPath()]) {
+    if (!isRoutePath(rawPath())) {
       history.replaceState(null, "", `/debugger${window.location.search}`);
     }
-    const onPop = () => onChange(normalizedPath());
+    const onPop = () => {
+      onChange(normalizedPath());
+    };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
   }, []);
 };
 
-export const useRouteView = (pathname) => {
+export const useRouteView = (pathname: RoutePath): void => {
   useEffect(() => {
     const route = ROUTES[pathname];
     setViewCss(route.view);

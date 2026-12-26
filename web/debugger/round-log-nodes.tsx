@@ -1,6 +1,7 @@
 import { CardFace } from "../components/cards.tsx";
+import type { ActionPayload, Card, HistoryEntry, LogSummaryEntry, Offer } from "./types.ts";
 
-const InlineCards = ({ cards }) => (
+const InlineCards = ({ cards }: { cards: (Card | null)[] }) => (
   <span className="card-stack">
     {cards.map((card, index) => (
       <CardFace key={index} card={card} />
@@ -8,19 +9,19 @@ const InlineCards = ({ cards }) => (
   </span>
 );
 
-const SecretNode = ({ card }) => (
+const SecretNode = ({ card }: { card: Card | null }) => (
   <>
     <strong>Sekret</strong> <CardFace card={card} />
   </>
 );
 
-const ClusterNode = ({ label, cards }) => (
+const ClusterNode = ({ label, cards }: { label: string; cards: (Card | null)[] }) => (
   <>
     <strong>{label}</strong> <InlineCards cards={cards} />
   </>
 );
 
-const CompetitionNode = ({ groups }) => (
+const CompetitionNode = ({ groups }: { groups: (Card | null)[][] }) => (
   <>
     <strong>Podwójny Podarunek</strong>{" "}
     {groups.map((group, index) => (
@@ -36,70 +37,73 @@ const CompetitionNode = ({ groups }) => (
   </>
 );
 
-export const ActionNode = ({ action }) => {
-  if (!action || typeof action !== "object") {
-    return <span className="bad">nieprawidłowa akcja</span>;
-  }
-  const name = action.action;
-  const cards = action.cards || [];
+const actionBody = (name: string | undefined, action: ActionPayload) => {
   if (name === "secret") {
-    return <SecretNode card={action.card} />;
+    return <SecretNode card={action.card ?? null} />;
   }
   if (name === "trade_off") {
-    return <ClusterNode label="Eliminacja" cards={cards} />;
+    return <ClusterNode label="Eliminacja" cards={action.cards ?? []} />;
   }
   if (name === "gift") {
-    return <ClusterNode label="Kompromis" cards={cards} />;
+    return <ClusterNode label="Kompromis" cards={action.cards ?? []} />;
   }
   if (name === "competition") {
-    return <CompetitionNode groups={action.groups || []} />;
+    return <CompetitionNode groups={action.groups ?? []} />;
   }
   return <span className="bad">{String(name)}</span>;
 };
 
-export const OfferChoiceNode = ({ offer, choice }) => {
-  if (!offer || !Number.isInteger(choice)) {
+export const ActionNode = ({ action }: { action: ActionPayload | number | null | undefined }) => {
+  if (action === null || action === undefined || typeof action !== "object") {
+    return <span className="bad">nieprawidłowa akcja</span>;
+  }
+  return actionBody(action.action, action);
+};
+
+export const OfferChoiceNode = ({ offer, choice }: { offer?: Offer | null; choice?: number | null }) => {
+  if (offer === null || offer === undefined || typeof choice !== "number" || !Number.isInteger(choice)) {
     return <span className="bad">nieprawidłowy wybór</span>;
   }
   if (offer.kind === "gift") {
-    const card = offer.cards && offer.cards[choice];
+    const card = offer.cards[choice];
     return card === undefined ? <span className="bad">wybór poza zakresem</span> : <CardFace card={card} />;
   }
-  const group = offer.groups && offer.groups[choice];
-  return group ? <InlineCards cards={group} /> : <span className="bad">wybór poza zakresem</span>;
+  const group = offer.groups[choice];
+  return group === undefined ? <span className="bad">wybór poza zakresem</span> : <InlineCards cards={group} />;
 };
 
-export const LogSummaryNode = ({ entry }) => {
-  if (entry.error) {
+export const LogSummaryNode = ({ entry }: { entry: LogSummaryEntry }) => {
+  if (typeof entry.error === "string" && entry.error !== "") {
     return <span className="bad">{entry.error}</span>;
   }
   if (entry.kind === "choose_action") {
     return <ActionNode action={entry.result} />;
   }
-  if (entry.kind === "respond_offer") {
-    const label = entry.offer && entry.offer.kind === "gift" ? "Przyjął" : "Wybrał grupę";
-    return (
-      <>
-        <strong>{label}</strong> <OfferChoiceNode offer={entry.offer} choice={entry.result} />
-      </>
-    );
-  }
-  return null;
+  const isGift = entry.offer?.kind === "gift";
+  return (
+    <>
+      <strong>{isGift ? "Przyjął" : "Wybrał grupę"}</strong>{" "}
+      <OfferChoiceNode offer={entry.offer} choice={entry.result} />
+    </>
+  );
 };
 
-export const historyAction = (entry) => {
+export const historyAction = (entry: HistoryEntry): ActionPayload => {
   if (entry.action === "secret") {
-    return { action: "secret", card: entry.cards[0] };
+    return { action: "secret", card: entry.cards?.[0] ?? null };
   }
   if (entry.action === "competition") {
-    return { action: "competition", groups: entry.groups };
+    return { action: "competition", groups: entry.groups ?? [] };
   }
-  return { action: entry.action, cards: entry.cards };
+  return { action: entry.action, cards: entry.cards ?? [] };
 };
 
-export const offerOf = (entry) => {
-  if (entry.action !== "gift" && entry.action !== "competition") {
-    return null;
+export const offerOf = (entry: HistoryEntry): Offer | null => {
+  if (entry.action === "gift") {
+    return { kind: "gift", cards: entry.cards ?? [] };
   }
-  return { kind: entry.action === "gift" ? "gift" : "competition", cards: entry.cards, groups: entry.groups };
+  if (entry.action === "competition") {
+    return { kind: "competition", groups: entry.groups ?? [] };
+  }
+  return null;
 };

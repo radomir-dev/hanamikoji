@@ -1,8 +1,24 @@
+import type { ReactNode } from "react";
+
 import { ActionNode, LogSummaryNode, OfferChoiceNode, historyAction, offerOf } from "./round-log-nodes.tsx";
+import type { HistoryEntry, LogEntry, Offer, SessionSnapshot } from "./types.ts";
 
-const OWNER_LABEL = { 0: "Przeciwnik", 1: "Bot" };
+const OWNER_LABEL: Record<number, string> = { 0: "Przeciwnik", 1: "Bot" };
 
-const DecisionRow = ({ seat, children, decision = null }) => {
+interface Decisions {
+  botActions: LogEntry[];
+  botResponses: LogEntry[];
+}
+
+const DecisionRow = ({
+  seat,
+  children,
+  decision = null,
+}: {
+  seat: number;
+  children: ReactNode;
+  decision?: LogEntry | null;
+}) => {
   const time =
     decision && decision.latency_ms !== null && decision.latency_ms !== undefined ? (
       <span className="decision-time">{decision.latency_ms} ms</span>
@@ -18,17 +34,17 @@ const DecisionRow = ({ seat, children, decision = null }) => {
   );
 };
 
-const botMoveRow = (key, entry, decision) => (
+const botMoveRow = (key: string, entry: HistoryEntry, decision: LogEntry | null) => (
   <DecisionRow key={key} seat={1} decision={decision}>
     {decision ? <LogSummaryNode entry={decision} /> : <ActionNode action={historyAction(entry)} />}
   </DecisionRow>
 );
 
-const offerChoiceRow = (key, entry, offer) => (
+const offerChoiceRow = (key: string, entry: HistoryEntry, offer: Offer) => (
   <DecisionRow key={key} seat={0}>
     {Number.isInteger(entry.choice) ? (
       <>
-        <span className="choice-label">Wybiera:</span> <OfferChoiceNode offer={offer} choice={entry.choice} />
+        <span className="choice-label">Wybiera:</span> <OfferChoiceNode offer={offer} choice={entry.choice ?? null} />
       </>
     ) : (
       <span className="muted">czeka na wybór</span>
@@ -36,9 +52,9 @@ const offerChoiceRow = (key, entry, offer) => (
   </DecisionRow>
 );
 
-const botSeatRows = (entry, index, decisions) => {
-  const decision = decisions.botActions.shift() || null;
-  const rows = [botMoveRow(`h-${index}-a`, entry, decision)];
+const botSeatRows = (entry: HistoryEntry, index: number, decisions: Decisions) => {
+  const decision = decisions.botActions.shift() ?? null;
+  const rows: ReactNode[] = [botMoveRow(`h-${index}-a`, entry, decision)];
   const offer = offerOf(entry);
   if (offer) {
     rows.push(offerChoiceRow(`h-${index}-b`, entry, offer));
@@ -46,8 +62,8 @@ const botSeatRows = (entry, index, decisions) => {
   return rows;
 };
 
-const botOfferRows = (entry, offer, key, decisions) => {
-  const decision = decisions.botResponses.shift() || null;
+const botOfferRows = (entry: HistoryEntry, offer: Offer, key: string, decisions: Decisions) => {
+  const decision = decisions.botResponses.shift() ?? null;
   if (decision) {
     return (
       <DecisionRow key={key} seat={1} decision={decision}>
@@ -58,7 +74,7 @@ const botOfferRows = (entry, offer, key, decisions) => {
   if (Number.isInteger(entry.choice)) {
     return (
       <DecisionRow key={key} seat={1}>
-        <LogSummaryNode entry={{ kind: "respond_offer", offer, result: entry.choice }} />
+        <LogSummaryNode entry={{ kind: "respond_offer", offer, result: entry.choice ?? null }} />
       </DecisionRow>
     );
   }
@@ -69,8 +85,8 @@ const botOfferRows = (entry, offer, key, decisions) => {
   );
 };
 
-const humanSeatRows = (entry, index, decisions) => {
-  const rows = [
+const humanSeatRows = (entry: HistoryEntry, index: number, decisions: Decisions) => {
+  const rows: ReactNode[] = [
     <DecisionRow key={`h-${index}-a`} seat={0}>
       <ActionNode action={historyAction(entry)} />
     </DecisionRow>,
@@ -82,14 +98,14 @@ const humanSeatRows = (entry, index, decisions) => {
   return rows;
 };
 
-const historyEntryRows = (entry, index, decisions) => {
+const historyEntryRows = (entry: HistoryEntry, index: number, decisions: Decisions): ReactNode[] => {
   if (entry.seat === 1) {
     return botSeatRows(entry, index, decisions);
   }
   return humanSeatRows(entry, index, decisions);
 };
 
-const pendingRows = (rows, decisions) => {
+const pendingRows = (rows: ReactNode[], decisions: Decisions) => {
   for (const decision of [...decisions.botActions, ...decisions.botResponses]) {
     rows.push(
       <DecisionRow key={`d-${rows.length}`} seat={1} decision={decision}>
@@ -100,8 +116,8 @@ const pendingRows = (rows, decisions) => {
   return rows;
 };
 
-export const RoundLog = ({ session }) => {
-  const decisions = {
+export const RoundLog = ({ session }: { session: SessionSnapshot }) => {
+  const decisions: Decisions = {
     botActions: session.log.filter((entry) => entry.kind === "choose_action"),
     botResponses: session.log.filter((entry) => entry.kind === "respond_offer"),
   };

@@ -3,8 +3,9 @@ import { UploadPanel } from "./review-upload.tsx";
 import { useLogSource } from "./use-log-source.ts";
 import { useReviewQuery } from "./use-review-query.ts";
 import { useUploadLog } from "./use-upload-log.ts";
+import type { UploadLog } from "./use-upload-log.ts";
 
-const UploadScreen = ({ loadError, upload }) => (
+const UploadScreen = ({ loadError, upload }: { loadError: string; upload: UploadLog }) => (
   <div className="shell">
     <main className="upload-only">
       {loadError ? (

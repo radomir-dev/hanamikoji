@@ -1,21 +1,28 @@
 import { useEffect } from "react";
 
-import { api } from "./debugger-api.ts";
+import { api, errorMessage, isBotsResponse, isSessionResponse } from "./debugger-api.ts";
+import type { DebuggerContext } from "./debugger-context.ts";
 import { findFallbackBot, syncOfferAndDraw, syncPhaseSelection, syncSetupFromSnapshot } from "./debugger-helpers.ts";
+import type { BotOption } from "./types.ts";
 
-const applyBotFallback = (list, opts) => {
-  if (opts.botParam) {
+type LoadOptions = DebuggerContext & { isCancelled: () => boolean };
+
+const applyBotFallback = (list: BotOption[], opts: DebuggerContext) => {
+  if (opts.botParam !== "") {
     return;
   }
   const fallback = findFallbackBot(list);
-  if (fallback) {
-    opts.setBotParam(fallback, { history: "replace" });
+  if (fallback !== "") {
+    void opts.setBotParam(fallback, { history: "replace" });
   }
 };
 
-const restoreInitial = async (opts) => {
+const restoreInitial = async (opts: LoadOptions) => {
   opts.restoringRef.current = opts.token;
-  const data = await api("/api/session/restore", { method: "POST", body: { state: opts.token } });
+  const data = await api("/api/session/restore", isSessionResponse, {
+    method: "POST",
+    body: { state: opts.token },
+  });
   if (opts.isCancelled()) {
     return;
   }
@@ -23,18 +30,18 @@ const restoreInitial = async (opts) => {
   syncSetupFromSnapshot(data.session, opts);
 };
 
-const handleInitialError = (error, opts) => {
+const handleInitialError = (error: unknown, opts: LoadOptions) => {
   if (opts.isCancelled()) {
     return;
   }
-  if (opts.token) {
-    opts.setFatalError(error.message);
+  if (opts.token !== null && opts.token !== "") {
+    opts.setFatalError(errorMessage(error));
   } else {
-    opts.setFormError(error.message);
+    opts.setFormError(errorMessage(error));
   }
 };
 
-const finishInitial = (opts) => {
+const finishInitial = (opts: LoadOptions) => {
   if (opts.isCancelled()) {
     return;
   }
@@ -42,9 +49,9 @@ const finishInitial = (opts) => {
   opts.restoringRef.current = null;
 };
 
-const loadInitial = async (opts) => {
+const loadInitial = async (opts: LoadOptions) => {
   try {
-    const data = await api("/api/bots");
+    const data = await api("/api/bots", isBotsResponse);
     if (opts.isCancelled()) {
       return;
     }
@@ -52,7 +59,7 @@ const loadInitial = async (opts) => {
     opts.setBots(list);
     opts.setBotsLoaded(true);
     applyBotFallback(list, opts);
-    if (opts.token) {
+    if (opts.token !== null && opts.token !== "") {
       await restoreInitial(opts);
     }
   } catch (error) {
@@ -62,29 +69,29 @@ const loadInitial = async (opts) => {
   }
 };
 
-export const useInitialLoadEffect = (opts) => {
+export const useInitialLoadEffect = (opts: DebuggerContext) => {
   useEffect(() => {
     let cancelled = false;
-    loadInitial({ ...opts, isCancelled: () => cancelled });
+    void loadInitial({ ...opts, isCancelled: () => cancelled });
     return () => {
       cancelled = true;
     };
   }, []);
 };
 
-const restoreSessionToken = async (token, opts) => {
+const restoreSessionToken = async (token: string, opts: DebuggerContext) => {
   const { restoringRef } = opts;
   restoringRef.current = token;
   opts.setBusy(true);
   opts.setBusyText("Odtwarzam stan…");
   try {
-    const data = await api("/api/session/restore", { method: "POST", body: { state: token } });
+    const data = await api("/api/session/restore", isSessionResponse, { method: "POST", body: { state: token } });
     opts.setSession(data.session);
     syncSetupFromSnapshot(data.session, opts);
     opts.setFatalError("");
     opts.setActionError("");
   } catch (error) {
-    opts.setFatalError(error.message);
+    opts.setFatalError(errorMessage(error));
   } finally {
     opts.setBusy(false);
     opts.setBusyText("");
@@ -92,14 +99,14 @@ const restoreSessionToken = async (token, opts) => {
   }
 };
 
-export const useTokenRestoreEffect = (opts) => {
+export const useTokenRestoreEffect = (opts: DebuggerContext) => {
   const { token, session, firstTokenEffect: firstTokenRef, restoringRef } = opts;
   useEffect(() => {
     if (firstTokenRef.current) {
       firstTokenRef.current = false;
       return;
     }
-    if (!token) {
+    if (token === null || token === "") {
       opts.setSession(null);
       opts.setFatalError("");
       return;
@@ -110,17 +117,17 @@ export const useTokenRestoreEffect = (opts) => {
     if (restoringRef.current === token) {
       return;
     }
-    restoreSessionToken(token, opts);
+    void restoreSessionToken(token, opts);
   }, [token, session]);
 };
 
-export const useParamSyncEffect = (ctx) => {
+export const useParamSyncEffect = (ctx: DebuggerContext) => {
   const { session, actionParam, cardsParam, offerParam, drawParam } = ctx;
   useEffect(() => {
     if (!session) {
       return;
     }
-    syncPhaseSelection(ctx);
-    syncOfferAndDraw(ctx);
+    syncPhaseSelection({ ...ctx, session });
+    syncOfferAndDraw({ ...ctx, session });
   }, [session?.state, actionParam, cardsParam, offerParam, drawParam]);
 };

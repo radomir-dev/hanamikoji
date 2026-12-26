@@ -1,16 +1,17 @@
 import { CARD_INFO, CardFace, cardName } from "../components/cards.tsx";
+import type { Card, HiddenGroup as HiddenGroupData, HiddenStats, SessionSnapshot } from "./types.ts";
 
-const GROUP_LABELS = {
+const GROUP_LABELS: Record<string, string> = {
   hand: "Ręka przeciwnika",
   secret: "Sekret przeciwnika",
   discards: "Odrzucone przeciwnika",
   deck: "Talia",
 };
 
-const HiddenChip = ({ card, group }) => {
+const HiddenChip = ({ card, group }: { card: Card; group: HiddenGroupData }) => {
   const expected = group.expected[card];
-  const probability = group.probabilities[card];
-  if (!expected) {
+  const probability = group.probabilities[card] ?? 0;
+  if (expected === undefined || expected === 0) {
     return null;
   }
   const value = group.capacity === 1 ? `${Math.round(probability * 100)}%` : expected.toFixed(1);
@@ -25,8 +26,9 @@ const HiddenChip = ({ card, group }) => {
   );
 };
 
-const HiddenGroup = ({ group }) => {
-  const label = GROUP_LABELS[group.key] || group.key;
+const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
+  const groupLabel = GROUP_LABELS[group.key];
+  const label = groupLabel === undefined || groupLabel === "" ? group.key : groupLabel;
   const count = `${group.capacity} ${group.capacity === 1 ? "karta" : "karty"}`;
   return (
     <div className={`hidden-group${group.capacity === 0 ? " empty" : ""}`}>
@@ -45,8 +47,8 @@ const HiddenGroup = ({ group }) => {
   );
 };
 
-export const HiddenPanel = ({ session }) => {
-  const { hidden } = session;
+export const HiddenPanel = ({ session }: { session: SessionSnapshot }) => {
+  const hidden: HiddenStats | null = session.hidden;
   if (!hidden) {
     return null;
   }

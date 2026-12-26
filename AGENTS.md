@@ -33,3 +33,9 @@ Leave problems in code you didn't touch, and say that you saw them.
 Configuration, presets and upgrades are covered by the `ultracite` skill, if you have it, and by https://www.ultracite.ai/llms.txt.
 
 <!-- END:ultracite-agent-rules -->
+
+# Frontend (web/)
+
+- TypeScript only (`strict`); import local code through the `@/*` alias (`web/*`). Never use `any`, `@ts-ignore` or `@ts-expect-error`; narrow types or validate at the JSON boundary instead of casting.
+- After every change run `npm run typecheck`, `npm run lint` (Oxlint with `--deny-warnings`, type-aware) and `npx ultracite fix web vite.config.ts`; `npm run build` must pass.
+- Keep files <=200 lines and functions <=30 lines; arrow functions, kebab-case file names, handlers named `handleXxx`.

@@ -1,94 +1,12 @@
-import { CardFace, CardStack, cardName } from "../components/cards.tsx";
+import { CardFace, CardStack } from "../components/cards.tsx";
+import type { CardInfo } from "../components/cards.tsx";
+import { Board } from "./review-geishas.tsx";
 import { PendingOffer } from "./review-offer.tsx";
+import type { Player, Projection, ReviewActionInfo, ReviewData, SeatProjection } from "./types.ts";
 
 export { PendingOffer } from "./review-offer.tsx";
-const geishaFlag = (info, g, end = false) => {
-  const flag = info.flag || "";
-  return (
-    <span className={`flag${end ? " end" : ""}`} aria-hidden={end ? "true" : undefined}>
-      <b>{info.value}</b>
-      <i lang="zh-Hant">{flag}</i>
-    </span>
-  );
-};
 
-const PublicStack = ({ count, card, cards }) => {
-  if (!count) {
-    return <span className="empty">—</span>;
-  }
-  return (
-    <span className="public-pile" data-count={count}>
-      {Array.from({ length: count }, (_, index) => (
-        <CardFace key={index} card={card} cards={cards} tiny />
-      ))}
-      <span className="pile-count">{count}</span>
-    </span>
-  );
-};
-
-const SidePiles = ({ projected, data }) => (
-  <div className="side-piles">
-    <aside className="side-pile">
-      <span className="pile-label">Talia</span>
-      <span className="pile-value">{projected.deckRemaining}</span>
-      <span className="muted">kart</span>
-    </aside>
-    <aside className="side-pile">
-      <span className="pile-label">Pudełko</span>
-      {projected.truth ? (
-        <CardFace card={projected.removed} cards={data.cards} tiny />
-      ) : (
-        <span className="unknown-pill">?</span>
-      )}
-    </aside>
-  </div>
-);
-
-const GeishaSlot = ({ info, g, board }) => {
-  const { projected, data, heroSeat, opponentSeat, heroName, oppName, names } = board;
-  const owner = projected.marks[g];
-  const ownerName = owner === 0 || owner === 1 ? names[data.players[owner].id] : "wolna gejsza";
-  let favor = "none";
-  if (owner === heroSeat) {
-    favor = "me";
-  } else if (owner === opponentSeat) {
-    favor = "opp";
-  }
-  const favorLabel = `Żeton przychylności: ${ownerName}`;
-  return (
-    <article className={`geisha card-${g}`}>
-      <div className="public-stack top" title={`Karty gracza ${oppName}`}>
-        <PublicStack count={projected.public[opponentSeat][g]} card={g} cards={data.cards} />
-      </div>
-      <div className="geisha-card" data-favor={favor} aria-label={`${cardName(g, data.cards)}, ${ownerName}`}>
-        {geishaFlag(info, g)}
-        {geishaFlag(info, g, true)}
-        <span className="favor-token" aria-label={favorLabel} title={favorLabel} />
-      </div>
-      <div className="public-stack bottom" title={`Karty gracza ${heroName}`}>
-        <PublicStack count={projected.public[heroSeat][g]} card={g} cards={data.cards} />
-      </div>
-    </article>
-  );
-};
-
-const Board = ({ projected, data, heroSeat, opponentSeat, names }) => {
-  const heroName = names[data.players[heroSeat].id];
-  const oppName = names[data.players[opponentSeat].id];
-  const board = { projected, data, heroSeat, opponentSeat, heroName, oppName, names };
-  return (
-    <div className="board-row">
-      <div className="board">
-        {data.cards.map((info, g) => (
-          <GeishaSlot key={g} info={info} g={g} board={board} />
-        ))}
-      </div>
-      <SidePiles projected={projected} data={data} />
-    </div>
-  );
-};
-
-const secretValue = (value, cards) => {
+const secretValue = (value: number | "?" | null | undefined, cards: readonly CardInfo[]) => {
   if (value === "?") {
     return <span className="unknown-pill">nieznany</span>;
   }
@@ -98,7 +16,7 @@ const secretValue = (value, cards) => {
   return <CardFace card={value} cards={cards} mini />;
 };
 
-const usedTiles = (used, actions, player) =>
+const usedTiles = (used: string[], actions: ReviewActionInfo[], player: string) =>
   actions.map((action, index) => {
     const done = used.includes(action.key);
     const tileAction = action.key === "trade_off" ? "discard" : action.key;
@@ -117,16 +35,16 @@ const usedTiles = (used, actions, player) =>
     );
   });
 
-const handContent = (own, data) => {
+const handContent = (own: SeatProjection) => {
   if (own.seenHand) {
-    return <CardStack cards={own.hand} cardsInfo={data.cards} />;
+    return <CardStack cards={own.hand ?? []} />;
   }
   return <span className="unknown-pill">{own.handCount} kart</span>;
 };
 
-const discardsContent = (own, data) => {
+const discardsContent = (own: SeatProjection) => {
   if (own.seenDiscards) {
-    return <CardStack cards={own.discards} cardsInfo={data.cards} />;
+    return <CardStack cards={own.discards} />;
   }
   if (own.hiddenDiscards) {
     return <span className="unknown-pill">{own.hiddenDiscards} nieznane karty</span>;
@@ -134,7 +52,19 @@ const discardsContent = (own, data) => {
   return <span className="empty">—</span>;
 };
 
-const SeatIdentity = ({ player, seatIndex, projected, data, own }) => {
+const SeatIdentity = ({
+  player,
+  seatIndex,
+  projected,
+  data,
+  own,
+}: {
+  player: Player;
+  seatIndex: number;
+  projected: Projection;
+  data: ReviewData;
+  own: SeatProjection;
+}) => {
   const tilePlayer = player.id === data.hero ? "hero" : "opp";
   return (
     <div className="seat-identity">
@@ -149,13 +79,13 @@ const SeatIdentity = ({ player, seatIndex, projected, data, own }) => {
   );
 };
 
-const SeatPiles = ({ own, data }) => (
+const SeatPiles = ({ own, data }: { own: SeatProjection; data: ReviewData }) => (
   <div className="piles">
     <div className="pile">
       <span className="pile-label">
         Ręka <span className="pile-count">{own.handCount}</span>
       </span>
-      <div className="pile-value">{handContent(own, data)}</div>
+      <div className="pile-value">{handContent(own)}</div>
     </div>
     <div className="pile">
       <span className="pile-label">Sekret</span>
@@ -163,13 +93,26 @@ const SeatPiles = ({ own, data }) => (
     </div>
     <div className="pile">
       <span className="pile-label">Odrzucone</span>
-      <div className="pile-value">{discardsContent(own, data)}</div>
+      <div className="pile-value">{discardsContent(own)}</div>
     </div>
   </div>
 );
 
-const Seat = ({ seatIndex, projected, data, active }) => {
+const Seat = ({
+  seatIndex,
+  projected,
+  data,
+  active,
+}: {
+  seatIndex: number;
+  projected: Projection;
+  data: ReviewData;
+  active: boolean;
+}) => {
   const player = data.players[seatIndex];
+  if (!player) {
+    return null;
+  }
   const own = projected.seat(seatIndex);
   return (
     <section className={`seat-zone${active ? " active" : ""}`}>
@@ -179,7 +122,21 @@ const Seat = ({ seatIndex, projected, data, active }) => {
   );
 };
 
-export const TableScene = ({ projected, data, heroSeat, opponentSeat, names, activeSeat }) => (
+export const TableScene = ({
+  projected,
+  data,
+  heroSeat,
+  opponentSeat,
+  names,
+  activeSeat,
+}: {
+  projected: Projection;
+  data: ReviewData;
+  heroSeat: number;
+  opponentSeat: number;
+  names: Record<string, string>;
+  activeSeat: number;
+}) => (
   <section className="table-scene">
     <Seat seatIndex={opponentSeat} projected={projected} data={data} active={activeSeat === opponentSeat} />
     <div className="table-middle">

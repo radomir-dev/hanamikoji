@@ -1,4 +1,8 @@
-export const parseLog = (text) => {
+import type { ReviewData } from "./types.ts";
+
+export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+export const parseLog = (text: string): unknown => {
   const trimmed = text.trim();
   if (!trimmed) {
     throw new Error("Pusta treść — wybierz plik albo wklej JSON.");
@@ -6,24 +10,70 @@ export const parseLog = (text) => {
   try {
     return JSON.parse(trimmed);
   } catch (error) {
-    throw new Error(`Nieprawidłowy JSON: ${error.message}`, { cause: error });
+    throw new Error(`Nieprawidłowy JSON: ${errorMessage(error)}`, { cause: error });
   }
 };
 
-export const postLog = async (payload) => {
+const serverError = (data: unknown): string | undefined => {
+  if (typeof data !== "object" || data === null || !("error" in data)) {
+    return undefined;
+  }
+  return typeof data.error === "string" ? data.error : undefined;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+const isReviewData = (value: unknown): value is ReviewData => {
+  if (!isRecord(value)) {
+    return false;
+  }
+  const { players } = value;
+  return (
+    typeof value.hero === "string" &&
+    Array.isArray(players) &&
+    players.length === 2 &&
+    Array.isArray(value.cards) &&
+    Array.isArray(value.actions) &&
+    Array.isArray(value.steps)
+  );
+};
+
+export const postLog = async (payload: unknown): Promise<ReviewData> => {
   const response = await fetch("/api/log", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  let data = {};
+  let data: unknown = {};
   try {
     data = await response.json();
   } catch (error) {
     throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
   }
   if (!response.ok) {
-    throw new Error(data.error || `Błąd serwera (${response.status})`);
+    const message = serverError(data);
+    if (message !== undefined && message !== "") {
+      throw new Error(message);
+    }
+    throw new Error(`Błąd serwera (${response.status})`);
+  }
+  if (!isReviewData(data)) {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+  }
+  return data;
+};
+
+export const fetchLatestLog = async (): Promise<ReviewData | null> => {
+  const response = await fetch("/api/log");
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data: unknown = await response.json();
+  if (!isReviewData(data)) {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
   }
   return data;
 };

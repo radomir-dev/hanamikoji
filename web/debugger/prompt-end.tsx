@@ -1,11 +1,13 @@
-const winnerTitle = (winner) => {
+import type { PromptBodyProps, SessionSnapshot } from "./types.ts";
+
+const winnerTitle = (winner: number | null) => {
   if (winner === -1) {
     return "Remis";
   }
   return winner === 0 ? "Wygrywa przeciwnik" : "Wygrywa bot";
 };
 
-const winnerDetail = (session) => {
+const winnerDetail = (session: SessionSnapshot) => {
   const { winner } = session;
   if (winner === -1) {
     return "Nikt nie zdobył przewagi.";
@@ -16,7 +18,7 @@ const winnerDetail = (session) => {
   return `${session.bot.name} zdobywa wymaganą przewagę.`;
 };
 
-const ErrorPrompt = ({ session, handlers }) => (
+const ErrorPrompt = ({ session, handlers }: PromptBodyProps) => (
   <>
     <h2>Bot zgłosił błąd</h2>
     <p className="prompt-lead">Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</p>
@@ -29,7 +31,7 @@ const ErrorPrompt = ({ session, handlers }) => (
   </>
 );
 
-export const EndPrompt = ({ session, handlers }) => {
+export const EndPrompt = ({ session, handlers }: PromptBodyProps) => {
   if (session.phase === "error") {
     return <ErrorPrompt session={session} handlers={handlers} />;
   }

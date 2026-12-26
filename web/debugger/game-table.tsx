@@ -1,13 +1,17 @@
-import { ACTIONS, ACTION_ORDER, CARD_INFO, CardFace, CardStack, cardName } from "../components/cards.tsx";
+import type { ReactNode } from "react";
 
-const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
-const OWNER_KEYS = ["human", "bot"];
+import { ACTIONS, ACTION_ORDER, CARD_INFO, CardFace, CardStack, cardName } from "../components/cards.tsx";
+import { isActionName } from "./debugger-helpers.ts";
+import type { ActionName, Card, CardInfo, PlayerSide, Seat, SessionSnapshot } from "./types.ts";
+
+const OWNER_LABEL: Record<string, string> = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
+const OWNER_KEYS: PlayerSide[] = ["human", "bot"];
 const FAVOR_TOKENS = ["opp", "me"];
 const SEAT_NAMES = { human: "Przeciwnik", bot: "Bot" };
 
-const UsedActions = ({ side, used }) => {
+const UsedActions = ({ side, used }: { side: PlayerSide; used: ActionName[] }) => {
   const player = side === "human" ? "opp" : "bot";
-  return ACTION_ORDER.map((name, index) => {
+  return ACTION_ORDER.filter(isActionName).map((name, index) => {
     const done = used.includes(name);
     const tileAction = name === "trade_off" ? "discard" : name;
     const { label } = ACTIONS[name];
@@ -27,7 +31,7 @@ const UsedActions = ({ side, used }) => {
   });
 };
 
-const Stack = ({ card, count }) => {
+const Stack = ({ card, count }: { card: Card; count: number }) => {
   if (count === 0) {
     return <span className="empty">—</span>;
   }
@@ -42,24 +46,24 @@ const Stack = ({ card, count }) => {
   );
 };
 
-const GeishaFlag = ({ info, end = false }) => (
+const GeishaFlag = ({ info, end = false }: { info: CardInfo; end?: boolean }) => (
   <span className={`flag${end ? " end" : ""}`} aria-hidden={end ? "true" : undefined}>
     <b>{info.value}</b>
     <i lang="zh-Hant">{info.flag}</i>
   </span>
 );
 
-const Board = ({ session }) => (
+const Board = ({ session }: { session: SessionSnapshot }) => (
   <div className="board">
     {CARD_INFO.map((info, g) => {
-      const owner = session.marks[g];
+      const owner = session.marks[g] ?? -1;
       const ownerKey = OWNER_KEYS[owner] ?? "none";
       const favor = FAVOR_TOKENS[owner] ?? "none";
       const favorLabel = `Żeton przychylności: ${OWNER_LABEL[ownerKey]}`;
       return (
         <article key={g} className={`geisha-col card-${g}`}>
           <div className="geisha-stack opponent">
-            <Stack card={g} count={session.public.human[g]} />
+            <Stack card={g} count={session.public.human[g] ?? 0} />
           </div>
           <div className="geisha-card" data-favor={favor} aria-label={`${cardName(g)}, ${OWNER_LABEL[ownerKey]}`}>
             <GeishaFlag info={info} />
@@ -67,7 +71,7 @@ const Board = ({ session }) => (
             <span className="favor-token" aria-label={favorLabel} title={favorLabel} />
           </div>
           <div className="geisha-stack bot">
-            <Stack card={g} count={session.public.bot[g]} />
+            <Stack card={g} count={session.public.bot[g] ?? 0} />
           </div>
         </article>
       );
@@ -75,7 +79,7 @@ const Board = ({ session }) => (
   </div>
 );
 
-const UnknownCards = ({ count }) => (
+const UnknownCards = ({ count }: { count: number }) => (
   <span className="card-stack">
     {Array.from({ length: count }, (_, index) => (
       <CardFace key={index} card={null} mini />
@@ -83,17 +87,17 @@ const UnknownCards = ({ count }) => (
   </span>
 );
 
-const SecretContent = ({ card, unknown }) => {
+const SecretContent = ({ card, unknown }: { card: Card | null; unknown?: boolean }) => {
   if (card !== null && card !== undefined) {
     return <CardFace card={card} mini />;
   }
-  if (unknown) {
+  if (unknown === true) {
     return <UnknownCards count={1} />;
   }
   return <span className="empty">—</span>;
 };
 
-const DiscardContent = ({ session, side }) => {
+const DiscardContent = ({ session, side }: { session: SessionSnapshot; side: PlayerSide }) => {
   if (session.discards[side].length) {
     return <CardStack cards={session.discards[side]} mini />;
   }
@@ -103,7 +107,7 @@ const DiscardContent = ({ session, side }) => {
   return <span className="empty">—</span>;
 };
 
-const cardCountLabel = (count) => {
+const cardCountLabel = (count: number) => {
   if (count === 1) {
     return "1 karta";
   }
@@ -113,7 +117,17 @@ const cardCountLabel = (count) => {
   return `${count} kart`;
 };
 
-const Pile = ({ label, count = "", extra = "", children }) => (
+const Pile = ({
+  label,
+  count = "",
+  extra = "",
+  children,
+}: {
+  label: string;
+  count?: string;
+  extra?: string;
+  children: ReactNode;
+}) => (
   <div className={`pile${extra ? ` ${extra}` : ""}`}>
     <span className="pile-label">
       <span>{label}</span>
@@ -123,8 +137,8 @@ const Pile = ({ label, count = "", extra = "", children }) => (
   </div>
 );
 
-const SeatIdentity = ({ side, session }) => {
-  const seat = side === "human" ? 0 : 1;
+const SeatIdentity = ({ side, session }: { side: PlayerSide; session: SessionSnapshot }) => {
+  const seat: Seat = side === "human" ? 0 : 1;
   return (
     <div className="seat-identity">
       <span className="seat-name">{SEAT_NAMES[side]}</span>
@@ -142,7 +156,7 @@ const SeatIdentity = ({ side, session }) => {
   );
 };
 
-const HumanPiles = ({ session }) => {
+const HumanPiles = ({ session }: { session: SessionSnapshot }) => {
   const secretCount = session.secrets.human !== null || session.unknown.secret ? 1 : 0;
   const discardCount = session.discards.human.length || (session.unknown.trade_off > 0 ? 2 : 0);
   const handCount = session.hand_counts.human;
@@ -161,7 +175,7 @@ const HumanPiles = ({ session }) => {
   );
 };
 
-const BotPiles = ({ session }) => (
+const BotPiles = ({ session }: { session: SessionSnapshot }) => (
   <div className="piles">
     <Pile label="Sekret" extra="secret-pile">
       <SecretContent card={session.secrets.bot} />
@@ -175,8 +189,8 @@ const BotPiles = ({ session }) => (
   </div>
 );
 
-const SeatZone = ({ side, session }) => {
-  const seat = side === "human" ? 0 : 1;
+const SeatZone = ({ side, session }: { side: PlayerSide; session: SessionSnapshot }) => {
+  const seat: Seat = side === "human" ? 0 : 1;
   const active = session.active_player === seat ? " active" : "";
   return (
     <section className={`seat-zone ${side}${active}`} aria-label={SEAT_NAMES[side]}>
@@ -186,7 +200,7 @@ const SeatZone = ({ side, session }) => {
   );
 };
 
-export const TableScene = ({ session }) => (
+export const TableScene = ({ session }: { session: SessionSnapshot }) => (
   <section className="table-scene">
     <SeatZone side="human" session={session} />
     <div className="board-row">

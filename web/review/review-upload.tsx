@@ -1,11 +1,20 @@
-const FileRow = ({ file, busy, onFile, onSendFile }) => (
+interface FileRowProps {
+  file: File | null;
+  busy: boolean;
+  onFile: (file: File | null) => void;
+  onSendFile: () => void;
+}
+
+const FileRow = ({ file, busy, onFile, onSendFile }: FileRowProps) => (
   <div className="upload-row">
     <label className="ghost upload-file">
       Wybierz plik JSON
       <input
         type="file"
         accept=".json,.logs,application/json"
-        onChange={(event) => onFile(event.target.files?.[0] || null)}
+        onChange={(event) => {
+          onFile(event.target.files?.[0] ?? null);
+        }}
       />
     </label>
     <span className="upload-file-name">{file ? file.name : "Nie wybrano pliku"}</span>
@@ -15,18 +24,31 @@ const FileRow = ({ file, busy, onFile, onSendFile }) => (
   </div>
 );
 
-const TextArea = ({ text, busy, onText }) => (
+const TextArea = ({ text, busy, onText }: { text: string; busy: boolean; onText: (text: string) => void }) => (
   <textarea
     className="upload-text"
     spellCheck="false"
     placeholder='{"data": {"logs": [...]}}'
     disabled={busy}
     value={text}
-    onChange={(event) => onText(event.target.value)}
+    onChange={(event) => {
+      onText(event.target.value);
+    }}
   />
 );
 
-export const UploadPanel = ({ file, text, busy, error, onFile, onText, onSendFile, onSendText }) => (
+export interface UploadPanelProps {
+  file: File | null;
+  text: string;
+  busy: boolean;
+  error: string;
+  onFile: (file: File | null) => void;
+  onText: (text: string) => void;
+  onSendFile: () => void;
+  onSendText: () => void;
+}
+
+export const UploadPanel = ({ file, text, busy, error, onFile, onText, onSendFile, onSendText }: UploadPanelProps) => (
   <section className="log-upload">
     <p className="eyebrow">Log BGA</p>
     <h1>Wczytaj log</h1>

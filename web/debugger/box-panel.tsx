@@ -1,19 +1,21 @@
 import { CARD_INFO, CardFace } from "../components/cards.tsx";
+import type { BoxCandidate, BoxState, BoxView, Card, CardInfo, SessionSnapshot } from "./types.ts";
 
-const boxEntry = (view, card) => view.candidates.find((candidate) => candidate.card === card);
+const boxEntry = (view: BoxView, card: Card): BoxCandidate | undefined =>
+  view.candidates.find((candidate) => candidate.card === card);
 
-const boxPercent = (view, card) => {
+const boxPercent = (view: BoxView, card: Card) => {
   const item = boxEntry(view, card);
   return item ? item.percent : 0;
 };
 
-const PercentCell = ({ value, title }) => (
+const PercentCell = ({ value, title }: { value: number; title: string }) => (
   <span className={`box-prob-pct${value === 100 ? " certain" : ""}`} title={title}>
     {value}%
   </span>
 );
 
-const BoxRow = ({ box, card, info }) => {
+const BoxRow = ({ box, card, info }: { box: BoxState; card: Card; info: CardInfo }) => {
   const bot = boxPercent(box.bot, card);
   const opponent = boxPercent(box.opponent, card);
   const zero = bot === 0 && opponent === 0;
@@ -36,7 +38,7 @@ const BoxRow = ({ box, card, info }) => {
   );
 };
 
-export const BoxPanel = ({ session }) => {
+export const BoxPanel = ({ session }: { session: SessionSnapshot }) => {
   const { box } = session;
   return (
     <section className="side-section" aria-label="Spalona" hidden>

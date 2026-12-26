@@ -1,16 +1,18 @@
 import { useEffect } from "react";
 
-const useClampedStep = (query, index, length) => {
+import type { ReviewQuery } from "./use-review-query.ts";
+
+const useClampedStep = (query: ReviewQuery, index: number, length: number): void => {
   useEffect(() => {
     if (length && query.step !== index + 1) {
-      query.setStep(index + 1, { history: "replace" });
+      void query.setStep(index + 1, { history: "replace" });
     }
   }, [length, query.step, index]);
 };
 
-const useReviewHotkeys = (handleGo, index, length) => {
+const useReviewHotkeys = (handleGo: (nextIndex: number) => void, index: number, length: number): void => {
   useEffect(() => {
-    const onKey = (event) => {
+    const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
@@ -22,17 +24,19 @@ const useReviewHotkeys = (handleGo, index, length) => {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+    };
   }, [index, length]);
 };
 
-export const useStepNavigation = (query, length, index) => {
-  const handleGo = (nextIndex) => {
+export const useStepNavigation = (query: ReviewQuery, length: number, index: number): ((nextIndex: number) => void) => {
+  const handleGo = (nextIndex: number): void => {
     if (nextIndex < 0 || nextIndex >= length) {
       return;
     }
-    query.setStep(nextIndex + 1, { history: "push" });
-    query.setMode(null, { history: "replace" });
+    void query.setStep(nextIndex + 1, { history: "push" });
+    void query.setMode(null, { history: "replace" });
   };
   useClampedStep(query, index, length);
   useReviewHotkeys(handleGo, index, length);

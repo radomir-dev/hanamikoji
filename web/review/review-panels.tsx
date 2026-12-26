@@ -1,13 +1,22 @@
 import { CardFace, cardName } from "../components/cards.tsx";
-import { stepLabel } from "./labels.ts";
+import type {
+  Decision,
+  EvalEntry,
+  GameAction,
+  Move,
+  Projection,
+  ReviewData,
+  Verdict,
+  ViewProjection,
+} from "./types.ts";
 
-const VERDICTS = {
+const VERDICTS: Record<Verdict, string> = {
   best: "najlepszy z legalnych",
   neutral: "niepewny — nie odróżnialny od najlepszego",
   worse: "oddalił od zwycięstwa",
 };
 
-const actionLabel = (action, data) => {
+const actionLabel = (action: GameAction, data: ReviewData): string => {
   const { cards } = data;
   if (action.action === "secret") {
     return `Sekret: ${cardName(action.card, cards)}`;
@@ -24,22 +33,19 @@ const actionLabel = (action, data) => {
   return `Podwójny Podarunek: ${groups}`;
 };
 
-const moveLabel = (move, data) => {
+const moveLabel = (move: Move, data: ReviewData): string => {
   if (move.action) {
     return actionLabel(move.action, data);
   }
-  const cards = (move.cards || []).map((card) => cardName(card, data.cards)).join(", ");
-  return `wybór ${Number(move.choice) + 1}: ${cards}`;
+  const cards = (move.cards ?? []).map((card) => cardName(card, data.cards)).join(", ");
+  return `wybór ${move.choice + 1}: ${cards}`;
 };
 
-const percent = (value) => `${(Number(value) * 100).toFixed(1)}%`;
+const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
-const signed = (value) => {
-  const number = Number(value);
-  return `${number > 0 ? "+" : ""}${number.toFixed(1)} p.p.`;
-};
+const signed = (value: number): string => `${value > 0 ? "+" : ""}${value.toFixed(1)} p.p.`;
 
-const EvalHead = ({ decision, verdict }) => (
+const EvalHead = ({ decision, verdict }: { decision: Decision; verdict: string }) => (
   <div className="eval-head">
     <div>
       <span className="eyebrow">Ewaluator · krok {decision.step_index}</span>
@@ -49,7 +55,7 @@ const EvalHead = ({ decision, verdict }) => (
   </div>
 );
 
-const EvalStats = ({ decision, data }) => (
+const EvalStats = ({ decision, data }: { decision: Decision; data: ReviewData }) => (
   <div className="eval-stats">
     <div>
       <span className="eval-label">Ruch faktyczny</span>
@@ -64,12 +70,12 @@ const EvalStats = ({ decision, data }) => (
     <div>
       <span className="eval-label">Różnica</span>
       <strong>{signed(decision.delta_pp)}</strong>
-      <span className="eval-move">±{Number(decision.paired_stderr_pp).toFixed(1)} p.p. (błąd pary)</span>
+      <span className="eval-move">±{decision.paired_stderr_pp.toFixed(1)} p.p. (błąd pary)</span>
     </div>
   </div>
 );
 
-const EvalTop = ({ decision, data, top }) => (
+const EvalTop = ({ decision, data, top }: { decision: Decision; data: ReviewData; top: EvalEntry[] }) => (
   <details className="eval-top">
     <summary>Pozostałe najlepsze ruchy i szczegóły</summary>
     <ul>
@@ -88,12 +94,12 @@ const EvalTop = ({ decision, data, top }) => (
   </details>
 );
 
-export const Evaluation = ({ decision, data }) => {
+export const Evaluation = ({ decision, data }: { decision: Decision | undefined; data: ReviewData }) => {
   if (!decision) {
     return null;
   }
   const verdict = VERDICTS[decision.verdict] || decision.verdict;
-  const top = (decision.top || []).slice(0, 5);
+  const top = (decision.top ?? []).slice(0, 5);
   return (
     <section className={`evaluation verdict-${decision.verdict}`}>
       <EvalHead decision={decision} verdict={verdict} />
@@ -113,7 +119,7 @@ const TruthKnowledge = () => (
   </section>
 );
 
-const UnseenGrid = ({ data, unseen }) => (
+const UnseenGrid = ({ data, unseen }: { data: ReviewData; unseen: number[] }) => (
   <div className="unseen-grid" title="Liczba nieznanych kopii każdej karty">
     {data.cards.map((_, card) => (
       <span key={card} className={`unseen-item card-${card}`}>
@@ -124,10 +130,20 @@ const UnseenGrid = ({ data, unseen }) => (
   </div>
 );
 
-const PlayerKnowledge = ({ projected, selection, data, names }) => {
-  const unseen = projected.unseen || [];
+const PlayerKnowledge = ({
+  projected,
+  selection,
+  data,
+  names,
+}: {
+  projected: ViewProjection;
+  selection: string;
+  data: ReviewData;
+  names: Record<string, string>;
+}) => {
+  const unseen = projected.unseen ?? [];
   const other = projected.otherSeat;
-  const hidden = projected.opponentHidden || { secret: false, discards: 0 };
+  const hidden = projected.opponentHidden ?? { secret: false, discards: 0 };
   const totalUnseen = unseen.reduce((sum, count) => sum + count, 0);
   return (
     <section className="knowledge">
@@ -142,39 +158,19 @@ const PlayerKnowledge = ({ projected, selection, data, names }) => {
   );
 };
 
-export const Knowledge = ({ projected, selection, data, names }) => {
+export const Knowledge = ({
+  projected,
+  selection,
+  data,
+  names,
+}: {
+  projected: Projection;
+  selection: string;
+  data: ReviewData;
+  names: Record<string, string>;
+}) => {
   if (projected.truth) {
     return <TruthKnowledge />;
   }
   return <PlayerKnowledge projected={projected} selection={selection} data={data} names={names} />;
-};
-
-export const StepList = ({ data, names, index, onStep }) => {
-  const rounds = [];
-  for (const step of data.steps) {
-    if (!rounds.length || rounds.at(-1).number !== step.round) {
-      rounds.push({ number: step.round, steps: [] });
-    }
-    rounds.at(-1).steps.push(step);
-  }
-  return (
-    <div className="step-list">
-      {rounds.map((round) => (
-        <div key={round.number} className="round-group">
-          <h3>Runda {round.number}</h3>
-          {round.steps.map((step) => (
-            <button
-              key={step.index}
-              type="button"
-              className={`step-item${step.index - 1 === index ? " active" : ""}`}
-              onClick={() => onStep(step.index - 1)}
-            >
-              <span className="step-no">{step.index}</span>
-              <span>{stepLabel(step, data, names)}</span>
-            </button>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
 };

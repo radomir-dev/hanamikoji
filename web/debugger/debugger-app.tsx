@@ -1,11 +1,13 @@
 import { createActions } from "./debugger-actions.ts";
+import type { DebuggerContext, DebuggerState } from "./debugger-context.ts";
 import { buildUi, phaseStatus } from "./debugger-helpers.ts";
 import { GameScreen, SetupScreen, FatalErrorScreen } from "./debugger-views.tsx";
+import type { DebuggerActions } from "./types.ts";
 import { useInitialLoadEffect, useParamSyncEffect, useTokenRestoreEffect } from "./use-debugger-effects.ts";
 import { useDebuggerQuery } from "./use-debugger-query.ts";
 import { useDebuggerState } from "./use-debugger-state.ts";
 
-const renderScreen = (state, ctx, actions) => {
+const renderScreen = (state: DebuggerState, ctx: DebuggerContext, actions: DebuggerActions) => {
   if (!state.botsLoaded) {
     return <div className="loading">Ładowanie…</div>;
   }
@@ -23,7 +25,7 @@ const renderScreen = (state, ctx, actions) => {
 export const DebuggerApp = () => {
   const query = useDebuggerQuery();
   const state = useDebuggerState(query);
-  const ctx = { ...query, ...state };
+  const ctx: DebuggerContext = { ...query, ...state };
   const actions = createActions(ctx);
   useInitialLoadEffect(ctx);
   useTokenRestoreEffect(ctx);

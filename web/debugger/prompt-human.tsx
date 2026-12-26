@@ -1,16 +1,18 @@
 import { ACTIONS, ACTION_ORDER, cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
+import { isActionName, resolveAction } from "./debugger-helpers.ts";
 import { PoolCard, RemoveSlots } from "./prompt-shared.tsx";
+import type { ActionName, Card, DebuggerHandlers, PromptProps, SessionSnapshot } from "./types.ts";
 
-const resolveAction = (session, ui) => {
-  const allowed = session.available_actions;
-  if (ACTIONS[ui.selectedAction] && allowed.includes(ui.selectedAction)) {
-    return ui.selectedAction;
-  }
-  return ACTION_ORDER.find((name) => allowed.includes(name)) || null;
-};
+interface ActionTileData {
+  name: ActionName;
+  index: number;
+  label: string;
+  disabled: boolean;
+  selected: boolean;
+}
 
-const isReady = (actionName, selected, needs) => {
+const isReady = (actionName: ActionName, selected: Card[], needs: number) => {
   const optionalHidden = actionName === "secret" || actionName === "trade_off";
   return selected.length === needs || (optionalHidden && selected.length === 0);
 };
@@ -22,7 +24,7 @@ const NoActionsLeft = () => (
   </>
 );
 
-const PromptHead = ({ needs, selectedCount }) => (
+const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: number }) => (
   <div className="prompt-head">
     <h2>Tura przeciwnika</h2>
     <span className="counter">
@@ -31,9 +33,9 @@ const PromptHead = ({ needs, selectedCount }) => (
   </div>
 );
 
-const actionTiles = (session, actionName) => {
+const actionTiles = (session: SessionSnapshot, actionName: ActionName | null): ActionTileData[] => {
   const used = new Set(session.used.human);
-  return ACTION_ORDER.map((name, index) => ({
+  return ACTION_ORDER.filter(isActionName).map((name, index) => ({
     name,
     index,
     label: ACTIONS[name].label,
@@ -42,7 +44,7 @@ const actionTiles = (session, actionName) => {
   }));
 };
 
-const ActionTile = ({ tile, onPick }) => {
+const ActionTile = ({ tile, onPick }: { tile: ActionTileData; onPick: (name: ActionName) => void }) => {
   const tileAction = tile.name === "trade_off" ? "discard" : tile.name;
   return (
     <button
@@ -52,7 +54,9 @@ const ActionTile = ({ tile, onPick }) => {
       aria-pressed={tile.selected}
       aria-label={tile.label}
       title={tile.label}
-      onClick={() => onPick(tile.name)}
+      onClick={() => {
+        onPick(tile.name);
+      }}
     >
       <span className="tile" data-action={tileAction} data-player="opp" data-used={tile.disabled}>
         <b>{tile.index + 1}</b>
@@ -61,7 +65,15 @@ const ActionTile = ({ tile, onPick }) => {
   );
 };
 
-const ActionTabs = ({ session, actionName, onPickAction }) => (
+const ActionTabs = ({
+  session,
+  actionName,
+  onPickAction,
+}: {
+  session: SessionSnapshot;
+  actionName: ActionName | null;
+  onPickAction: (name: ActionName) => void;
+}) => (
   <div className="action-tabs">
     {actionTiles(session, actionName).map((tile) => (
       <ActionTile key={tile.name} tile={tile} onPick={onPickAction} />
@@ -69,7 +81,17 @@ const ActionTabs = ({ session, actionName, onPickAction }) => (
   </div>
 );
 
-const GroupBox = ({ title, cards, offset, onRemove }) => (
+const GroupBox = ({
+  title,
+  cards,
+  offset,
+  onRemove,
+}: {
+  title: string;
+  cards: Card[];
+  offset: number;
+  onRemove: (index: number) => void;
+}) => (
   <div className="group-box">
     <span className="group-title">{title}</span>
     <div className="group-slots">
@@ -78,7 +100,17 @@ const GroupBox = ({ title, cards, offset, onRemove }) => (
   </div>
 );
 
-const SelectionBox = ({ action, selected, needs, onRemove }) => {
+const SelectionBox = ({
+  action,
+  selected,
+  needs,
+  onRemove,
+}: {
+  action: ActionName;
+  selected: Card[];
+  needs: number;
+  onRemove: (index: number) => void;
+}) => {
   if (action === "competition") {
     return (
       <div className="comp-groups">
@@ -94,7 +126,14 @@ const SelectionBox = ({ action, selected, needs, onRemove }) => {
   );
 };
 
-const ActionPool = ({ counts, selected, needs, onAddCard }) => {
+interface ActionPoolProps {
+  counts: number[];
+  selected: Card[];
+  needs: number;
+  onAddCard: (card: Card) => void;
+}
+
+const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolProps) => {
   const picked = countCards(selected);
   return (
     <div className="pool-grid">
@@ -102,16 +141,17 @@ const ActionPool = ({ counts, selected, needs, onAddCard }) => {
         if (count === 0) {
           return null;
         }
-        const left = count - picked[card];
-        const disabled = left <= 0 || selected.length >= needs;
+        const left = count - (picked[card] ?? 0);
         return (
           <PoolCard
             key={card}
             card={card}
             badge={`zostało ${left}`}
-            disabled={disabled}
+            disabled={left <= 0 || selected.length >= needs}
             title={`Dodaj do akcji: ${cardName(card)}`}
-            onClick={() => onAddCard(card)}
+            onClick={() => {
+              onAddCard(card);
+            }}
           />
         );
       })}
@@ -119,7 +159,17 @@ const ActionPool = ({ counts, selected, needs, onAddCard }) => {
   );
 };
 
-const ActionButtons = ({ actionName, ready, selectedCount, handlers }) => (
+const ActionButtons = ({
+  actionName,
+  ready,
+  selectedCount,
+  handlers,
+}: {
+  actionName: ActionName;
+  ready: boolean;
+  selectedCount: number;
+  handlers: DebuggerHandlers;
+}) => (
   <div className="prompt-actions">
     <button type="button" className="ghost" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
       Wyczyść
@@ -130,8 +180,8 @@ const ActionButtons = ({ actionName, ready, selectedCount, handlers }) => (
   </div>
 );
 
-export const HumanActionPrompt = ({ session, ui, handlers }) => {
-  const actionName = resolveAction(session, ui);
+export const HumanActionPrompt = ({ session, ui, handlers }: PromptProps) => {
+  const actionName = resolveAction(session, ui.selectedAction);
   if (!actionName) {
     return <NoActionsLeft />;
   }
