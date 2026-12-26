@@ -6,8 +6,10 @@
     "dev": "NODE_OPTIONS=--max-http-header-size=524288 vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "ultracite check web vite.config.js",
-    "fix": "ultracite fix web vite.config.js"
+    "check": "ultracite check web vite.config.ts",
+    "fix": "ultracite fix web vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings --type-aware --type-check web vite.config.ts"
   },
   "dependencies": {
     "nuqs": "^2.10.3",
@@ -15,9 +17,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2",
     "ultracite": "^8.4.2",
     "vite": "^8.4.6"
   }

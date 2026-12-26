@@ -7,10 +7,14 @@ export default defineConfig({
   extends: [core, react],
   ignorePatterns: [...core.ignorePatterns, "web/dist"],
   plugins: ["react", "import"],
+  options: { typeAware: true, typeCheck: true },
   categories: {
     correctness: "error",
+    suspicious: "error",
+    pedantic: "error",
   },
   rules: {
+    "typescript/no-explicit-any": "error",
     "react-hooks/exhaustive-deps": "off",
     "react/set-state-in-effect": "off",
     "react/exhaustive-effect-dependencies": "off",
