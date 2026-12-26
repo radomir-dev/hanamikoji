@@ -5,9 +5,9 @@ import { isActionName } from "./debugger-helpers.ts";
 import type { ActionPayload, BotDecision, Card, Offer, PromptBodyProps } from "./types.ts";
 
 const CardRow = ({ cards }: { cards: (Card | null)[] }) => (
-  <span className="offer-group">
+  <span className="offer-group decision-cards">
     {cards.map((card, index) => (
-      <CardFace key={index} card={card} tiny />
+      <CardFace key={index} card={card} />
     ))}
   </span>
 );
