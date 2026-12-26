@@ -81,7 +81,7 @@ const cardInfo = (card: number | null | undefined, cards?: readonly CardInfo[]):
 };
 
 const SIZE_CLASS: Record<CardSize, string> = {
-  sm: "w-[26px] rounded text-[13px]",
+  sm: "w-[26px] rounded text-[32px]",
   md: "w-11 rounded-md",
   lg: "w-[72px] rounded-lg",
   xl: "w-[104px] rounded-xl",
