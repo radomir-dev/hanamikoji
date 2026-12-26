@@ -1,11 +1,41 @@
 """Debugger session state for the unified app."""
 from __future__ import annotations
 
+import csv
 import threading
+from pathlib import Path
 
 from debugger.session import CommandError, DebugSession
 from hanamikoji.codec import CodecError, decode_json
 from hanamikoji.debug_game import validate_bot_hand
+
+STANDINGS_PATH = Path("tournament/results/final-round-robin/standings.csv")
+
+
+def load_standings(path: Path) -> dict[str, dict]:
+    try:
+        with path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+    except OSError:
+        return {}
+    results: dict[str, dict] = {}
+    for row in rows:
+        try:
+            wins = int(row["wins"])
+            games = wins + int(row["draws"]) + int(row["losses"])
+            name = row["name"]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if name and games > 0:
+            results[name] = {"wins": wins, "games": games}
+    return results
+
+
+def _bot_sort_key(row: dict) -> tuple:
+    games = row["games"]
+    if not games:
+        return (1, 0.0, 0, row["name"])
+    return (0, -row["wins"] / games, -row["wins"], row["name"])
 
 
 class DebuggerState:
@@ -13,12 +43,20 @@ class DebuggerState:
         self.registry = registry
         self.cwd = cwd
         self.timeout = timeout
+        self.results = load_standings(Path(cwd) / STANDINGS_PATH)
         self.session: DebugSession | None = None
         self.lock = threading.Lock()
 
     def bots(self) -> list[dict]:
         fields = ("name", "language", "source", "timeout")
-        return [{key: entry.get(key, "" if key != "timeout" else None) for key in fields} for entry in self.registry]
+        rows = []
+        for entry in self.registry:
+            row = {key: entry.get(key, "" if key != "timeout" else None) for key in fields}
+            record = self.results.get(entry["name"])
+            row["wins"] = None if record is None else record["wins"]
+            row["games"] = None if record is None else record["games"]
+            rows.append(row)
+        return sorted(rows, key=_bot_sort_key)
 
     def spec(self, name: object) -> dict:
         for entry in self.registry:

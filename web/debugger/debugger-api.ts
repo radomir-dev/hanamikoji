@@ -1,5 +1,5 @@
 import { CARD_COUNTS } from "../components/cards.tsx";
-import type { ApiOptions, BotsResponse, Card, SessionResponse } from "./types.ts";
+import type { ApiOptions, BotOption, BotsResponse, Card, SessionResponse } from "./types.ts";
 
 export const parseHand = (value: string | null): Card[] => {
   const cards: Card[] = [];
@@ -45,8 +45,16 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 export const isSessionResponse = (data: unknown): data is SessionResponse => isRecord(data) && "session" in data;
 
+const isBotOption = (value: unknown): value is BotOption =>
+  isRecord(value) &&
+  typeof value.name === "string" &&
+  typeof value.language === "string" &&
+  typeof value.source === "string" &&
+  (value.wins === null || typeof value.wins === "number") &&
+  (value.games === null || typeof value.games === "number");
+
 export const isBotsResponse = (data: unknown): data is BotsResponse =>
-  isRecord(data) && "bots" in data && Array.isArray(data.bots);
+  isRecord(data) && "bots" in data && Array.isArray(data.bots) && data.bots.every(isBotOption);
 
 export const api = async <T>(
   path: string,

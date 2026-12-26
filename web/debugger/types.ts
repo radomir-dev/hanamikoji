@@ -25,6 +25,8 @@ export interface BotOption {
   name: string;
   language: string;
   source: string;
+  wins: number | null;
+  games: number | null;
 }
 
 export interface SessionBot {

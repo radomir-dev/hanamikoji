@@ -9,7 +9,24 @@ interface BotFieldProps {
   onBotChange: (value: string) => void;
 }
 
-const botLabel = (bot: BotOption) => (bot.language ? `${bot.name} — ${bot.language}` : bot.name);
+const resultLabel = (bot: BotOption) => {
+  if (bot.wins === null || bot.games === null || bot.games <= 0) {
+    return "";
+  }
+  return `${bot.wins}/${bot.games} (${Math.round((bot.wins / bot.games) * 100)}%)`;
+};
+
+const botLabel = (bot: BotOption) => {
+  const parts = [bot.name];
+  const result = resultLabel(bot);
+  if (result !== "") {
+    parts.push(result);
+  }
+  if (bot.language) {
+    parts.push(bot.language);
+  }
+  return parts.join(" — ");
+};
 
 const BotField = ({ setupBot, bots, onBotChange }: BotFieldProps) => {
   const items = bots.map((bot) => ({ label: botLabel(bot), value: bot.name }));

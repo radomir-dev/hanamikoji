@@ -1,10 +1,12 @@
 import json
+import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+from studio.debugger import DebuggerState, load_standings
 from studio.server import create_server
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,6 +87,34 @@ class DebuggerHttpTest(unittest.TestCase):
         self.assertIn("Hanamikoji", html)
         with urllib.request.urlopen(self.base + "/debugger", timeout=5) as response:
             self.assertIn("Hanamikoji", response.read().decode("utf-8"))
+
+
+class BotStandingsTest(unittest.TestCase):
+    def test_bots_sorted_by_win_rate_with_results(self):
+        registry = [{"name": "alpha"}, {"name": "beta"}, {"name": "gamma"}]
+        state = DebuggerState(registry, "/nonexistent", 1.0)
+        state.results = {"alpha": {"wins": 1, "games": 4}, "beta": {"wins": 3, "games": 4}}
+        bots = state.bots()
+        self.assertEqual([bot["name"] for bot in bots], ["beta", "alpha", "gamma"])
+        self.assertEqual((bots[0]["wins"], bots[0]["games"]), (3, 4))
+        self.assertIsNone(bots[2]["wins"])
+        self.assertIsNone(bots[2]["games"])
+
+    def test_load_standings_counts_games_and_skips_bad_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "standings.csv"
+            path.write_text(
+                "name,points,wins,draws,losses,forfeits\n"
+                "alpha,3,3,0,1,0\n"
+                "beta,1.5,1,1,2,0\n"
+                "bad,x,y,z,0,0\n",
+                encoding="utf-8",
+            )
+            results = load_standings(path)
+        self.assertEqual(results, {"alpha": {"wins": 3, "games": 4}, "beta": {"wins": 1, "games": 4}})
+
+    def test_load_standings_missing_file(self):
+        self.assertEqual(load_standings(Path("/nonexistent/standings.csv")), {})
 
 
 if __name__ == "__main__":
