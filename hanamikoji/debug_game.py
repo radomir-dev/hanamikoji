@@ -98,6 +98,8 @@ class DebugGame(Game):
     def _draw_and_wait(self) -> None:
         active = self.first_player ^ (self.turns_taken % 2)
         self._drawn = None
+        if self.draw_pile:
+            self.draw_pile.pop()
         self.waiting = ("draw", BOT) if active == BOT else ("action", HUMAN)
 
     def supply_bot_draw(self, card: object) -> None:

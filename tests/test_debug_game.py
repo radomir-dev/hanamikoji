@@ -94,6 +94,14 @@ class DebugGameRoundTest(unittest.TestCase):
         game.setup_round(BOT_HAND)
         self.assertIsNone(game.box_info)
 
+    def test_draw_pile_remaining_counts_down_each_turn(self):
+        game = self.game
+        game.apply_action(HUMAN, {"action": "secret", "card": 3})
+        self._bot(5, {"action": "trade_off", "cards": [0, 1]})
+        self.assertEqual(game.turns_taken, 2)
+        game.apply_action(HUMAN, {"action": "gift", "cards": [6, 6, 5]})
+        self.assertEqual(game.view(BOT)["draw_pile_remaining"], 5)
+
     def test_hidden_trade_off_keeps_cards_unspecified(self):
         game = self.game
         game.apply_hidden_action(HUMAN, "trade_off")
