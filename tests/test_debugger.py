@@ -52,19 +52,19 @@ class DebugSessionTest(DebuggerTestCase):
     def test_human_offer_goes_to_bot_and_bot_offer_goes_to_human(self):
         bot = self.session(actions=[{"action": "gift", "cards": [0, 1, 2]}], choices=[0])
         self.assertEqual(bot.phase, "human_action")
-        bot.submit_action({"action": "gift", "cards": [6, 6, 6]})
+        bot.submit_action({"action": "gift", "cards": [5, 6, 6]})
         snap = bot.snapshot()
-        self.assertEqual(snap["public"]["bot"][6], 1)
+        self.assertEqual(snap["public"]["bot"][5], 1)
         self.assertEqual(snap["public"]["human"][6], 2)
         self.assertEqual(snap["phase"], "bot_draw")
         entry = snap["log"][0]
         self.assertEqual(entry["kind"], "respond_offer")
         self.assertEqual(entry["result"], 0)
-        self.assertEqual(entry["offer"]["cards"], [6, 6, 6])
+        self.assertEqual(entry["offer"]["cards"], [5, 6, 6])
         self.assertNotIn("human_hand", entry["state"])
         self.assertIsInstance(entry["latency_ms"], float)
         with self.assertRaises(CommandError):
-            bot.submit_action({"action": "secret", "card": 6})
+            bot.submit_action({"action": "gift", "cards": [6, 6, 6]})
         with self.assertRaises(CommandError):
             bot.choose_draw(0)
         self.assertEqual(bot.phase, "bot_draw")
@@ -83,7 +83,7 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["public"]["bot"][0], 1)
         self.assertEqual(snap["public"]["bot"][2], 1)
         self.assertEqual(len(snap["log"]), 2)
-        bot.submit_action({"action": "secret", "card": 6})
+        bot.submit_action({"action": "secret"})
         self.assertEqual(bot.snapshot()["phase"], "bot_draw")
     def test_hidden_actions_and_secret_reveal_through_protocol(self):
         actions = [
@@ -153,7 +153,6 @@ class DebugSessionTest(DebuggerTestCase):
         with self.assertRaises(CommandError):
             DebugSession(self.spec([], []), str(ROOT), BOT_HAND, first_player=5)
 
-
 class DebuggerFullGameTest(unittest.TestCase):
     def test_full_game_against_random_bot(self):
         registry = load_registry(ROOT / "bots.json")
@@ -171,6 +170,8 @@ class DebuggerFullGameTest(unittest.TestCase):
                 bot.submit_action(self._human_action(snap))
             elif phase == "human_choice":
                 bot.submit_choice(0)
+            elif phase == "reveal_secret":
+                bot.submit_reveal(snap["hands"]["human"][0])
             elif phase == "setup":
                 bot.submit_bot_hand([5, 5, 5, 5, 6, 6])
             else:
@@ -187,9 +188,9 @@ class DebuggerFullGameTest(unittest.TestCase):
         cards = snap["hands"]["human"]
         available = snap["available_actions"]
         if "secret" in available:
-            return {"action": "secret", "card": cards[0]}
+            return {"action": "secret"}
         if "trade_off" in available:
-            return {"action": "trade_off", "cards": cards[:2]}
+            return {"action": "trade_off"}
         if "gift" in available:
             return {"action": "gift", "cards": cards[:3]}
         return {"action": "competition", "groups": [cards[:2], cards[2:4]]}

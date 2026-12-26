@@ -6,6 +6,8 @@ import copy
 from hanamikoji.cards import ACTIONS, GEISHA_VALUES
 from hanamikoji.debug_game import BOT, HUMAN, summarize_box
 
+from .hidden import deck_remaining, hidden_stats
+
 
 def offer_payload(pending: dict | None) -> dict | None:
     if pending is None:
@@ -27,14 +29,6 @@ def _active_player(game) -> int | None:
     if game.winner is not None or game.waiting[0] in ("setup", "reveal"):
         return None
     return game.first_player ^ (game.turns_taken % 2)
-
-
-def _deck_remaining(game, phase: str) -> int:
-    if phase == "setup":
-        return 8
-    if phase == "bot_draw":
-        return max(0, 8 - game.turns_taken)
-    return max(0, 7 - game.turns_taken)
 
 
 def _box_state(game, phase: str) -> dict:
@@ -69,8 +63,9 @@ def build_snapshot(
         "secrets": {"human": game.secrets[HUMAN], "bot": game.secrets[BOT]},
         "discards": {"human": sorted(game.discards[HUMAN]), "bot": sorted(game.discards[BOT])},
         "unknown": {"secret": bool(game.secret_pending), "trade_off": game.unknown_trade_off},
-        "deck_remaining": _deck_remaining(game, phase),
+        "deck_remaining": deck_remaining(game.turns_taken, phase),
         "box": _box_state(game, phase),
+        "hidden": hidden_stats(game, phase),
         "used": {"human": sorted(game.used[HUMAN]), "bot": sorted(game.used[BOT])},
         "available_actions": sorted(set(ACTIONS) - game.used[HUMAN]),
         "pending": offer_payload(game.pending),

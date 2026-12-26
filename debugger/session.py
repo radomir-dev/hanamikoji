@@ -4,12 +4,12 @@ from __future__ import annotations
 import copy
 import time
 
-from hanamikoji.debug_game import BOT, HUMAN, DebugGame, validate_bot_hand
+from hanamikoji.debug_game import BOT, HUMAN, DebugGame, trivial_offer_choice, validate_bot_hand
 from hanamikoji.protocol import BotError, BotProcess
 from hanamikoji.validation import IllegalMove
 
+from .auto import settle
 from .snapshot import build_snapshot, offer_payload
-
 class CommandError(Exception):
     pass
 
@@ -116,6 +116,13 @@ class DebugSession:
     def _check_winner(self) -> None:
         if self.game.winner is not None:
             self._finish_game()
+    def _settle(self) -> None:
+        if self.error is not None:
+            return
+        notice = settle(self.game)
+        if notice is not None:
+            self.notice = notice
+        self._check_winner()
     def choose_draw(self, card: object) -> None:
         if self.phase != "bot_draw":
             raise CommandError("bot is not drawing right now")
@@ -134,28 +141,23 @@ class DebugSession:
         except IllegalMove as exc:
             self._record_illegal(entry, exc)
             return
-        self._check_winner()
-    @staticmethod
-    def _is_hidden_action(action: object) -> bool:
-        if not isinstance(action, dict):
-            return False
-        return ((action.get("action") == "secret" and "card" not in action) or
-                (action.get("action") == "trade_off" and "cards" not in action))
+        self._settle()
     def submit_action(self, action: object) -> None:
         if self.phase != "human_action":
             raise CommandError("it is not the human's action right now")
+        name = action.get("action") if isinstance(action, dict) else None
         try:
-            if isinstance(action, dict) and self._is_hidden_action(action):
-                self.game.apply_hidden_action(HUMAN, action["action"])
-                self._record("action", action)
-                self._check_winner()
+            if name in ("secret", "trade_off"):
+                self.game.apply_hidden_action(HUMAN, name)
+                self._record("action", {"action": name})
+                self._settle()
                 return
             self.game.apply_action(HUMAN, action)
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("action", action)
-        if self.game.pending is None:
-            self._check_winner()
+        if self.game.pending is None or trivial_offer_choice(self.game.pending) is not None:
+            self._settle()
             return
         offer = offer_payload(self.game.pending)
         entry, reply = self._ask_bot("respond_offer", self.game.view(BOT), offer)
@@ -168,7 +170,7 @@ class DebugSession:
         except IllegalMove as exc:
             self._record_illegal(entry, exc)
             return
-        self._check_winner()
+        self._settle()
     def submit_choice(self, choice: object) -> None:
         if self.phase != "human_choice":
             raise CommandError("there is no bot offer to answer")
@@ -177,7 +179,7 @@ class DebugSession:
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("choice", choice)
-        self._check_winner()
+        self._settle()
     def submit_reveal(self, card: object) -> None:
         if self.phase != "reveal_secret":
             raise CommandError("there is no hidden secret to reveal")
@@ -186,7 +188,7 @@ class DebugSession:
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("reveal", card)
-        self._check_winner()
+        self._settle()
     def submit_bot_hand(self, cards: object) -> None:
         if self.phase != "setup":
             raise CommandError("the bot hand can only be set between rounds")
@@ -195,3 +197,4 @@ class DebugSession:
         except IllegalMove as exc:
             raise CommandError(str(exc)) from exc
         self._record("hand", cards)
+        self._settle()

@@ -25,6 +25,15 @@ def summarize_box(cards: list[int]) -> dict:
     }
 
 
+def trivial_offer_choice(pending: dict | None) -> int | None:
+    if pending is None:
+        return None
+    if pending["kind"] == "gift":
+        return 0 if len(set(pending["cards"])) == 1 else None
+    groups = pending["groups"]
+    return 0 if sorted(groups[0]) == sorted(groups[1]) else None
+
+
 def validate_bot_hand(cards: object) -> list[int]:
     if not isinstance(cards, list) or len(cards) != BOT_HAND_SIZE:
         raise IllegalMove(f"bot hand must contain exactly {BOT_HAND_SIZE} cards")
