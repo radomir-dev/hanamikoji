@@ -88,7 +88,7 @@ main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .empty { color: var(--text-2); opacity: 0.65; }
 .muted { color: var(--text-2); font-size: 12px; }
 .unknown-pill { display: inline-flex; padding: 2px 7px; border-radius: 999px; background: var(--raised); color: var(--text-2); font-size: 11px; font-weight: 600; }
-.card-stack { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.card-stack { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; vertical-align: middle; }
 .item-icon {
   width: 1em; height: 1em; flex: 0 0 auto; fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.14em;

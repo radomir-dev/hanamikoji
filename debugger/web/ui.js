@@ -81,21 +81,21 @@ export function seatName(seat) {
   return seat === 0 ? "Przeciwnik" : "Bot";
 }
 
+function inlineCards(cards) {
+  return `<span class="card-stack">${cards.map((card) => cardFace(card)).join("")}</span>`;
+}
+
 export function actionHtml(action) {
   if (!action || typeof action !== "object") return `<span class="bad">nieprawidłowa akcja</span>`;
   const name = action.action;
   const cards = action.cards || [];
-  if (name === "secret") return `<strong>Sekret</strong> ${cardFace(action.card, { tiny: true })}`;
-  if (name === "trade_off") {
-    return `<strong>Eliminacja</strong> ${cards.map((c) => cardFace(c, { tiny: true })).join("")}`;
-  }
-  if (name === "gift") {
-    return `<strong>Kompromis</strong> ${cards.map((c) => cardFace(c, { tiny: true })).join("")}`;
-  }
+  if (name === "secret") return `<strong>Sekret</strong> ${cardFace(action.card)}`;
+  if (name === "trade_off") return `<strong>Eliminacja</strong> ${inlineCards(cards)}`;
+  if (name === "gift") return `<strong>Kompromis</strong> ${inlineCards(cards)}`;
   if (name === "competition") {
     const groups = action.groups || [];
     return `<strong>Podwójny Podarunek</strong> ${groups.map((group) =>
-      `<span class="group-inline">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span>`).join(" / ")}`;
+      `<span class="group-inline">${group.map((card) => cardFace(card)).join("")}</span>`).join(" / ")}`;
   }
   return `<span class="bad">${esc(name)}</span>`;
 }
@@ -104,11 +104,11 @@ export function offerChoiceHtml(offer, choice) {
   if (!offer || !Number.isInteger(choice)) return `<span class="bad">nieprawidłowy wybór</span>`;
   if (offer.kind === "gift") {
     const card = offer.cards && offer.cards[choice];
-    return card === undefined ? `<span class="bad">wybór poza zakresem</span>` : cardFace(card, { tiny: true });
+    return card === undefined ? `<span class="bad">wybór poza zakresem</span>` : cardFace(card);
   }
   const group = offer.groups && offer.groups[choice];
   if (!group) return `<span class="bad">wybór poza zakresem</span>`;
-  return group.map((c) => cardFace(c, { tiny: true })).join("");
+  return inlineCards(group);
 }
 
 export function themeToggle() {
