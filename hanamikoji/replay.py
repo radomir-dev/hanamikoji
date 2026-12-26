@@ -9,6 +9,31 @@ from pathlib import Path
 from . import rules
 
 
+def write_replay(path: Path, result: dict, max_rounds: int) -> None:
+    lines = [
+        {
+            "event": "match",
+            "seed": result["seed"],
+            "bots": result["bots"],
+            "max_rounds": max_rounds,
+        }
+    ]
+    for move in result["moves"]:
+        lines.append({"event": "move", **move})
+    lines.append(
+        {
+            "event": "result",
+            "winner_seat": result["winner_seat"],
+            "reason": result["reason"],
+            "detail": result["detail"],
+            "rounds": result["rounds"],
+            "score": result["score"],
+            "geishas": result["geishas"],
+        }
+    )
+    path.write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
+
+
 def load_replay(path: Path) -> tuple[dict, list[dict]]:
     header = None
     moves = []

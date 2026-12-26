@@ -72,10 +72,10 @@ Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgen
 
 ## Faza 6 — turniej zbiorczy i domknięcie
 
-- [ ] Pełny test `test_all_registered_bots_play_legally` na wszystkich botach.
-- [ ] Turniej wszystkich botów (co najmniej 2 partie na parę, z zamianą miejsc).
-- [ ] Playoff top botów z większą liczbą partii.
-- [ ] Aktualizacja `UPSTREAM.md`, `PLAN.md`, wyników w `results/` i commit.
+- [x] Pełny test `test_all_registered_bots_play_legally` na wszystkich botach; testy 37/37.
+- [x] Turniej wszystkich 24 botów: 2 partie na parę (552 partie, `--jobs 28`, zero walkowerów), `results/final-round-robin/standings.md` — 1. `buaa_montecarlo` 44, 2. `buaa_classmate` 36, 3. `greedy` 35, 4. `claude_ai` 34, 5. `triw_normal` 33.
+- [x] Playoff top 5: 10 partii na parę (100 gier, zero walkowerów), `results/final-playoff-top5/standings.md` — 1. `buaa_montecarlo` 30/40, 2. `claude_ai` 20, 3. `triw_normal` 18, 4. `buaa_classmate` 17, 5. `greedy` 15.
+- [x] Aktualizacja `UPSTREAM.md`, `PLAN.md`, `PROTOCOL.md`, wyników w `results/` i commit.
 
 ## Szacunki i kolejność
 

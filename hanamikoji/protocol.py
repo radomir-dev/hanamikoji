@@ -10,6 +10,7 @@ import time
 
 PROTOCOL_VERSION = 1
 MAX_LINE_BYTES = 1 << 20
+MIN_STARTUP_TIMEOUT = 15.0
 
 
 class BotError(Exception):
@@ -52,7 +53,7 @@ class BotProcess:
                 "time_limit_ms": int(self.timeout * 1000),
             }
         )
-        reply = self._read_json(self.timeout)
+        reply = self._read_json(max(self.timeout, MIN_STARTUP_TIMEOUT))
         if not isinstance(reply, dict):
             raise BotError("handshake reply must be an object")
         if "name" in reply:

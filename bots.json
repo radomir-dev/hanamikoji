@@ -1,151 +1,255 @@
 [
   {
     "name": "random",
-    "command": ["python3", "-m", "bots.random_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.random_bot"
+    ],
     "language": "python",
     "source": "built-in baseline (uniform random legal moves)"
   },
   {
     "name": "greedy",
-    "command": ["python3", "-m", "bots.greedy_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.greedy_bot"
+    ],
     "language": "python",
     "source": "built-in baseline (one-ply heuristic)"
   },
   {
     "name": "felix_robert",
-    "command": ["python3", "-m", "bots.felix_bots", "robert"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.felix_bots",
+      "robert"
+    ],
     "language": "python",
     "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.RobertRandom"
   },
   {
     "name": "felix_keri",
-    "command": ["python3", "-m", "bots.felix_bots", "keri"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.felix_bots",
+      "keri"
+    ],
     "language": "python",
     "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.KeriRandom"
   },
   {
     "name": "felix_smarter_keri",
-    "command": ["python3", "-m", "bots.felix_bots", "smarter_keri"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.felix_bots",
+      "smarter_keri"
+    ],
     "language": "python",
     "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.SlightlySmarterKeri"
   },
   {
     "name": "felix_pink5",
-    "command": ["python3", "-m", "bots.felix_bots", "pink5"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.felix_bots",
+      "pink5"
+    ],
     "language": "python",
     "source": "port of felixbauckholt/hanamikoji@bbc321854 basic_players.ExampleGreedyPlayer"
   },
   {
     "name": "claude_ai",
-    "command": ["python3", "-m", "bots.claude_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.claude_bot"
+    ],
     "language": "python",
     "source": "port of probablynotmagic/HanamikojiClaude@b448d594 src/ai.js"
   },
   {
     "name": "prologin_champion",
-    "command": ["python3", "-m", "bots.prologin_champion_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.prologin_champion_bot"
+    ],
     "language": "python",
     "source": "port of AntoninLoubiere/Hanamikoji@a2c4642f players/python/Champion.py (AGPL-3.0)"
   },
   {
     "name": "auto_bot",
-    "command": ["python3", "-m", "bots.auto_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.auto_bot"
+    ],
     "language": "python",
     "source": "port of ChrisBrooksbank/autoHanamikoji@f4d2626e src/app/bots/bot-base.ts"
   },
   {
     "name": "pyhanamikoji",
-    "command": ["python3", "-m", "bots.pyhanamikoji_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.pyhanamikoji_bot"
+    ],
     "language": "python",
     "source": "port of peter-seres/pyhanamikoji@0dd970e5 arcade_game/gui_agent.py (MIT)"
   },
   {
     "name": "buaa_montecarlo",
-    "command": ["python3", "-m", "bots.buaa_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.buaa_bot"
+    ],
     "language": "python + Go/Wasm",
     "timeout": 4.0,
     "source": "adapter for Rosalind-savona/BUAA-2026-SE-PairProgramming-public@66c0b245 (build via bots/setup_buaa.sh)"
   },
   {
     "name": "buaa_classmate",
-    "command": ["python3", "-m", "bots.buaa_classmate_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.buaa_classmate_bot"
+    ],
     "language": "python + AssemblyScript/Wasm",
     "source": "prebuilt classmate release.wasm from Cl0udTide/BUAA-SE-Hanamikoji@77820423 (setup via bots/setup_buaa_family.sh)"
   },
   {
     "name": "cl0udtide_buaa",
-    "command": ["python3", "-m", "bots.cl0udtide_buaa_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.cl0udtide_buaa_bot"
+    ],
     "language": "python + AssemblyScript/Wasm",
     "source": "port/adapter for Cl0udTide/BUAA-SE-Hanamikoji@77820423 src/T3/t3-as (setup via bots/setup_buaa_family.sh)"
   },
   {
     "name": "lazyfish_buaa",
-    "command": ["python3", "-m", "bots.lazyfish_buaa_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.lazyfish_buaa_bot"
+    ],
     "language": "python + AssemblyScript/Wasm",
     "source": "port/adapter for lazyfish-lc/hanamikoji-pair@185eeab4 src/T3/t3-as (setup via bots/setup_buaa_family.sh)"
   },
   {
     "name": "will_max",
-    "command": ["python3", "-m", "bots.will_agents", "max"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.will_agents",
+      "max"
+    ],
     "language": "python",
     "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 MaxAgent"
   },
   {
     "name": "will_min",
-    "command": ["python3", "-m", "bots.will_agents", "min"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.will_agents",
+      "min"
+    ],
     "language": "python",
     "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 MinAgent"
   },
   {
     "name": "will_clever",
-    "command": ["python3", "-m", "bots.will_agents", "clever"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.will_agents",
+      "clever"
+    ],
     "language": "python",
     "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 CleverAgent"
   },
   {
     "name": "will_random",
-    "command": ["python3", "-m", "bots.will_agents", "random"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.will_agents",
+      "random"
+    ],
     "language": "python",
     "source": "port of WillDinauer/Hanamikoji-Game@f4aa0182 RandomAgent"
   },
   {
     "name": "will_dqn_baseline",
-    "command": ["bash", "bots/will_dqn_bot.sh", "baseline"],
+    "command": [
+      "bash",
+      "bots/will_dqn_bot.sh",
+      "baseline"
+    ],
     "language": "python + torch",
     "timeout": 5.0,
     "source": "WillDinauer/Hanamikoji-Game@f4aa0182 DQNAgent checkpoint DQN_Model_baseline.pth (setup via bots/setup_will.sh)"
   },
   {
     "name": "will_dqn2",
-    "command": ["bash", "bots/will_dqn_bot.sh", "model2"],
+    "command": [
+      "bash",
+      "bots/will_dqn_bot.sh",
+      "model2"
+    ],
     "language": "python + torch",
     "timeout": 5.0,
     "source": "WillDinauer/Hanamikoji-Game@f4aa0182 DQNAgent checkpoint DQN_Model2.pth (setup via bots/setup_will.sh)"
   },
   {
     "name": "will_dqn6",
-    "command": ["bash", "bots/will_dqn_bot.sh", "model6"],
+    "command": [
+      "bash",
+      "bots/will_dqn_bot.sh",
+      "model6"
+    ],
     "language": "python + torch",
     "timeout": 5.0,
     "source": "WillDinauer/Hanamikoji-Game@f4aa0182 DQNAgent checkpoint DQN_Model6.pth (setup via bots/setup_will.sh)"
   },
   {
     "name": "will_dqn_vs_rand",
-    "command": ["bash", "bots/will_dqn_bot.sh", "vs_rand"],
+    "command": [
+      "bash",
+      "bots/will_dqn_bot.sh",
+      "vs_rand"
+    ],
     "language": "python + torch",
     "timeout": 5.0,
     "source": "WillDinauer/Hanamikoji-Game@f4aa0182 DQNAgent checkpoint DQN_Model_vs_rand.pth (setup via bots/setup_will.sh)"
   },
   {
     "name": "east_fuzzy",
-    "command": ["python3", "-m", "bots.east_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.east_bot"
+    ],
     "language": "python + Java",
     "timeout": 3.0,
     "source": "adapter for EastDetective/ProjectHanamikoji@e98e6686 AiBrain fuzzy logic (headless worker built via bots/setup_east.sh)"
   },
   {
     "name": "triw_normal",
-    "command": ["python3", "-m", "bots.triw_normal_bot"],
+    "command": [
+      "python3",
+      "-m",
+      "bots.triw_normal_bot"
+    ],
     "language": "python",
     "timeout": 5.0,
     "source": "adapter/shim for Triw-12/hanamikoji_solve@e5c4d068 algos/Algo_normal/algo_normal.py (setup via bots/setup_triw.sh)"

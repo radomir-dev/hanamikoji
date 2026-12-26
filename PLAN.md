@@ -52,5 +52,12 @@ Stack: Python 3 (stdlib) na silnik reguł i runner turniejowy; boty w dowolnym j
 - [x] Turniej z `buaa_montecarlo`: wszystkie 11 botów, 2 partie na parę (`results/round-robin-2-all/standings.md` — 1. `greedy` 19 pkt, 2. `buaa_montecarlo` 18 pkt, 3. `claude_ai` 10 pkt).
 - [x] Playoff top 3: 6 partii na parę (`results/playoff-top3/standings.md` — 1. `buaa_montecarlo` 9 pkt, 2. `claude_ai` 6 pkt, 3. `greedy` 3 pkt).
 
+## Runda 2 — wyniki końcowe
+
+- [x] Plan dodawania botów: `BOTS-PLAN.md` (fazy 0–6 wykonane).
+- [x] 24 boty w `bots.json`, testy 37/37.
+- [x] Finalny round-robin (2 partie na parę, 552 gry, zero walkowerów): `results/final-round-robin/standings.md` — 1. `buaa_montecarlo` 44, 2. `buaa_classmate` 36, 3. `greedy` 35, 4. `claude_ai` 34, 5. `triw_normal` 33, 6. `east_fuzzy` 27.
+- [x] Playoff top 5 (10 partii na parę, 100 gier): `results/final-playoff-top5/standings.md` — 1. `buaa_montecarlo` 30/40, 2. `claude_ai` 20, 3. `triw_normal` 18, 4. `buaa_classmate` 17, 5. `greedy` 15.
+
 ## Szacunek
 Silnik + protokół + runner: ok. 1 dzień. Adapter jednego bota: 1–3 h zależnie od jakości kodu źródłowego.

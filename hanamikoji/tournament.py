@@ -6,10 +6,12 @@ import csv
 import itertools
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import rules
 from .match import FORFEIT, play_match
+from .replay import write_replay
 
 
 def load_registry(path: Path) -> list[dict]:
@@ -62,31 +64,6 @@ def _record(standings: dict[str, dict], result: dict) -> None:
         standings[seats[loser]]["forfeits"] += 1
 
 
-def _write_replay(path: Path, result: dict, max_rounds: int) -> None:
-    lines = [
-        {
-            "event": "match",
-            "seed": result["seed"],
-            "bots": result["bots"],
-            "max_rounds": max_rounds,
-        }
-    ]
-    for move in result["moves"]:
-        lines.append({"event": "move", **move})
-    lines.append(
-        {
-            "event": "result",
-            "winner_seat": result["winner_seat"],
-            "reason": result["reason"],
-            "detail": result["detail"],
-            "rounds": result["rounds"],
-            "score": result["score"],
-            "geishas": result["geishas"],
-        }
-    )
-    path.write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
-
-
 def _sort_standings(standings: dict[str, dict]) -> list[dict]:
     return sorted(standings.values(), key=lambda row: (-row["points"], -row["wins"], row["name"]))
 
@@ -101,6 +78,17 @@ def standings_markdown(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _schedule(bots: list[dict], games_per_pair: int, seed: int) -> list[tuple]:
+    schedule = []
+    game_index = 0
+    for first, second in itertools.combinations(bots, 2):
+        for game_no in range(games_per_pair):
+            seats = [first, second] if game_no % 2 == 0 else [second, first]
+            schedule.append((game_index, seats, seed + game_index))
+            game_index += 1
+    return schedule
+
+
 def run_tournament(
     bots: list[dict],
     games_per_pair: int,
@@ -110,28 +98,37 @@ def run_tournament(
     out_dir: Path,
     max_rounds: int = rules.MAX_ROUNDS_DEFAULT,
     progress=None,
+    jobs: int = 1,
 ) -> dict:
     if games_per_pair < 1:
         raise ValueError("games per pair must be at least 1")
-    standings = {bot["name"]: _empty_row(bot["name"]) for bot in bots}
+    if jobs < 1:
+        raise ValueError("jobs must be at least 1")
+    out_dir.mkdir(parents=True, exist_ok=True)
     replay_dir = out_dir / "replays"
     replay_dir.mkdir(parents=True, exist_ok=True)
-    results = []
-    game_index = 0
-    for first, second in itertools.combinations(bots, 2):
-        for game_no in range(games_per_pair):
-            seats = [first, second] if game_no % 2 == 0 else [second, first]
-            game_seed = seed + game_index
-            result = play_match(seats, game_seed, timeout, cwd, max_rounds)
-            results.append(result)
-            _record(standings, result)
-            replay_path = replay_dir / (
-                f"{game_index:03d}_{seats[0]['name']}_vs_{seats[1]['name']}_seed{game_seed}.jsonl"
-            )
-            _write_replay(replay_path, result, max_rounds)
-            if progress is not None:
-                progress(result)
-            game_index += 1
+    schedule = _schedule(bots, games_per_pair, seed)
+
+    def play(item: tuple) -> tuple[int, dict]:
+        game_index, seats, game_seed = item
+        result = play_match(seats, game_seed, timeout, cwd, max_rounds)
+        replay_path = replay_dir / (
+            f"{game_index:03d}_{seats[0]['name']}_vs_{seats[1]['name']}_seed{game_seed}.jsonl"
+        )
+        write_replay(replay_path, result, max_rounds)
+        return game_index, result
+
+    if jobs > 1:
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            outcomes = list(pool.map(play, schedule))
+    else:
+        outcomes = [play(item) for item in schedule]
+    results = [result for _, result in sorted(outcomes, key=lambda item: item[0])]
+    standings = {bot["name"]: _empty_row(bot["name"]) for bot in bots}
+    for result in results:
+        _record(standings, result)
+        if progress is not None:
+            progress(result)
     rows = _sort_standings(standings)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "standings.md").write_text(standings_markdown(rows) + "\n", encoding="utf-8")
@@ -163,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=2.0, help="seconds per bot request")
     parser.add_argument("--max-rounds", type=int, default=rules.MAX_ROUNDS_DEFAULT)
     parser.add_argument("--out", default="results/latest")
+    parser.add_argument("--jobs", type=int, default=1, help="parallel games")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     config_path = Path(args.config).resolve()
@@ -181,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.out),
             args.max_rounds,
             progress=None if args.quiet else _print_progress,
+            jobs=args.jobs,
         )
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)

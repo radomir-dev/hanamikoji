@@ -51,11 +51,33 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(result["winner_seat"], 1)
 
     def test_timeout_is_forfeit(self):
-        slow = {"name": "slow", "command": ["python3", "-c", "import time; time.sleep(5)"]}
+        script = (
+            "import json, sys, time; "
+            "print(json.dumps({'name': 'slow', 'version': '1'}), flush=True); "
+            "sys.stdin.readline(); time.sleep(5)"
+        )
+        slow = {"name": "slow", "command": ["python3", "-c", script]}
         other = {"name": "greedy", "command": ["python3", "-m", "bots.greedy_bot"]}
         result = play_match([slow, other], 1, 0.2, str(ROOT))
         self.assertEqual(result["reason"], "forfeit")
         self.assertEqual(result["winner_seat"], 1)
+
+    def test_parallel_matches_sequential(self):
+        registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
+        bots = [registry["greedy"], registry["random"], registry["will_max"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            sequential = run_tournament(bots, 2, 30, 5.0, str(ROOT), Path(tmp) / "seq", jobs=1)
+            parallel = run_tournament(bots, 2, 30, 5.0, str(ROOT), Path(tmp) / "par", jobs=3)
+            self.assertEqual(
+                {row["name"] for row in sequential["standings"]},
+                {row["name"] for row in parallel["standings"]},
+            )
+            self.assertEqual(len(parallel["results"]), 6)
+            self.assertTrue(all(r["reason"] == "normal" for r in parallel["results"]))
+            self.assertEqual(
+                sorted(p.name for p in (Path(tmp) / "seq" / "replays").glob("*.jsonl")),
+                sorted(p.name for p in (Path(tmp) / "par" / "replays").glob("*.jsonl")),
+            )
 
     def test_tournament_outputs_and_replay(self):
         registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
