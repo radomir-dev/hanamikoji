@@ -1,5 +1,5 @@
 import { renderHidden } from "./hidden.js";
-import { renderHistory, renderLog } from "./log.js";
+import { renderLog } from "./log.js";
 import { renderPrompt } from "./prompt.js";
 import { renderSetupForm } from "./setup.js";
 import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName, themeToggle } from "./ui.js";
@@ -144,8 +144,7 @@ export function renderGame(session, ui) {
     renderPrompt(session, ui) + `</main>` +
     `<aside class="side-panel">` +
     renderBoxPanel(session) +
-    `<section class="side-section"><div class="section-title"><h2>Runda ${session.round}</h2><span class="table-hint">${esc(seatName(session.first_player))} zaczyna</span></div>${renderHistory(session)}</section>` +
+    `<section class="side-section"><div class="section-title"><h2>Log rundy ${session.round}</h2><span class="table-hint">${esc(seatName(session.first_player))} zaczyna</span></div>${renderLog(session)}</section>` +
     renderHidden(session) +
-    `<section class="side-section"><div class="section-title"><h2>Decyzje bota</h2><span class="table-hint">${session.log.length} ${session.log.length === 1 ? "wpis" : "wpisów"}</span></div>${renderLog(session, ui.expandedLog)}</section>` +
     `</aside></div>${modal}</div>`;
 }

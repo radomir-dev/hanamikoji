@@ -6,58 +6,58 @@ function historyAction(entry) {
   return { action: entry.action, cards: entry.cards };
 }
 
-function historyChoice(entry) {
-  if (entry.action !== "gift" && entry.action !== "competition") return "";
-  if (!Number.isInteger(entry.choice)) return `<span class="muted"> · czeka na wybór</span>`;
-  const offer = {
+function offerOf(entry) {
+  if (entry.action !== "gift" && entry.action !== "competition") return null;
+  return {
     kind: entry.action === "gift" ? "gift" : "competition",
     cards: entry.cards,
     groups: entry.groups,
   };
-  return `<span class="choice-note"> → wybrano ${offerChoiceHtml(offer, entry.choice)}</span>`;
 }
 
-export function renderHistory(session) {
-  if (!session.history.length) {
-    return `<p class="empty-note">Brak ruchów w tej rundzie.</p>`;
-  }
-  const items = session.history.map((entry) => {
-    const side = entry.seat === 0 ? "human" : "bot";
-    return `<li class="history-item ${side}"><span class="actor">${seatName(entry.seat)}</span>` +
-      `<div class="history-body">${actionHtml(historyAction(entry))}${historyChoice(entry)}</div></li>`;
-  }).join("");
-  return `<ol class="history-list">${items}</ol>`;
+function actorChip(seat) {
+  return `<span class="actor-chip ${seat === 0 ? "human" : "bot"}">${seatName(seat)}</span>`;
 }
 
-function detailBlock(title, data, open = true) {
-  if (data === null || data === undefined) return "";
-  const text = typeof data === "string" ? data : JSON.stringify(data, null, 2);
-  return `<details class="json-block" ${open ? "open" : ""}><summary>${title}</summary>` +
-    `<pre>${esc(text)}</pre></details>`;
-}
-
-function logEntry(entry, expanded) {
-  const isOpen = expanded === entry.id;
-  const kind = entry.kind === "choose_action" ? "Wybór akcji" : "Odpowiedź na ofertę";
-  const time = entry.latency_ms === null ? "—" : `${entry.latency_ms} ms`;
-  const body = isOpen
-    ? `<div class="log-body">` +
-      `<div class="log-meta">${esc(kind)} · ${esc(time)} · id ${entry.id}</div>` +
-      detailBlock("Stan wysłany botowi", entry.state) +
-      detailBlock("Oferta", entry.offer) +
-      detailBlock("Odpowiedź bota", entry.reply) +
-      (entry.error ? detailBlock("Błąd", entry.error) : "") +
-      `</div>`
+function decisionRow(seat, body, decision = null) {
+  const time = decision && decision.latency_ms !== null && decision.latency_ms !== undefined
+    ? `<span class="decision-time">${esc(decision.latency_ms)} ms</span>`
     : "";
-  return `<article class="log-entry${isOpen ? " open" : ""}${entry.error ? " failed" : ""}">` +
-    `<button type="button" class="log-head" data-toggle-log="${entry.id}" aria-expanded="${isOpen}">` +
-    `<span class="log-top"><span class="log-id">#${entry.id}</span><span class="log-time">${esc(time)}</span>` +
-    `<span class="log-chevron">${isOpen ? "▴" : "▾"}</span></span>` +
-    `<span class="log-summary">${logSummary(entry)}</span></button>${body}</article>`;
+  return `<li class="decision-row ${seat === 0 ? "human" : "bot"}">` +
+    `<div class="decision-main">${actorChip(seat)}<div class="decision-body">${body}</div>${time}</div></li>`;
 }
 
-export function renderLog(session, expanded) {
-  if (!session.log.length) return `<p class="empty-note">Bot jeszcze nie podejmował decyzji.</p>`;
-  const entries = [...session.log].reverse().map((entry) => logEntry(entry, expanded)).join("");
-  return `<div class="log-list">${entries}</div>`;
+function choiceBody(offer, choice) {
+  return `<span class="choice-label">Wybiera:</span> ${offerChoiceHtml(offer, choice)}`;
+}
+
+export function renderLog(session) {
+  const botActions = session.log.filter((entry) => entry.kind === "choose_action");
+  const botResponses = session.log.filter((entry) => entry.kind === "respond_offer");
+  const rows = [];
+  for (const entry of session.history) {
+    const offer = offerOf(entry);
+    if (entry.seat === 1) {
+      const decision = botActions.shift() || null;
+      rows.push(decisionRow(1, decision ? logSummary(decision) : actionHtml(historyAction(entry)), decision));
+      if (offer) {
+        rows.push(decisionRow(0, Number.isInteger(entry.choice)
+          ? choiceBody(offer, entry.choice)
+          : `<span class="muted">czeka na wybór</span>`));
+      }
+      continue;
+    }
+    rows.push(decisionRow(0, actionHtml(historyAction(entry))));
+    if (!offer) continue;
+    const decision = botResponses.shift() || null;
+    if (decision) rows.push(decisionRow(1, logSummary(decision), decision));
+    else if (Number.isInteger(entry.choice)) {
+      rows.push(decisionRow(1, logSummary({ kind: "respond_offer", offer, result: entry.choice })));
+    } else rows.push(decisionRow(1, `<span class="muted">czeka na wybór</span>`));
+  }
+  for (const decision of [...botActions, ...botResponses]) {
+    rows.push(decisionRow(1, logSummary(decision), decision));
+  }
+  if (!rows.length) return `<p class="empty-note">Brak ruchów w tej rundzie.</p>`;
+  return `<ol class="decision-list">${rows.join("")}</ol>`;
 }

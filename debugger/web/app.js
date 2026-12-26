@@ -11,7 +11,7 @@ function toggleTheme() {
 const state = {
   bots: [], session: null, setupBot: "", setupFirst: 0, setupHand: [],
   selectedAction: null, selectedCards: [], offerChoice: null, drawChoice: null, busy: false, busyText: "",
-  formError: "", actionError: "", expandedLog: null,
+  formError: "", actionError: "",
 };
 async function api(path, { method = "GET", body } = {}) {
   const hasBody = body !== undefined;
@@ -55,7 +55,7 @@ function render() {
 }
 function resetLocal() {
   Object.assign(state, {
-    session: null, selectedAction: null, selectedCards: [], offerChoice: null, drawChoice: null, expandedLog: null,
+    session: null, selectedAction: null, selectedCards: [], offerChoice: null, drawChoice: null,
     formError: "", actionError: "", busy: false, busyText: "",
   });
 }
@@ -158,11 +158,11 @@ async function newGame() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card],[data-confirm-draw],[data-calculate-bot]," +
-    "[data-pick-offer],[data-confirm-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game],[data-theme-toggle]");
+    "[data-pick-offer],[data-confirm-offer],[data-reveal-card],[data-undo],[data-new-game],[data-theme-toggle]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
   if (data.themeToggle !== undefined) { toggleTheme(); return; }
-  if (state.busy && data.toggleLog === undefined) return;
+  if (state.busy) return;
   if (data.addHand !== undefined) addHandCard(Number(data.addHand));
   else if (data.removeHand !== undefined) { state.setupHand.splice(Number(data.removeHand), 1); state.formError = ""; render(); }
   else if (data.startGame !== undefined) session ? submitRoundHand() : startNewGame();
@@ -193,11 +193,7 @@ document.addEventListener("click", (event) => {
   }
   else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
   else if (data.undo !== undefined) runCommand("undo", {}, "Cofam ostatni krok…", true);
-  else if (data.toggleLog !== undefined) {
-    const id = Number(data.toggleLog);
-    state.expandedLog = state.expandedLog === id ? null : id;
-    render();
-  } else if (data.newGame !== undefined) newGame();
+  else if (data.newGame !== undefined) newGame();
 });
 document.addEventListener("change", (event) => {
   const target = event.target;

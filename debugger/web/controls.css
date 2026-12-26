@@ -47,34 +47,24 @@
 .error-box { margin: 0; padding: 11px 13px; border-radius: 9px; background: var(--danger-soft); color: var(--red-ink); font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
 .end-prompt { border-top-color: var(--text-2); }
 
-/* Historia i decyzje bota */
+/* Log rundy: decyzje przeciwnika i bota */
 .side-panel { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; padding-right: 2px; }
 .side-section { padding: 15px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
 .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .section-title h2 { font-family: var(--serif); font-size: 18px; font-weight: 600; }
 .table-hint { color: var(--text-2); font-size: 11px; }
-.history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.history-item { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 7px; align-items: start; font-size: 12px; line-height: 1.85; }
-.actor { font-weight: 700; font-size: 11px; color: var(--accent); white-space: nowrap; }
-.history-item.bot .actor { color: var(--text-2); }
-.history-body { min-width: 0; }
-.choice-note { color: var(--text-2); }
 .group-inline { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 2px; }
-.log-list { display: flex; flex-direction: column; gap: 8px; }
-.log-entry { border: 1px solid var(--border); border-radius: 10px; background: var(--raised); overflow: hidden; }
-.log-entry.open { border-color: var(--accent); background: var(--surface); }
-.log-entry.failed { border-color: var(--red-ink); }
-.log-head { display: flex; flex-direction: column; gap: 5px; width: 100%; padding: 9px 11px; border: none; background: transparent; text-align: left; }
-.log-top { display: flex; align-items: center; gap: 7px; width: 100%; }
-.log-id { font-family: var(--mono); font-size: 11px; font-weight: 700; }
-.log-time { margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
-.log-chevron { font-size: 10px; color: var(--text-2); }
-.log-summary { font-size: 12px; line-height: 1.85; }
-.log-body { padding: 9px 11px 11px; border-top: 1px solid var(--border); }
-.log-meta { margin-bottom: 7px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
-.json-block { margin-top: 6px; }
-.json-block summary { cursor: pointer; font-size: 11.5px; font-weight: 700; color: var(--accent); }
-.json-block pre { margin: 5px 0 0; padding: 8px 9px; max-height: 260px; overflow: auto; border-radius: 7px; background: var(--bg); font-family: var(--mono); font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.decision-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.decision-row { padding: 7px 9px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); }
+.decision-row.human { border-left: 4px solid var(--accent); }
+.decision-row.bot { border-left: 4px solid var(--text-2); }
+.decision-main { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.actor-chip { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 72px; padding: 3px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.actor-chip.human { background: var(--accent); color: var(--on-accent); }
+.actor-chip.bot { background: var(--text-2); color: var(--surface); }
+.decision-body { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.75; }
+.decision-time { flex: none; margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); white-space: nowrap; }
+.choice-label { color: var(--text-2); font-weight: 600; }
 .empty-note { color: var(--text-2); font-size: 12px; }
 
 /* Prawdopodobieństwo karty Spalonej */
