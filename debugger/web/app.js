@@ -10,7 +10,7 @@ function toggleTheme() {
 }
 const state = {
   bots: [], session: null, setupBot: "", setupFirst: 0, setupHand: [],
-  selectedAction: null, selectedCards: [], busy: false, busyText: "",
+  selectedAction: null, selectedCards: [], offerChoice: null, busy: false, busyText: "",
   formError: "", actionError: "", expandedLog: null,
 };
 async function api(path, { method = "GET", body } = {}) {
@@ -40,6 +40,7 @@ function enterSession(session, previous) {
     state.selectedAction = ACTION_ORDER.find((name) => session.available_actions.includes(name)) || null;
     state.selectedCards = [];
   }
+  if (session.phase !== "human_choice" || prevPhase !== "human_choice") state.offerChoice = null;
 }
 function render() {
   if (state.session) {
@@ -53,7 +54,7 @@ function render() {
 }
 function resetLocal() {
   Object.assign(state, {
-    session: null, selectedAction: null, selectedCards: [], expandedLog: null,
+    session: null, selectedAction: null, selectedCards: [], offerChoice: null, expandedLog: null,
     formError: "", actionError: "", busy: false, busyText: "",
   });
 }
@@ -156,7 +157,7 @@ async function newGame() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-add-hand],[data-remove-hand],[data-start-game],[data-pick-action]," +
     "[data-add-card],[data-remove-selected],[data-clear-selection],[data-submit-action],[data-draw-card],[data-calculate-bot]," +
-    "[data-choose-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game],[data-theme-toggle]");
+    "[data-pick-offer],[data-confirm-offer],[data-reveal-card],[data-undo],[data-toggle-log],[data-new-game],[data-theme-toggle]");
   if (!target || target.disabled) return;
   const data = target.dataset, session = state.session;
   if (data.themeToggle !== undefined) { toggleTheme(); return; }
@@ -176,7 +177,13 @@ document.addEventListener("click", (event) => {
   else if (data.submitAction !== undefined) submitAction();
   else if (data.drawCard !== undefined && session && session.phase === "bot_draw") runCommand("draw", { card: Number(data.drawCard) }, "Dobieram kartę…");
   else if (data.calculateBot !== undefined && session && session.phase === "bot_action") runCommand("calculate", {}, "Bot liczy ruch…");
-  else if (data.chooseOffer !== undefined && session && session.phase === "human_choice") runCommand("choice", { choice: Number(data.chooseOffer) }, "Przetwarzam ofertę…");
+  else if (data.pickOffer !== undefined && session && session.phase === "human_choice") {
+    state.offerChoice = Number(data.pickOffer);
+    state.actionError = "";
+    render();
+  } else if (data.confirmOffer !== undefined && session && session.phase === "human_choice" && state.offerChoice !== null) {
+    runCommand("choice", { choice: state.offerChoice }, "Przetwarzam ofertę…");
+  }
   else if (data.revealCard !== undefined && session && session.phase === "reveal_secret") runCommand("reveal", { card: Number(data.revealCard) }, "Rozliczam rundę…");
   else if (data.undo !== undefined) runCommand("undo", {}, "Cofam ostatni krok…", true);
   else if (data.toggleLog !== undefined) {

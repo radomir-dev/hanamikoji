@@ -101,20 +101,26 @@ function revealPrompt(session) {
     `<div class="pool-grid">${buttons}</div>`;
 }
 
-function offerPrompt(session) {
+function offerPrompt(session, ui) {
   const pending = session.pending;
+  const choice = Number.isInteger(ui.offerChoice) ? ui.offerChoice : null;
+  const selected = (index) => index === choice ? " selected" : "";
+  let title;
+  let buttons;
   if (pending.kind === "gift") {
-    const buttons = pending.cards.map((card, index) =>
-      `<button type="button" class="offer-button" data-choose-offer="${index}" title="Przyjmij tę kartę">` +
+    title = "Bot oferuje Kompromis - Co wybiera przeciwnik?";
+    buttons = pending.cards.map((card, index) =>
+      `<button type="button" class="offer-button${selected(index)}" data-pick-offer="${index}" aria-pressed="${index === choice}" title="Przyjmij tę kartę">` +
       `${cardFace(card)}<span>Wybierz</span></button>`).join("");
-    return `<h2>Bot oferuje Kompromis</h2><p class="prompt-lead">Wybierz kartę, którą przyjmuje przeciwnik. Pozostałe dwie trafią do bota.</p>` +
-      `<div class="offer-row">${buttons}</div>`;
+  } else {
+    title = "Bot oferuje Podwójny Podarunek - Co wybiera przeciwnik?";
+    buttons = pending.groups.map((group, index) =>
+      `<button type="button" class="offer-button group-offer${selected(index)}" data-pick-offer="${index}" aria-pressed="${index === choice}" title="Przyjmij tę grupę">` +
+      `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
   }
-  const buttons = pending.groups.map((group, index) =>
-    `<button type="button" class="offer-button group-offer" data-choose-offer="${index}" title="Przyjmij tę grupę">` +
-    `<span class="offer-group">${group.map((c) => cardFace(c, { tiny: true })).join("")}</span><span>Grupa ${index === 0 ? "A" : "B"}</span></button>`).join("");
-  return `<h2>Bot oferuje Podwójny Podarunek</h2><p class="prompt-lead">Wybierz grupę, którą przyjmuje przeciwnik. Druga grupa trafi do bota.</p>` +
-    `<div class="offer-row">${buttons}</div>`;
+  return `<h2>${esc(title)}</h2>` +
+    `<div class="offer-row">${buttons}</div>` +
+    `<div class="prompt-actions"><button type="button" class="primary" data-confirm-offer ${choice === null ? "disabled" : ""}>Zatwierdź</button></div>`;
 }
 
 function endPrompt(session) {
@@ -140,7 +146,7 @@ export function renderPrompt(session, ui) {
   if (session.phase === "bot_draw") content += drawPrompt(session);
   else if (session.phase === "bot_action") content += botActionPrompt(session);
   else if (session.phase === "human_action") { content += humanActionPrompt(session, ui); extraClass = " action-prompt"; }
-  else if (session.phase === "human_choice") content += offerPrompt(session);
+  else if (session.phase === "human_choice") content += offerPrompt(session, ui);
   else if (session.phase === "reveal_secret") content += revealPrompt(session);
   else if (session.phase === "game_over" || session.phase === "error") { content += endPrompt(session); extraClass = " end-prompt"; }
   else content += `<h2>Nowa runda</h2><p class="prompt-lead">Wybierz rękę bota, aby kontynuować.</p>`;

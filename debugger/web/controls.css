@@ -31,11 +31,14 @@
 .pool-card:disabled { opacity: 0.34; }
 .pool-count { font-family: var(--mono); font-size: 11px; color: var(--text-2); white-space: nowrap; }
 .prompt-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; min-height: 40px; }
-.offer-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
-.offer-button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 84px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); font-weight: 600; font-size: 12.5px; }
+.offer-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+.offer-button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 104px; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--raised); font-weight: 600; font-size: 14px; }
+.offer-button .card-face { width: 112px; }
 .offer-button:hover { border-color: var(--accent); background: var(--surface); }
-.offer-button.group-offer { min-width: 130px; }
-.offer-group { display: inline-flex; gap: 5px; }
+.offer-button.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.offer-button.group-offer { min-width: 184px; }
+.offer-button.group-offer .card-face { width: 64px; }
+.offer-group { display: inline-flex; gap: 8px; }
 .error-box { margin: 0; padding: 11px 13px; border-radius: 9px; background: var(--danger-soft); color: var(--red-ink); font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
 .end-prompt { border-top-color: var(--text-2); }
 
