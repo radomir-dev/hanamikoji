@@ -126,5 +126,5 @@ export const RoundLog = ({ session }: { session: SessionSnapshot }) => {
   if (!rows.length) {
     return <p className="empty-note">Brak ruchów w tej rundzie.</p>;
   }
-  return <ol className="decision-list">{rows}</ol>;
+  return <ol className="decision-list">{rows.toReversed()}</ol>;
 };
