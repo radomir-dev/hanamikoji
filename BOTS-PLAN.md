@@ -55,11 +55,11 @@ Do przeniesienia w Pythonie: `MaxAgent`, `MinAgent`, `CleverAgent`, `DiverseAgen
 
 Źródło: `EastDetective/ProjectHanamikoji@e98e66864ed77c1da259eb9b26837c058c72a613` (brak licencji; Java, głównie `AiBrain.java` i `PlayerFightAi.java`, ok. 3,5 tys. linii z GUI JavaFX).
 
-- [ ] Wyciąć `AiBrain` z zależności JavaFX; sprawdzić, jak `PlayerFightAi` inicjalizuje tablice i odczytuje decyzję.
-- [ ] Wariant A: lekki wrapper Java CLI tłumaczący nasz widok na `sentGift`/`artistStatus`/`hands` itd. i wywoływany z workera jak BUAA.
-- [ ] Wariant B: port logiki rozmytej do Pythona, jeśli wrapper okaże się zbyt kruchy.
-- [ ] Testy + smoke.
-- [ ] Bramka wyjścia: bot gra legalnie i jest zarejestrowany w `bots.json`.
+- [x] Wyciąć `AiBrain` z zależności JavaFX (bezgłowy `GiftHands` stub); sprawdzić, jak `PlayerFightAi` inicjalizuje tablice i odczytuje decyzję.
+- [x] Wariant A: lekki wrapper Java CLI `EastWorker` tłumaczący nasz widok na `sentGift`/`artistStatus`/`hands` itd. i wywoływany z `bots/east_bot.py`; `AiBrain.java` dekodowany z BIG5 i patchowany przez `bots/setup_east.sh`.
+- [x] Wariant B: niepotrzebny — wrapper działa.
+- [x] Testy + smoke `results/east-smoke/standings.md` (1. `greedy` 8 pkt, 2. `east_fuzzy` 3 pkt, 3. `random` 1 pkt).
+- [x] Bramka wyjścia: `east_fuzzy` gra legalnie, testy 32/32, wpis w `bots.json` i `UPSTREAM.md`.
 
 ## Faza 5 — Triw-12 Algo_normal / champion.c
 

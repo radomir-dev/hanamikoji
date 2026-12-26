@@ -1,0 +1,4 @@
+name,points,wins,draws,losses,forfeits
+greedy,8.0,8,0,0,0
+east_fuzzy,3.0,3,0,5,0
+random,1.0,1,0,7,0

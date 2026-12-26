@@ -135,5 +135,12 @@
     "language": "python + torch",
     "timeout": 5.0,
     "source": "WillDinauer/Hanamikoji-Game@f4aa0182 DQNAgent checkpoint DQN_Model_vs_rand.pth (setup via bots/setup_will.sh)"
+  },
+  {
+    "name": "east_fuzzy",
+    "command": ["python3", "-m", "bots.east_bot"],
+    "language": "python + Java",
+    "timeout": 3.0,
+    "source": "adapter for EastDetective/ProjectHanamikoji@e98e6686 AiBrain fuzzy logic (headless worker built via bots/setup_east.sh)"
   }
 ]
