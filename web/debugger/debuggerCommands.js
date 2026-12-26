@@ -42,7 +42,7 @@ export async function runCommand(ctx, options) {
   }
 }
 
-async function startRequest(ctx, session) {
+function startRequest(ctx, session) {
   if (session) {
     return api("/api/session/hand", { method: "POST", body: { cards: ctx.setupHand } });
   }

@@ -107,7 +107,7 @@ export function CardStack({ cards, tiny = true, mini = false }) {
   if (!cards || cards.length === 0) {
     return <span className="empty">—</span>;
   }
-  const sorted = [...cards].sort((a, b) => (a ?? -1) - (b ?? -1));
+  const sorted = [...cards].toSorted((a, b) => (a ?? -1) - (b ?? -1));
   return (
     <span className="card-stack">
       {sorted.map((card, index) => (

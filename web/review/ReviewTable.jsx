@@ -1,6 +1,7 @@
 import { CardFace, CardStack, cardName } from "../components/cards.jsx";
 import { PendingOffer } from "./ReviewOffer.jsx";
 
+export { PendingOffer } from "./ReviewOffer.jsx";
 function geishaFlag(info, g, end = false) {
   const flag = info.flag || "";
   return (
@@ -178,8 +179,6 @@ function Seat({ seatIndex, projected, data, active }) {
     </section>
   );
 }
-
-export { PendingOffer };
 
 export function TableScene({ projected, data, heroSeat, opponentSeat, names, activeSeat }) {
   return (

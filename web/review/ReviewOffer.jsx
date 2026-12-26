@@ -4,7 +4,7 @@ function OfferCards({ list, cards }) {
   return (
     <span className="card-stack">
       {[...list]
-        .sort((a, b) => a - b)
+        .toSorted((a, b) => a - b)
         .map((card, index) => (
           <CardFace key={index} card={card} cards={cards} />
         ))}
