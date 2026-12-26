@@ -12,8 +12,14 @@ function drawPrompt(session) {
     ? poolCard(card, `×${count}`, `data-draw-card="${card}"`, false, `Bot dobiera kartę: ${cardName(card)}`)
     : "").join("");
   return `<h2>Tura bota: wybierz kartę, którą dobiera</h2>` +
-    `<p class="prompt-lead">Karta trafi do ręki bota, a on od razu wybierze swoją akcję.</p>` +
+    `<p class="prompt-lead">Karta trafi do ręki bota. Ruch policzysz po zatwierdzeniu.</p>` +
     `<div class="pool-grid">${buttons}</div>`;
+}
+
+function botActionPrompt() {
+  return `<h2>Bot gotowy do policzenia ruchu</h2>` +
+    `<p class="prompt-lead">Dobrana karta jest już w ręce bota. Zatwierdź, aby bot policzył swoją akcję.</p>` +
+    `<div class="prompt-actions"><button type="button" class="primary" data-calculate-bot>Policz ruch bota</button></div>`;
 }
 
 function removeSlots(cards, slots, offset = 0) {
@@ -133,6 +139,7 @@ export function renderPrompt(session, ui) {
   let content = session.notice ? `<p class="prompt-notice" role="status">${esc(session.notice)}</p>` : "";
   let extraClass = "";
   if (session.phase === "bot_draw") content += drawPrompt(session);
+  else if (session.phase === "bot_action") content += botActionPrompt();
   else if (session.phase === "human_action") content += humanActionPrompt(session, ui);
   else if (session.phase === "human_choice") content += offerPrompt(session);
   else if (session.phase === "reveal_secret") content += revealPrompt(session);
