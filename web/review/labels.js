@@ -8,11 +8,9 @@ export const KIND_LABELS = {
   score: "rozliczenie",
 };
 
-function cardList(cards, name) {
-  return cards.map(name).join(", ");
-}
+const cardList = (cards, name) => cards.map(name).join(", ");
 
-function actionText(action, knows, name) {
+const actionText = (action, knows, name) => {
   if (action.action === "gift") {
     return `Kompromis: ${cardList(action.cards, name)}.`;
   }
@@ -24,9 +22,9 @@ function actionText(action, knows, name) {
     return knows ? `Sekret: ${name(action.card)}.` : "Sekret: karta ukryta przed przeciwnikiem.";
   }
   return knows ? `Eliminacja: ${cardList(action.cards, name)}.` : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
-}
+};
 
-function scoreStep(step, data, names, name) {
+const scoreStep = (step, data, names, name) => {
   const secrets = step.revealed_secrets || [];
   const secretText = secrets.map((card, seat) => `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
   return {
@@ -35,9 +33,9 @@ function scoreStep(step, data, names, name) {
       `Sekrety: ${secretText}. Wynik: ${names[data.players[0].id]} ${step.after.truth.score[0]} pkt, ` +
       `${names[data.players[1].id]} ${step.after.truth.score[1]} pkt.`,
   };
-}
+};
 
-export function describeStep(step, selection, data, names) {
+export const describeStep = (step, selection, data, names) => {
   const actor = names[step.actor] || "—";
   const knows = selection === "truth" || selection === step.actor;
   const name = (card) => cardName(card, data.cards);
@@ -59,9 +57,9 @@ export function describeStep(step, selection, data, names) {
     return { title: `Odpowiedź: ${actor}`, detail: `${actor} odpowiada na ofertę i wybiera: ${cards}.` };
   }
   return scoreStep(step, data, names, name);
-}
+};
 
-export function stepLabel(step, data, names) {
+export const stepLabel = (step, data, names) => {
   const actor = names[step.actor] ? ` · ${names[step.actor]}` : "";
   return `R${step.round} · ${KIND_LABELS[step.kind] || step.kind}${actor}`;
-}
+};

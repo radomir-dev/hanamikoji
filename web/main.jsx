@@ -2,19 +2,19 @@ import { NuqsAdapter } from "nuqs/adapters/react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
-import { AppNav } from "./components/AppNav.jsx";
+import { AppNav } from "./components/app-nav.jsx";
 import { ROUTES, normalizedPath } from "./components/routing.js";
-import { usePopstate, useRouteView } from "./components/useAppRoute.js";
-import { resolveTheme, useTheme } from "./components/useTheme.js";
+import { usePopstate, useRouteView } from "./components/use-app-route.js";
+import { resolveTheme, useTheme } from "./components/use-theme.js";
 
-function App() {
+const App = () => {
   const { themeParam, toggle } = useTheme();
   const [pathname, setPathname] = useState(normalizedPath);
 
   usePopstate(setPathname);
   useRouteView(pathname);
 
-  function navigate(path) {
+  const navigate = (path) => {
     if (path === pathname) {
       return;
     }
@@ -26,7 +26,7 @@ function App() {
     const query = search.toString();
     history.pushState(null, "", `${path}${query ? `?${query}` : ""}`);
     setPathname(path);
-  }
+  };
 
   const Route = ROUTES[pathname].component;
   return (
@@ -37,7 +37,7 @@ function App() {
       </div>
     </>
   );
-}
+};
 
 createRoot(document.querySelector("#root")).render(
   <NuqsAdapter>

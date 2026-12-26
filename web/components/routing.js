@@ -1,5 +1,5 @@
-import { DebuggerApp } from "../debugger/DebuggerApp.jsx";
-import { ReviewerApp } from "../review/ReviewerApp.jsx";
+import { DebuggerApp } from "../debugger/debugger-app.jsx";
+import { ReviewerApp } from "../review/reviewer-app.jsx";
 
 export const ROUTES = {
   "/debugger": { view: "debugger", component: DebuggerApp },
@@ -7,22 +7,20 @@ export const ROUTES = {
   "/review": { view: "review", component: ReviewerApp },
 };
 
-export function rawPath() {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
-}
+export const rawPath = () => window.location.pathname.replace(/\/+$/, "") || "/";
 
-export function normalizedPath() {
+export const normalizedPath = () => {
   const raw = rawPath();
   return ROUTES[raw] ? raw : "/debugger";
-}
+};
 
-export function setViewCss(view) {
+export const setViewCss = (view) => {
   document.querySelectorAll("link[data-view-css]").forEach((link) => {
     link.media = link.dataset.viewCss === view ? "all" : "not all";
   });
-}
+};
 
-export function syncTabs(view) {
+export const syncTabs = (view) => {
   document.querySelectorAll(".app-tabs a[data-route]").forEach((link) => {
     const active = link.dataset.route === view;
     link.classList.toggle("active", active);
@@ -32,4 +30,4 @@ export function syncTabs(view) {
       link.removeAttribute("aria-current");
     }
   });
-}
+};
