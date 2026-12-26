@@ -11,13 +11,24 @@ export function project(step, mode, selection, data) {
   if (selection === "truth") {
     const truth = snapshot.truth;
     return {
-      truth: true, marks: truth.marks, score: truth.score, geishas: truth.geishas,
-      public: truth.public, pending: truth.pending, handCounts: truth.hands.map((hand) => hand.length),
-      deckRemaining: truth.deck_remaining, removed: truth.removed,
+      truth: true,
+      marks: truth.marks,
+      score: truth.score,
+      geishas: truth.geishas,
+      public: truth.public,
+      pending: truth.pending,
+      handCounts: truth.hands.map((hand) => hand.length),
+      deckRemaining: truth.deck_remaining,
+      removed: truth.removed,
       seat: (seat) => ({
-        seenHand: true, hand: truth.hands[seat], handCount: truth.hands[seat].length,
-        seenDiscards: true, discards: truth.discards[seat], hiddenDiscards: 0,
-        used: truth.used[seat], secret: truth.secrets[seat],
+        seenHand: true,
+        hand: truth.hands[seat],
+        handCount: truth.hands[seat].length,
+        seenDiscards: true,
+        discards: truth.discards[seat],
+        hiddenDiscards: 0,
+        used: truth.used[seat],
+        secret: truth.secrets[seat],
       }),
     };
   }
@@ -26,9 +37,17 @@ export function project(step, mode, selection, data) {
   const otherSeat = 1 - selectedSeat;
   const geishas = [0, 1].map((seat) => view.geisha_owner.filter((owner) => owner === seat).length);
   return {
-    truth: false, marks: view.geisha_owner, score: view.score, geishas, public: view.public,
-    pending: view.pending, handCounts: view.hand_counts, deckRemaining: view.draw_pile_remaining,
-    unseen: view.unseen_counts, opponentHidden: view.opponent_hidden, otherSeat,
+    truth: false,
+    marks: view.geisha_owner,
+    score: view.score,
+    geishas,
+    public: view.public,
+    pending: view.pending,
+    handCounts: view.hand_counts,
+    deckRemaining: view.draw_pile_remaining,
+    unseen: view.unseen_counts,
+    opponentHidden: view.opponent_hidden,
+    otherSeat,
     activePlayer: view.active_player,
     seat: (seat) => {
       const own = seat === selectedSeat;
@@ -37,10 +56,14 @@ export function project(step, mode, selection, data) {
       else if (view.secrets_revealed) secret = (view.revealed_secrets || [])[seat] ?? null;
       else if (view.opponent_hidden.secret) secret = "?";
       return {
-        seenHand: own, hand: own ? view.hand : null, handCount: view.hand_counts[seat],
-        seenDiscards: own, discards: own ? view.discards : [],
+        seenHand: own,
+        hand: own ? view.hand : null,
+        handCount: view.hand_counts[seat],
+        seenDiscards: own,
+        discards: own ? view.discards : [],
         hiddenDiscards: own ? 0 : view.opponent_hidden.discards,
-        used: view.actions_used[seat], secret,
+        used: view.actions_used[seat],
+        secret,
       };
     },
   };

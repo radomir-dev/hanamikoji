@@ -1,33 +1,36 @@
 <!doctype html>
 <html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hanamikoji</title>
-  <script>
-    try {
-      var params = new URLSearchParams(location.search);
-      var fromUrl = params.get("theme");
-      var theme = fromUrl === "dark" || fromUrl === "light" ? fromUrl : localStorage.getItem("hanamikoji-theme");
-      if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
-    } catch (e) {}
-  </script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&amp;family=Yuji+Mai&amp;display=swap">
-  <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/shell.css">
-  <link rel="stylesheet" href="/cards.css">
-  <link rel="stylesheet" href="/tiles.css">
-  <link rel="stylesheet" href="/debugger/styles.css" data-view-css="debugger" media="not all">
-  <link rel="stylesheet" href="/debugger/game.css" data-view-css="debugger" media="not all">
-  <link rel="stylesheet" href="/debugger/controls.css" data-view-css="debugger" media="not all">
-  <link rel="stylesheet" href="/debugger/hidden.css" data-view-css="debugger" media="not all">
-  <link rel="stylesheet" href="/review/styles.css" data-view-css="review" media="not all">
-  <link rel="stylesheet" href="/review/evaluation.css" data-view-css="review" media="not all">
-  <link rel="stylesheet" href="/review/upload.css" data-view-css="review" media="not all">
-</head>
-<body>
-  <div id="root"><div class="loading">Ładowanie…</div></div>
-  <script type="module" src="/main.jsx"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hanamikoji</title>
+    <script>
+      try {
+        var params = new URLSearchParams(location.search);
+        var fromUrl = params.get("theme");
+        var theme = fromUrl === "dark" || fromUrl === "light" ? fromUrl : localStorage.getItem("hanamikoji-theme");
+        if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Kaushan+Script&amp;family=Yuji+Mai&amp;display=swap"
+    />
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/shell.css" />
+    <link rel="stylesheet" href="/cards.css" />
+    <link rel="stylesheet" href="/tiles.css" />
+    <link rel="stylesheet" href="/debugger/styles.css" data-view-css="debugger" media="not all" />
+    <link rel="stylesheet" href="/debugger/game.css" data-view-css="debugger" media="not all" />
+    <link rel="stylesheet" href="/debugger/controls.css" data-view-css="debugger" media="not all" />
+    <link rel="stylesheet" href="/debugger/hidden.css" data-view-css="debugger" media="not all" />
+    <link rel="stylesheet" href="/review/styles.css" data-view-css="review" media="not all" />
+    <link rel="stylesheet" href="/review/evaluation.css" data-view-css="review" media="not all" />
+    <link rel="stylesheet" href="/review/upload.css" data-view-css="review" media="not all" />
+  </head>
+  <body>
+    <div id="root"><div class="loading">Ładowanie…</div></div>
+    <script type="module" src="/main.jsx"></script>
+  </body>
 </html>

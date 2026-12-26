@@ -33,7 +33,9 @@ export function describeStep(step, selection, data, names) {
     } else if (action.action === "secret") {
       text = knows ? `Sekret: ${name(action.card)}.` : "Sekret: karta ukryta przed przeciwnikiem.";
     } else {
-      text = knows ? `Eliminacja: ${action.cards.map(name).join(", ")}.` : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
+      text = knows
+        ? `Eliminacja: ${action.cards.map(name).join(", ")}.`
+        : "Eliminacja: 2 karty ukryte przed przeciwnikiem.";
     }
     return { title: `Akcja: ${actor}`, detail: `${actor} wykonuje akcję. ${text}` };
   }
@@ -42,11 +44,11 @@ export function describeStep(step, selection, data, names) {
     return { title: `Odpowiedź: ${actor}`, detail: `${actor} odpowiada na ofertę i wybiera: ${cards}.` };
   }
   const secrets = step.revealed_secrets || [];
-  const secretText = secrets.map((card, seat) =>
-    `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
+  const secretText = secrets.map((card, seat) => `${names[data.players[seat].id]}: ${name(card)}`).join("; ");
   return {
     title: "Ujawnienie sekretów i rozliczenie rundy",
-    detail: `Sekrety: ${secretText}. Wynik: ${names[data.players[0].id]} ${step.after.truth.score[0]} pkt, ` +
+    detail:
+      `Sekrety: ${secretText}. Wynik: ${names[data.players[0].id]} ${step.after.truth.score[0]} pkt, ` +
       `${names[data.players[1].id]} ${step.after.truth.score[1]} pkt.`,
   };
 }

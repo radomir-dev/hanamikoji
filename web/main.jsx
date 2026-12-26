@@ -31,7 +31,9 @@ function resolveTheme(param) {
   try {
     const stored = localStorage.getItem("hanamikoji-theme");
     if (stored === "dark" || stored === "light") return stored;
-  } catch { /* storage unavailable */ }
+  } catch {
+    /* storage unavailable */
+  }
   return "light";
 }
 
@@ -82,7 +84,11 @@ function App() {
   function toggleTheme() {
     const next = resolveTheme(themeParam) === "dark" ? "light" : "dark";
     applyTheme(next);
-    try { localStorage.setItem("hanamikoji-theme", next); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem("hanamikoji-theme", next);
+    } catch {
+      /* storage unavailable */
+    }
     setThemeParam(next, { history: "replace" });
   }
 
@@ -90,19 +96,40 @@ function App() {
   return (
     <>
       <header className="app-nav">
-        <a className="app-brand" href="/debugger" data-route="debugger" onClick={(event) => onLinkClick(event, "/debugger")}>
+        <a
+          className="app-brand"
+          href="/debugger"
+          data-route="debugger"
+          onClick={(event) => onLinkClick(event, "/debugger")}
+        >
           <span className="brand-mark">花</span>
-          <span><strong>Hanamikoji</strong><span className="sub">debugger i reviewer</span></span>
+          <span>
+            <strong>Hanamikoji</strong>
+            <span className="sub">debugger i reviewer</span>
+          </span>
         </a>
         <nav className="app-tabs" aria-label="Narzędzia">
-          <a href="/debugger" data-route="debugger" onClick={(event) => onLinkClick(event, "/debugger")}>Debugger</a>
-          <a href="/reviewer" data-route="review" onClick={(event) => onLinkClick(event, "/reviewer")}>Reviewer</a>
+          <a href="/debugger" data-route="debugger" onClick={(event) => onLinkClick(event, "/debugger")}>
+            Debugger
+          </a>
+          <a href="/reviewer" data-route="review" onClick={(event) => onLinkClick(event, "/reviewer")}>
+            Reviewer
+          </a>
         </nav>
-        <button type="button" className="ghost theme-toggle" title="Przełącz motyw" aria-label="Przełącz motyw" onClick={toggleTheme}>
-          <span className="to-dark">Ciemny</span><span className="to-light">Jasny</span>
+        <button
+          type="button"
+          className="ghost theme-toggle"
+          title="Przełącz motyw"
+          aria-label="Przełącz motyw"
+          onClick={toggleTheme}
+        >
+          <span className="to-dark">Ciemny</span>
+          <span className="to-light">Jasny</span>
         </button>
       </header>
-      <div id="view"><Route /></div>
+      <div id="view">
+        <Route />
+      </div>
     </>
   );
 }
@@ -110,5 +137,5 @@ function App() {
 createRoot(document.getElementById("root")).render(
   <NuqsAdapter>
     <App />
-  </NuqsAdapter>
+  </NuqsAdapter>,
 );

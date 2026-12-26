@@ -33,27 +33,46 @@ export function cardName(card, cards) {
 }
 
 export function CardFace({ card, cards, tiny = false, muted = false, mini = false }) {
-  const info = card === null || card === undefined ? null : (cards ? cards[card] : CARD_INFO[card]);
+  const info = card === null || card === undefined ? null : cards ? cards[card] : CARD_INFO[card];
   const base = ["card-face"];
   if (tiny) base.push("tiny");
   if (mini) base.push("mini");
   if (!info) {
     base.push("card-unknown");
     const label = "Karta nieznana";
-    if (mini) return <span className={base.join(" ")} role="img" aria-label={label} title={label}><span className="card-mini-num">?</span></span>;
-    return <span className={base.join(" ")} role="img" aria-label={label} title={label}><span className="card-num">?</span><span className="card-pts">ukryta</span></span>;
+    if (mini)
+      return (
+        <span className={base.join(" ")} role="img" aria-label={label} title={label}>
+          <span className="card-mini-num">?</span>
+        </span>
+      );
+    return (
+      <span className={base.join(" ")} role="img" aria-label={label} title={label}>
+        <span className="card-num">?</span>
+        <span className="card-pts">ukryta</span>
+      </span>
+    );
   }
   base.push(`card-${card}`);
   if (muted) base.push("muted");
   const title = cardName(card, cards);
   if (mini) {
-    return <span className={base.join(" ")} role="img" aria-label={title} title={title}><span className="card-mini-num">{info.value}</span></span>;
+    return (
+      <span className={base.join(" ")} role="img" aria-label={title} title={title}>
+        <span className="card-mini-num">{info.value}</span>
+      </span>
+    );
   }
   const flag = cards ? CARD_INFO[card]?.flag || "" : info.flag;
   return (
     <span className={base.join(" ")} role="img" aria-label={title} title={title}>
-      <span className="flag"><b>{info.value}</b><i lang="zh-Hant">{flag}</i></span>
-      <span className="flag end" aria-hidden="true"><b>{info.value}</b></span>
+      <span className="flag">
+        <b>{info.value}</b>
+        <i lang="zh-Hant">{flag}</i>
+      </span>
+      <span className="flag end" aria-hidden="true">
+        <b>{info.value}</b>
+      </span>
     </span>
   );
 }
@@ -61,5 +80,11 @@ export function CardFace({ card, cards, tiny = false, muted = false, mini = fals
 export function CardStack({ cards, tiny = true, mini = false }) {
   if (!cards || cards.length === 0) return <span className="empty">—</span>;
   const sorted = [...cards].sort((a, b) => (a ?? -1) - (b ?? -1));
-  return <span className="card-stack">{sorted.map((card, index) => <CardFace key={index} card={card} tiny={mini ? false : tiny} mini={mini} />)}</span>;
+  return (
+    <span className="card-stack">
+      {sorted.map((card, index) => (
+        <CardFace key={index} card={card} tiny={mini ? false : tiny} mini={mini} />
+      ))}
+    </span>
+  );
 }

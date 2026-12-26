@@ -1,5 +1,5 @@
 import { CardFace, cardName } from "../components/cards.jsx";
-import { KIND_LABELS, stepLabel } from "./labels.js";
+import { stepLabel } from "./labels.js";
 
 const VERDICTS = {
   best: "najlepszy z legalnych",
@@ -10,9 +10,12 @@ const VERDICTS = {
 function actionLabel(action, data) {
   const cards = data.cards;
   if (action.action === "secret") return `Sekret: ${cardName(action.card, cards)}`;
-  if (action.action === "trade_off") return `Eliminacja: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
+  if (action.action === "trade_off")
+    return `Eliminacja: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
   if (action.action === "gift") return `Kompromis: ${action.cards.map((card) => cardName(card, cards)).join(", ")}`;
-  const groups = action.groups.map((group) => `[${group.map((card) => cardName(card, cards)).join(", ")}]`).join(" albo ");
+  const groups = action.groups
+    .map((group) => `[${group.map((card) => cardName(card, cards)).join(", ")}]`)
+    .join(" albo ");
   return `Podwójny Podarunek: ${groups}`;
 }
 
@@ -46,15 +49,18 @@ export function Evaluation({ decision, data }) {
       </div>
       <div className="eval-stats">
         <div>
-          <span className="eval-label">Ruch faktyczny</span><strong>{percent(decision.actual_win_probability)}</strong>
+          <span className="eval-label">Ruch faktyczny</span>
+          <strong>{percent(decision.actual_win_probability)}</strong>
           <span className="eval-move">{moveLabel(decision.actual_move, data)}</span>
         </div>
         <div>
-          <span className="eval-label">Najlepszy znaleziony</span><strong>{percent(decision.best_win_probability)}</strong>
+          <span className="eval-label">Najlepszy znaleziony</span>
+          <strong>{percent(decision.best_win_probability)}</strong>
           <span className="eval-move">{moveLabel(decision.best_move, data)}</span>
         </div>
         <div>
-          <span className="eval-label">Różnica</span><strong>{signed(decision.delta_pp)}</strong>
+          <span className="eval-label">Różnica</span>
+          <strong>{signed(decision.delta_pp)}</strong>
           <span className="eval-move">±{Number(decision.paired_stderr_pp).toFixed(1)} p.p. (błąd pary)</span>
         </div>
       </div>
@@ -62,13 +68,16 @@ export function Evaluation({ decision, data }) {
         <summary>Pozostałe najlepsze ruchy i szczegóły</summary>
         <ul>
           {top.map((entry, index) => (
-            <li key={index}><span>{moveLabel(entry.move, data)}</span><strong>{percent(entry.win_probability)}</strong></li>
+            <li key={index}>
+              <span>{moveLabel(entry.move, data)}</span>
+              <strong>{percent(entry.win_probability)}</strong>
+            </li>
           ))}
         </ul>
         <p className="muted">
-          Średnia z legalnych ruchów: {percent(decision.average_win_probability)} (faktyczny {signed(decision.vs_average_pp)}).
-          Monte Carlo: {decision.samples} światów × {decision.rollouts} losowych rozegrań, {decision.candidates} legalnych ruchów.
-          To szacunek, nie dowód gwarantowanej wygranej.
+          Średnia z legalnych ruchów: {percent(decision.average_win_probability)} (faktyczny{" "}
+          {signed(decision.vs_average_pp)}). Monte Carlo: {decision.samples} światów × {decision.rollouts} losowych
+          rozegrań, {decision.candidates} legalnych ruchów. To szacunek, nie dowód gwarantowanej wygranej.
         </p>
       </details>
     </section>
@@ -80,7 +89,10 @@ export function Knowledge({ projected, selection, data, names }) {
     return (
       <section className="knowledge">
         <h2>Pełna prawda</h2>
-        <p className="muted">Widok wszystkich kart z logu — tylko do oceny po fakcie. Przełącz na widok gracza, aby zobaczyć wyłącznie to, co on wiedział.</p>
+        <p className="muted">
+          Widok wszystkich kart z logu — tylko do oceny po fakcie. Przełącz na widok gracza, aby zobaczyć wyłącznie to,
+          co on wiedział.
+        </p>
       </section>
     );
   }
@@ -93,8 +105,9 @@ export function Knowledge({ projected, selection, data, names }) {
     <section className="knowledge">
       <h2>Co wiedział {playerName}</h2>
       <p className="muted">
-        Nieznane karty: {totalUnseen} (ręka przeciwnika: {projected.handCounts[other]}, ukryty sekret: {hidden.secret ? 1 : 0},
-        odrzucone przeciwnika: {hidden.discards}, talia: {projected.deckRemaining}, pudełko: 1).
+        Nieznane karty: {totalUnseen} (ręka przeciwnika: {projected.handCounts[other]}, ukryty sekret:{" "}
+        {hidden.secret ? 1 : 0}, odrzucone przeciwnika: {hidden.discards}, talia: {projected.deckRemaining}, pudełko:
+        1).
       </p>
       <div className="unseen-grid" title="Liczba nieznanych kopii każdej karty">
         {data.cards.map((_, card) => (
@@ -122,8 +135,12 @@ export function StepList({ data, names, index, onStep }) {
         <div key={round.number} className="round-group">
           <h3>Runda {round.number}</h3>
           {round.steps.map((step) => (
-            <button key={step.index} type="button" className={`step-item${step.index - 1 === index ? " active" : ""}`}
-              onClick={() => onStep(step.index - 1)}>
+            <button
+              key={step.index}
+              type="button"
+              className={`step-item${step.index - 1 === index ? " active" : ""}`}
+              onClick={() => onStep(step.index - 1)}
+            >
               <span className="step-no">{step.index}</span>
               <span>{stepLabel(step, data, names)}</span>
             </button>

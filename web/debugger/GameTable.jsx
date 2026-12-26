@@ -10,8 +10,18 @@ function UsedActions({ side, used }) {
     const tileAction = name === "trade_off" ? "discard" : name;
     const label = ACTIONS[name].label;
     return (
-      <span key={name} className="tile" data-action={tileAction} data-player={player} data-used={done}
-        role="img" aria-label={label} title={label}><b>{index + 1}</b></span>
+      <span
+        key={name}
+        className="tile"
+        data-action={tileAction}
+        data-player={player}
+        data-used={done}
+        role="img"
+        aria-label={label}
+        title={label}
+      >
+        <b>{index + 1}</b>
+      </span>
     );
   });
 }
@@ -21,7 +31,9 @@ function Stack({ card, count }) {
   return (
     <span className="stacked-pile" data-count={count}>
       {Array.from({ length: count }, (_, index) => (
-        <span key={index} className="stacked-card"><CardFace card={card} tiny /></span>
+        <span key={index} className="stacked-card">
+          <CardFace card={card} tiny />
+        </span>
       ))}
     </span>
   );
@@ -30,7 +42,8 @@ function Stack({ card, count }) {
 function GeishaFlag({ info, end = false }) {
   return (
     <span className={`flag${end ? " end" : ""}`} aria-hidden={end ? "true" : undefined}>
-      <b>{info.value}</b><i lang="zh-Hant">{info.flag}</i>
+      <b>{info.value}</b>
+      <i lang="zh-Hant">{info.flag}</i>
     </span>
   );
 }
@@ -45,12 +58,17 @@ function Board({ session }) {
         const favorLabel = `Żeton przychylności: ${OWNER_LABEL[ownerKey]}`;
         return (
           <article key={g} className={`geisha-col card-${g}`}>
-            <div className="geisha-stack opponent"><Stack card={g} count={session.public.human[g]} /></div>
+            <div className="geisha-stack opponent">
+              <Stack card={g} count={session.public.human[g]} />
+            </div>
             <div className="geisha-card" data-favor={favor} aria-label={`${cardName(g)}, ${OWNER_LABEL[ownerKey]}`}>
-              <GeishaFlag info={info} /><GeishaFlag info={info} end />
+              <GeishaFlag info={info} />
+              <GeishaFlag info={info} end />
               <span className="favor-token" role="img" aria-label={favorLabel} title={favorLabel} />
             </div>
-            <div className="geisha-stack bot"><Stack card={g} count={session.public.bot[g]} /></div>
+            <div className="geisha-stack bot">
+              <Stack card={g} count={session.public.bot[g]} />
+            </div>
           </article>
         );
       })}
@@ -61,7 +79,9 @@ function Board({ session }) {
 function UnknownCards({ count }) {
   return (
     <span className="card-stack">
-      {Array.from({ length: count }, (_, index) => <CardFace key={index} card={null} mini />)}
+      {Array.from({ length: count }, (_, index) => (
+        <CardFace key={index} card={null} mini />
+      ))}
     </span>
   );
 }
@@ -87,7 +107,10 @@ function cardCountLabel(count) {
 function Pile({ label, count = "", extra = "", children }) {
   return (
     <div className={`pile${extra ? ` ${extra}` : ""}`}>
-      <span className="pile-label"><span>{label}</span>{count ? <span className="pile-count">{count}</span> : null}</span>
+      <span className="pile-label">
+        <span>{label}</span>
+        {count ? <span className="pile-count">{count}</span> : null}
+      </span>
       <div className="pile-value">{children}</div>
     </div>
   );
@@ -105,8 +128,14 @@ function SeatZone({ side, session }) {
         <div className="seat-identity">
           <span className="seat-name">{name}</span>
           <div className="seat-identity-main">
-            <div className="seat-score"><strong>{session.score[seat]}</strong><span>pkt</span><em>{session.geishas[seat]} gejsze</em></div>
-            <div className="tokens"><UsedActions side={side} used={session.used[side]} /></div>
+            <div className="seat-score">
+              <strong>{session.score[seat]}</strong>
+              <span>pkt</span>
+              <em>{session.geishas[seat]} gejsze</em>
+            </div>
+            <div className="tokens">
+              <UsedActions side={side} used={session.used[side]} />
+            </div>
           </div>
         </div>
         <div className="piles">
@@ -117,7 +146,11 @@ function SeatZone({ side, session }) {
             <DiscardContent session={session} side="human" />
           </Pile>
           <Pile label="Ręka" count={cardCountLabel(session.hand_counts.human)} extra="hand-pile">
-            {session.hand_counts.human ? <UnknownCards count={session.hand_counts.human} /> : <span className="empty">—</span>}
+            {session.hand_counts.human ? (
+              <UnknownCards count={session.hand_counts.human} />
+            ) : (
+              <span className="empty">—</span>
+            )}
           </Pile>
         </div>
       </section>
@@ -128,14 +161,26 @@ function SeatZone({ side, session }) {
       <div className="seat-identity">
         <span className="seat-name">{name}</span>
         <div className="seat-identity-main">
-          <div className="seat-score"><strong>{session.score[seat]}</strong><span>pkt</span><em>{session.geishas[seat]} gejsze</em></div>
-          <div className="tokens"><UsedActions side={side} used={session.used[side]} /></div>
+          <div className="seat-score">
+            <strong>{session.score[seat]}</strong>
+            <span>pkt</span>
+            <em>{session.geishas[seat]} gejsze</em>
+          </div>
+          <div className="tokens">
+            <UsedActions side={side} used={session.used[side]} />
+          </div>
         </div>
       </div>
       <div className="piles">
-        <Pile label="Sekret" extra="secret-pile"><SecretContent card={session.secrets.bot} /></Pile>
-        <Pile label="Odrzucone" extra="discard-pile"><DiscardContent session={session} side="bot" /></Pile>
-        <Pile label="Ręka bota" extra="hand-pile"><CardStack cards={session.hands.bot} mini /></Pile>
+        <Pile label="Sekret" extra="secret-pile">
+          <SecretContent card={session.secrets.bot} />
+        </Pile>
+        <Pile label="Odrzucone" extra="discard-pile">
+          <DiscardContent session={session} side="bot" />
+        </Pile>
+        <Pile label="Ręka bota" extra="hand-pile">
+          <CardStack cards={session.hands.bot} mini />
+        </Pile>
       </div>
     </section>
   );
@@ -145,7 +190,11 @@ export function TableScene({ session }) {
   return (
     <section className="table-scene">
       <SeatZone side="human" session={session} />
-      <div className="board-row"><div className="board-wrap"><Board session={session} /></div></div>
+      <div className="board-row">
+        <div className="board-wrap">
+          <Board session={session} />
+        </div>
+      </div>
       <SeatZone side="bot" session={session} />
     </section>
   );

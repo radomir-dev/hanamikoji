@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { parseAsBoolean, parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { CardFace } from "../components/cards.jsx";
 import { KIND_LABELS, describeStep } from "./labels.js";
 import { defaultMode, namesFor, project } from "./model.js";
 import { Evaluation, Knowledge, StepList } from "./ReviewPanels.jsx";
@@ -10,15 +9,25 @@ import { UploadPanel } from "./ReviewUpload.jsx";
 function parseLog(text) {
   const trimmed = text.trim();
   if (!trimmed) throw new Error("Pusta treść — wybierz plik albo wklej JSON.");
-  try { return JSON.parse(trimmed); } catch (error) { throw new Error(`Nieprawidłowy JSON: ${error.message}`); }
+  try {
+    return JSON.parse(trimmed);
+  } catch (error) {
+    throw new Error(`Nieprawidłowy JSON: ${error.message}`);
+  }
 }
 
 async function postLog(payload) {
   const response = await fetch("/api/log", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
   let data = {};
-  try { data = await response.json(); } catch { throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`); }
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+  }
   if (!response.ok) throw new Error(data.error || `Błąd serwera (${response.status})`);
   return data;
 }
@@ -49,9 +58,22 @@ export function ReviewerApp() {
       setLoading(true);
       setLoadError("");
       postLog({ token: logParam, player: heroParam || undefined })
-        .then((payload) => { if (!cancelled) { setData(payload); setLoading(false); } })
-        .catch((error) => { if (!cancelled) { setData(null); setLoadError(`Nie udało się odtworzyć logu z linku: ${error.message}`); setLoading(false); } });
-      return () => { cancelled = true; };
+        .then((payload) => {
+          if (!cancelled) {
+            setData(payload);
+            setLoading(false);
+          }
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            setData(null);
+            setLoadError(`Nie udało się odtworzyć logu z linku: ${error.message}`);
+            setLoading(false);
+          }
+        });
+      return () => {
+        cancelled = true;
+      };
     }
     setLoading(true);
     setLoadError("");
@@ -76,7 +98,9 @@ export function ReviewerApp() {
         setLoadError(`Nie udało się pobrać logu: ${error.message}`);
         setLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [logParam, heroParam]);
 
   const names = useMemo(() => (data ? namesFor(data) : {}), [data]);
@@ -90,8 +114,8 @@ export function ReviewerApp() {
   }, [data, steps.length, stepParam, index]);
 
   const validView = viewParam && (viewParam === "truth" || data?.players.some((p) => p.id === viewParam));
-  const selection = validView ? viewParam : (data ? data.hero : null);
-  const mode = modeParam === "before" || modeParam === "after" ? modeParam : (step ? defaultMode(step) : "after");
+  const selection = validView ? viewParam : data ? data.hero : null;
+  const mode = modeParam === "before" || modeParam === "after" ? modeParam : step ? defaultMode(step) : "after";
 
   function go(nextIndex) {
     if (!data || nextIndex < 0 || nextIndex >= steps.length) return;
@@ -153,9 +177,21 @@ export function ReviewerApp() {
     return (
       <div className="shell">
         <main className="upload-only">
-          {loadError ? <p className="form-error" role="alert">{loadError}</p> : null}
-          <UploadPanel file={uploadFile} text={uploadText} busy={uploadBusy} error={uploadError}
-            onFile={setUploadFile} onText={setUploadText} onSendFile={sendFile} onSendText={sendText} />
+          {loadError ? (
+            <p className="form-error" role="alert">
+              {loadError}
+            </p>
+          ) : null}
+          <UploadPanel
+            file={uploadFile}
+            text={uploadText}
+            busy={uploadBusy}
+            error={uploadError}
+            onFile={setUploadFile}
+            onText={setUploadText}
+            onSendFile={sendFile}
+            onSendText={sendText}
+          />
         </main>
       </div>
     );
@@ -168,31 +204,51 @@ export function ReviewerApp() {
   const opponentSeat = 1 - heroSeat;
   const activeSeat = step.actor ? data.players.findIndex((player) => player.id === step.actor) : -1;
   const stateLabel = appliedMode === "before" ? "Stan przed krokiem" : "Stan po kroku";
-  const evaluations = Object.fromEntries(((data.evaluation && data.evaluation.decisions) || []).map((entry) => [entry.step_index, entry]));
-  const viewOptions = data.players.map((player) => ({ value: player.id, label: player.name })).concat([{ value: "truth", label: "Pełna prawda" }]);
+  const evaluations = Object.fromEntries(
+    ((data.evaluation && data.evaluation.decisions) || []).map((entry) => [entry.step_index, entry]),
+  );
+  const viewOptions = data.players
+    .map((player) => ({ value: player.id, label: player.name }))
+    .concat([{ value: "truth", label: "Pełna prawda" }]);
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="topbar-info">Runda {step.round} · krok {index + 1} / {steps.length}</div>
+        <div className="topbar-info">
+          Runda {step.round} · krok {index + 1} / {steps.length}
+        </div>
         <div className="topbar-nav">
           <button type="button" className="ghost" onClick={() => setUploadOpen(!uploadOpen, { history: "replace" })}>
             {uploadOpen ? "Ukryj wczytywanie" : "Wczytaj log"}
           </button>
-          <button type="button" className="ghost" disabled={index === 0} onClick={() => go(index - 1)}>← Poprzedni</button>
-          <button type="button" className="ghost" disabled={index === steps.length - 1} onClick={() => go(index + 1)}>Następny →</button>
+          <button type="button" className="ghost" disabled={index === 0} onClick={() => go(index - 1)}>
+            ← Poprzedni
+          </button>
+          <button type="button" className="ghost" disabled={index === steps.length - 1} onClick={() => go(index + 1)}>
+            Następny →
+          </button>
         </div>
       </header>
       {uploadOpen ? (
         <div className="upload-drawer">
-          <UploadPanel file={uploadFile} text={uploadText} busy={uploadBusy} error={uploadError}
-            onFile={setUploadFile} onText={setUploadText} onSendFile={sendFile} onSendText={sendText} />
+          <UploadPanel
+            file={uploadFile}
+            text={uploadText}
+            busy={uploadBusy}
+            error={uploadError}
+            onFile={setUploadFile}
+            onText={setUploadText}
+            onSendFile={sendFile}
+            onSendText={sendText}
+          />
         </div>
       ) : null}
       <div className="layout">
         <main>
           <section className="step-card">
             <div className="step-copy">
-              <span className="eyebrow">Runda {step.round} · {KIND_LABELS[step.kind] || step.kind}</span>
+              <span className="eyebrow">
+                Runda {step.round} · {KIND_LABELS[step.kind] || step.kind}
+              </span>
               <h1>{description.title}</h1>
               <p className="step-detail">{description.detail}</p>
             </div>
@@ -201,9 +257,14 @@ export function ReviewerApp() {
                 <span className="toggle-label">Widok</span>
                 <div className="segmented" role="group" aria-label="Widok wiedzy">
                   {viewOptions.map((option) => (
-                    <button key={option.value} type="button" data-view={option.value}
-                      className={selection === option.value ? "active" : ""} aria-pressed={selection === option.value}
-                      onClick={() => setViewParam(option.value, { history: "replace" })}>
+                    <button
+                      key={option.value}
+                      type="button"
+                      data-view={option.value}
+                      className={selection === option.value ? "active" : ""}
+                      aria-pressed={selection === option.value}
+                      onClick={() => setViewParam(option.value, { history: "replace" })}
+                    >
                       {option.label}
                     </button>
                   ))}
@@ -212,15 +273,33 @@ export function ReviewerApp() {
               <div className="toggle-row">
                 <span className="toggle-label">{stateLabel}</span>
                 <div className="segmented">
-                  <button type="button" className={appliedMode === "before" ? "active" : ""} disabled={!step.before}
-                    onClick={() => setModeParam("before", { history: "replace" })}>Przed</button>
-                  <button type="button" className={appliedMode === "after" ? "active" : ""}
-                    onClick={() => setModeParam("after", { history: "replace" })}>Po</button>
+                  <button
+                    type="button"
+                    className={appliedMode === "before" ? "active" : ""}
+                    disabled={!step.before}
+                    onClick={() => setModeParam("before", { history: "replace" })}
+                  >
+                    Przed
+                  </button>
+                  <button
+                    type="button"
+                    className={appliedMode === "after" ? "active" : ""}
+                    onClick={() => setModeParam("after", { history: "replace" })}
+                  >
+                    Po
+                  </button>
                 </div>
               </div>
             </div>
           </section>
-          <TableScene projected={projected} data={data} heroSeat={heroSeat} opponentSeat={opponentSeat} names={names} activeSeat={activeSeat} />
+          <TableScene
+            projected={projected}
+            data={data}
+            heroSeat={heroSeat}
+            opponentSeat={opponentSeat}
+            names={names}
+            activeSeat={activeSeat}
+          />
           <Evaluation decision={evaluations[step.index]} data={data} />
           <Knowledge projected={projected} selection={selection} data={data} names={names} />
         </main>
