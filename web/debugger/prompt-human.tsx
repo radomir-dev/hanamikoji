@@ -129,7 +129,7 @@ const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actio
           )}
         </div>
       </div>
-      <div className="action-deck flex min-h-24 items-center [&_.pool-grid]:flex-nowrap [&_.pool-grid]:overflow-x-auto [&_.pool-grid]:p-0.5">
+      <div className="flex min-h-24 items-center">
         {hidden ? null : (
           <ActionPool counts={counts} selected={selected} needs={needs} onAddCard={handlers.handleAddCard} />
         )}

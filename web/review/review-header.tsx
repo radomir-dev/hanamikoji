@@ -12,7 +12,7 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
     return null;
   }
   return (
-    <div className="upload-drawer">
+    <div className="upload-drawer absolute top-1.5 right-5 z-30 max-h-[calc(100vh-90px)] w-[min(560px,calc(100%-40px))] overflow-y-auto rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.28)]">
       <UploadPanel
         file={upload.file}
         text={upload.text}
@@ -32,7 +32,7 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
 
 const HeaderControls = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
   <>
-    <span className="topbar-info">
+    <span className="topbar-info rounded-[9px] bg-accent-soft px-[11px] py-[7px] font-mono text-xs text-primary">
       Runda {review.step.round} · krok {review.index + 1} / {review.total}
     </span>
     <Button variant="outline" onClick={upload.handleToggle}>

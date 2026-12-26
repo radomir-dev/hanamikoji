@@ -1,3 +1,6 @@
+import { cn } from "@/lib/utils";
+
+import { EYEBROW, STEP_DETAIL } from "./classes.ts";
 import { KIND_LABELS } from "./labels.ts";
 import type { Mode, ReviewData } from "./types.ts";
 import type { ReviewContext } from "./use-review-context.ts";
@@ -27,19 +30,31 @@ interface StepCardProps {
   onMode: (mode: Mode) => void;
 }
 
+const SEGMENT =
+  "rounded-[7px] px-[11px] py-1.5 text-xs font-semibold disabled:opacity-40 max-[620px]:px-2 max-[620px]:text-[11px]";
+const SEGMENTED = "m-0 inline-flex min-w-0 gap-[3px] rounded-[10px] border border-line bg-raised p-[3px]";
+
+const segmentClass = (active: boolean): string =>
+  cn(
+    SEGMENT,
+    active
+      ? "bg-surface text-primary shadow-[0_1px_4px_rgba(0,0,0,0.18)]"
+      : "bg-transparent enabled:hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]"
+  );
+
 const viewOptionsFor = (data: ReviewData): ViewOption[] =>
   data.players.map((player) => ({ value: player.id, label: player.name }));
 
 const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => (
-  <div className="toggle-row">
-    <span className="toggle-label">Widok</span>
-    <fieldset className="segmented" aria-label="Widok wiedzy">
+  <div className="flex items-center gap-2 max-[620px]:flex-wrap">
+    <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">Widok</span>
+    <fieldset className={SEGMENTED} aria-label="Widok wiedzy">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           data-view={option.value}
-          className={selection === option.value ? "active" : ""}
+          className={segmentClass(selection === option.value)}
           aria-pressed={selection === option.value}
           onClick={() => {
             onSelect(option.value);
@@ -63,15 +78,17 @@ const ModeButton = ({
   label: string;
   onClick: () => void;
 }) => (
-  <button type="button" className={active ? "active" : ""} disabled={disabled} onClick={onClick}>
+  <button type="button" className={segmentClass(active)} disabled={disabled} onClick={onClick}>
     {label}
   </button>
 );
 
 const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }: ModeToggleProps) => (
-  <div className="toggle-row">
-    <span className="toggle-label">{stateLabel}</span>
-    <div className="segmented">
+  <div className="flex items-center gap-2 max-[620px]:flex-wrap">
+    <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">
+      {stateLabel}
+    </span>
+    <div className={SEGMENTED}>
       <ModeButton
         active={appliedMode === "before"}
         disabled={!hasBefore}
@@ -94,15 +111,17 @@ const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }: ModeTogglePr
 export const StepCard = ({ review, data, onSelect, onMode }: StepCardProps) => {
   const stateLabel = review.appliedMode === "before" ? "Stan przed krokiem" : "Stan po kroku";
   return (
-    <section className="step-card">
-      <div className="step-copy">
-        <span className="eyebrow">
+    <section className="flex flex-wrap items-start justify-between gap-x-[22px] gap-y-3.5 rounded-2xl border border-line bg-surface px-5 py-4 shadow-card">
+      <div className="min-h-[116px] min-w-0 flex-[1_1_320px]">
+        <span className={EYEBROW}>
           Runda {review.step.round} · {KIND_LABELS[review.step.kind] || review.step.kind}
         </span>
-        <h1>{review.description.title}</h1>
-        <p className="step-detail">{review.description.detail}</p>
+        <h1 className="mb-1.5 overflow-hidden font-serif text-[23px] leading-[1.2] font-semibold text-ellipsis whitespace-nowrap">
+          {review.description.title}
+        </h1>
+        <p className={STEP_DETAIL}>{review.description.detail}</p>
       </div>
-      <div className="toggles">
+      <div className="flex min-h-[116px] max-w-full flex-[0_0_380px] flex-col items-end gap-2 max-[620px]:items-start">
         <ViewToggle options={viewOptionsFor(data)} selection={review.selection} onSelect={onSelect} />
         <ModeToggle
           stateLabel={stateLabel}

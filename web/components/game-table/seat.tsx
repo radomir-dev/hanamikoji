@@ -1,7 +1,19 @@
 import type { ReactNode } from "react";
 
-import { ACTION_ORDER, ACTIONS, CardFace } from "../cards.tsx";
+import { cn } from "@/lib/utils";
+
+import { ACTION_ORDER, ACTIONS, CardStack } from "../cards.tsx";
 import type { PileContent, SeatPiles as SeatPilesModel, TableSeat } from "./types.ts";
+
+type PileKind = "secret" | "discard" | "hand";
+
+const PILE_WIDTH: Record<PileKind, string> = {
+  secret: "w-[94px]",
+  discard: "w-[122px]",
+  hand: "w-[226px]",
+};
+
+const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;
 
 const UsedActions = ({ used, player }: { used: readonly string[]; player: "opp" | "hero" }) =>
   ACTION_ORDER.map((name, index) => {
@@ -23,32 +35,18 @@ const UsedActions = ({ used, player }: { used: readonly string[]; player: "opp" 
     );
   });
 
-const Cards = ({ cards }: { cards: readonly number[] }) => (
-  <span className="card-stack">
-    {cards
-      .toSorted((a, b) => a - b)
-      .map((card, index) => (
-        <CardFace key={index} card={card} mini />
-      ))}
-  </span>
-);
-
 const Unknown = ({ count }: { count: number }) => (
-  <span className="card-stack">
-    {Array.from({ length: count }, (_, index) => (
-      <CardFace key={index} card={null} mini />
-    ))}
-  </span>
+  <CardStack cards={Array.from({ length: count }, () => null)} size="sm" nowrap />
 );
 
 const PileBody = ({ content }: { content: PileContent }) => {
   if (content.kind === "empty") {
-    return <span className="empty">—</span>;
+    return <EmptyDash />;
   }
   if (content.kind === "unknown") {
     return <Unknown count={content.count} />;
   }
-  return <Cards cards={content.cards} />;
+  return <CardStack cards={content.cards} size="sm" nowrap />;
 };
 
 const pileCount = (content: PileContent): number => {
@@ -64,47 +62,69 @@ const pileCount = (content: PileContent): number => {
 const Pile = ({
   label,
   count,
-  extra,
+  kind,
   children,
 }: {
   label: string;
   count: string;
-  extra: string;
+  kind: PileKind;
   children: ReactNode;
 }) => (
-  <div className={`pile ${extra}`}>
-    <span className="pile-label">
+  <div
+    className={cn(
+      "min-h-[66px] flex-none rounded-[10px] border border-line bg-raised px-2.5 pt-2 pb-2",
+      PILE_WIDTH[kind]
+    )}
+  >
+    <span className="mb-1.5 flex items-center justify-between gap-1.5 text-[9.5px] font-bold tracking-[0.09em] text-text-2 uppercase">
       <span>{label}</span>
-      <span className="pile-count">{count}</span>
+      <span className="rounded-full bg-surface px-1.5 py-px font-mono text-[10px] font-bold tracking-normal text-foreground">
+        {count}
+      </span>
     </span>
-    <div className="pile-value">{children}</div>
+    <div className="flex min-h-9 flex-nowrap items-center gap-1">{children}</div>
   </div>
 );
 
 const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => (
-  <div className="piles">
-    <Pile label="Sekret" count={`${pileCount(piles.secret)}/1`} extra="secret-pile">
+  <div className="ml-auto flex min-w-0 flex-none flex-nowrap gap-2 max-sm:ml-0 max-sm:basis-full max-sm:flex-wrap">
+    <Pile label="Sekret" count={`${pileCount(piles.secret)}/1`} kind="secret">
       <PileBody content={piles.secret} />
     </Pile>
-    <Pile label="Odrzucone" count={`${pileCount(piles.discards)}/2`} extra="discard-pile">
+    <Pile label="Odrzucone" count={`${pileCount(piles.discards)}/2`} kind="discard">
       <PileBody content={piles.discards} />
     </Pile>
-    <Pile label="Ręka" count={`${pileCount(piles.hand)}`} extra="hand-pile">
+    <Pile label="Ręka" count={`${pileCount(piles.hand)}`} kind="hand">
       <PileBody content={piles.hand} />
     </Pile>
   </div>
 );
 
-const SeatIdentity = ({ seat, player }: { seat: TableSeat; player: "opp" | "hero" }) => (
-  <div className="seat-identity">
-    <span className="seat-name">{seat.name}</span>
-    <div className="seat-identity-main">
-      <div className="seat-score">
-        <strong>{seat.score}</strong>
-        <span>pkt</span>
-        <em>{seat.geishas} gejsze</em>
+const SeatIdentity = ({
+  seat,
+  position,
+  player,
+}: {
+  seat: TableSeat;
+  position: "top" | "bottom";
+  player: "opp" | "hero";
+}) => (
+  <div className="flex min-w-0 flex-none flex-col items-start gap-1 max-sm:basis-full">
+    <span
+      className={cn(
+        "text-[10px] font-bold tracking-[0.08em] whitespace-nowrap uppercase",
+        position === "top" ? "text-primary" : "text-text-2"
+      )}
+    >
+      {seat.name}
+    </span>
+    <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1">
+      <div className="flex flex-nowrap items-baseline gap-x-1.5 gap-y-0.5">
+        <strong className="font-serif text-3xl leading-none">{seat.score}</strong>
+        <span className="text-[11px] text-text-2">pkt</span>
+        <em className="ml-0.5 text-[11.5px] text-text-2 not-italic">{seat.geishas} gejsze</em>
       </div>
-      <div className="tokens">
+      <div className="tokens flex flex-nowrap items-center justify-start gap-1.5 [--tile-w:48px] max-sm:ml-auto">
         <UsedActions used={seat.used} player={player} />
       </div>
     </div>
@@ -113,10 +133,16 @@ const SeatIdentity = ({ seat, player }: { seat: TableSeat; player: "opp" | "hero
 
 export const SeatZone = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => {
   const player = position === "top" ? "opp" : "hero";
-  const active = seat.active ? " active" : "";
   return (
-    <section className={`seat-zone ${position}${active}`} aria-label={seat.name}>
-      <SeatIdentity seat={seat} player={player} />
+    <section
+      className={cn(
+        "flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[15px] border border-line bg-surface px-3.5 py-3 max-sm:gap-x-3.5 max-sm:gap-y-2.5 max-sm:p-2.5",
+        position === "top" ? "border-l-4 border-l-primary" : "border-l-4 border-l-text-2",
+        seat.active && "ring-2 ring-primary"
+      )}
+      aria-label={seat.name}
+    >
+      <SeatIdentity seat={seat} position={position} player={player} />
       <SeatPiles piles={seat.piles} />
     </section>
   );

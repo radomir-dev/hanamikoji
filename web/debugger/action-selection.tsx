@@ -58,7 +58,7 @@ interface ActionPoolProps {
 export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolProps) => {
   const picked = countCards(selected);
   return (
-    <div className="pool-grid flex flex-wrap items-stretch gap-2">
+    <div className="flex flex-nowrap items-stretch gap-2 overflow-x-auto p-0.5">
       {counts.map((count, card) => {
         if (count === 0) {
           return null;

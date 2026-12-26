@@ -8,24 +8,25 @@ import { Prompt } from "./prompt.tsx";
 import { SetupForm } from "./setup-form.tsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
 import type { DebuggerActions, DebuggerHandlers, SessionSnapshot, UiState } from "./types.ts";
+import { FormError, Panel, PromptActions, SectionTitle, SetupShell } from "./ui.tsx";
 
 export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string; onNewGame: () => void }) => (
-  <div className="setup-shell">
-    <section className="setup-card">
-      <p className="eyebrow">Głęboki link</p>
-      <h1>Nie udało się odtworzyć stanu</h1>
-      <p className="form-error" role="alert">
-        {fatalError}
-      </p>
-      <div className="prompt-actions">
+  <SetupShell>
+    <Panel className="p-6 shadow-card sm:p-7">
+      <p className="mb-2 text-[11px] font-bold tracking-[0.16em] text-primary uppercase">Głęboki link</p>
+      <h1 className="mb-2.5 font-serif text-[26px] leading-tight font-semibold sm:text-[32px]">
+        Nie udało się odtworzyć stanu
+      </h1>
+      <FormError message={fatalError} />
+      <PromptActions>
         <Button onClick={onNewGame}>Nowa gra</Button>
-      </div>
-    </section>
-  </div>
+      </PromptActions>
+    </Panel>
+  </SetupShell>
 );
 
 export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: DebuggerActions }) => (
-  <div className="setup-shell">
+  <SetupShell>
     <SetupForm
       setupHand={ctx.setupHand}
       setupBot={ctx.effectiveBot}
@@ -40,7 +41,7 @@ export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: D
       onFirstChange={actions.handleFirstChange}
       onStart={actions.handleStartGame}
     />
-  </div>
+  </SetupShell>
 );
 
 interface RoundSetupModalProps {
@@ -85,25 +86,25 @@ const TableColumn = ({
   ui: UiState;
   handlers: DebuggerHandlers;
 }) => (
-  <main className="workspace-main">
+  <main className="flex min-w-0 flex-col gap-4">
     <TableScene session={session} />
     <Prompt session={session} ui={ui} handlers={handlers} />
   </main>
 );
 
 const SideColumn = ({ session }: { session: SessionSnapshot }) => (
-  <aside className="side-panel">
+  <aside className="flex flex-col gap-4 pr-0.5 min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
     <BoxPanel session={session} />
     <HiddenPanel session={session} />
-    <section className="side-section">
-      <div className="section-title">
-        <h2>Log rundy {session.round}</h2>
-        <span className="table-hint">{session.first_player === 0 ? "Przeciwnik" : "Bot"} zaczyna</span>
-      </div>
-      <div className="log-scroll">
+    <Panel className="p-4">
+      <SectionTitle
+        title={`Log rundy ${session.round}`}
+        hint={`${session.first_player === 0 ? "Przeciwnik" : "Bot"} zaczyna`}
+      />
+      <div className="max-h-[340px] overflow-y-scroll overscroll-contain pr-0.5">
         <RoundLog session={session} />
       </div>
-    </section>
+    </Panel>
   </aside>
 );
 
@@ -124,9 +125,9 @@ export const GameScreen = ({
   }
   const { phase } = session;
   return (
-    <div className="game-shell">
+    <div className="relative mx-auto max-w-[1460px] px-5 pt-4 pb-10">
       <GameTopbar session={session} phase={phase} status={status} busy={ctx.busy} handlers={actions.handlers} />
-      <div className="workspace">
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
         <TableColumn session={session} ui={ui} handlers={actions.handlers} />
         <SideColumn session={session} />
       </div>

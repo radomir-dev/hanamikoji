@@ -67,7 +67,7 @@ const RoundSteps = ({ round, names, index, onStep }: RoundGroupProps) => (
 export const StepList = ({ data, names, index, onStep }: StepListProps) => {
   const rounds = groupRounds(data.steps);
   return (
-    <div className="step-list flex max-h-[calc(100vh-100px)] flex-col gap-2 overflow-auto pr-0.5 max-[1000px]:max-h-[260px]">
+    <div className="step-list flex max-h-[calc(100vh-220px)] flex-col gap-2 overflow-auto pr-0.5 max-[1000px]:max-h-[260px]">
       {rounds.map((round) => (
         <RoundSteps key={round.number} round={round} names={names} index={index} onStep={onStep} />
       ))}

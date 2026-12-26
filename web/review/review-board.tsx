@@ -1,6 +1,10 @@
+import { cn } from "@/lib/utils";
+
+import { CONTAINER, PANEL } from "./classes.ts";
+import { Evaluation } from "./review-evaluation.tsx";
 import { ReviewHeader } from "./review-header.tsx";
+import { Knowledge } from "./review-knowledge.tsx";
 import { PendingOffer } from "./review-offer.tsx";
-import { Evaluation, Knowledge } from "./review-panels.tsx";
 import { ReviewTable } from "./review-table.tsx";
 import { StepCard } from "./step-card.tsx";
 import { StepList } from "./step-list.tsx";
@@ -23,7 +27,7 @@ const ReviewInsights = ({ review, data }: { review: ReviewContext; data: ReviewD
 const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: ReviewData; query: ReviewQuery }) => {
   const choice = review.step.kind === "response" ? review.step.choice : null;
   return (
-    <main className="workspace-main">
+    <main className="flex min-w-0 flex-col gap-4">
       <StepCard
         review={review}
         data={data}
@@ -41,7 +45,7 @@ const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: Revi
         opponentSeat={review.opponentSeat}
         activeSeat={review.activeSeat}
       />
-      <div className="pending-slot">
+      <div className="min-h-[72px]">
         <PendingOffer pending={review.projected.pending} data={data} names={review.names} choice={choice} />
       </div>
       <ReviewInsights review={review} data={data} />
@@ -49,21 +53,25 @@ const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: Revi
   );
 };
 
+const SidePanel = ({ review, data }: { review: ReviewContext; data: ReviewData }) => (
+  <aside className="flex flex-col gap-4 pr-0.5 max-[1120px]:static max-[1120px]:max-h-none max-[1120px]:overflow-visible min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
+    <section className={cn(PANEL, "px-4 py-[15px]")}>
+      <div className="mb-3 flex items-center justify-between gap-2.5">
+        <h2 className="font-serif text-lg font-semibold">Kroki</h2>
+      </div>
+      <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
+    </section>
+  </aside>
+);
+
 export const ReviewBoard = ({ data, query, upload }: { data: ReviewData; query: ReviewQuery; upload: UploadLog }) => {
   const review = useReviewContext(data, query);
   return (
-    <div className="shell">
+    <div className={cn(CONTAINER, "relative")}>
       <ReviewHeader review={review} upload={upload} />
-      <div className="workspace">
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
         <ReviewMain review={review} data={data} query={query} />
-        <aside className="side-panel">
-          <section className="side-section">
-            <div className="section-title">
-              <h2>Kroki</h2>
-            </div>
-            <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
-          </section>
-        </aside>
+        <SidePanel review={review} data={data} />
       </div>
     </div>
   );
