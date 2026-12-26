@@ -31,10 +31,21 @@
 .card-face .flag.end i { display: none; }
 
 .geisha-card .favor-token {
+  --knot: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23000' stroke-width='6.5' stroke-linecap='round'><ellipse cx='50' cy='27' rx='13' ry='21' transform='rotate(0 50 50)'/><ellipse cx='50' cy='27' rx='13' ry='21' transform='rotate(90 50 50)'/><ellipse cx='50' cy='27' rx='13' ry='21' transform='rotate(180 50 50)'/><ellipse cx='50' cy='27' rx='13' ry='21' transform='rotate(270 50 50)'/><path d='M50 50V14' transform='rotate(45 50 50)'/><path d='M50 50V14' transform='rotate(135 50 50)'/><path d='M50 50V14' transform='rotate(225 50 50)'/><path d='M50 50V14' transform='rotate(315 50 50)'/></g><path d='M50 38 62 50 50 62 38 50z' fill='%23000'/></svg>");
   display: block; position: absolute; z-index: 1; left: 50%; top: 50%; width: 26cqw; aspect-ratio: 1; margin: -13cqw;
   padding: 0; border: 0; border-radius: 50%;
-  background: radial-gradient(circle,#1E1517 0 12%,#fff 13% 30%,var(--card-color) 31% 52%,#fff 53%);
-  box-shadow: 0 0 0 1px #1e1517, 0 2px 5px #0006; transition: transform 0.25s;
+  background:
+    radial-gradient(circle at 82% 22%, #FBF3CF, #0000 48%),
+    radial-gradient(circle at 62% 88%, #F3D6E6, #0000 55%),
+    radial-gradient(circle at 12% 55%, #DCE3F7, #0000 50%),
+    #F4F0F6;
+  box-shadow: 0 0.5cqw 0 #B9AD9C, 0 1cqw 2.2cqw #0008; transition: transform 0.25s;
+}
+.geisha-card .favor-token::after {
+  content: ""; position: absolute; inset: 11%;
+  background: linear-gradient(160deg, #5B4FA6, #8A56B0);
+  -webkit-mask: var(--knot) center / contain no-repeat;
+  mask: var(--knot) center / contain no-repeat;
 }
 .geisha-card[data-favor="me"] .favor-token { transform: translateY(56cqw); }
 .geisha-card[data-favor="opp"] .favor-token { transform: translateY(-56cqw); }
