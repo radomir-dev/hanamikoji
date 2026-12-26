@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import type { PromptBodyProps, SessionSnapshot } from "./types.ts";
 
 const winnerTitle = (winner: number | null) => {
@@ -24,9 +26,7 @@ const ErrorPrompt = ({ session, handlers }: PromptBodyProps) => (
     <p className="prompt-lead">Partia została zatrzymana. Poniżej znajduje się komunikat błędu.</p>
     <pre className="error-box">{session.error}</pre>
     <div className="prompt-actions">
-      <button type="button" className="primary" onClick={handlers.handleNewGame}>
-        Nowa gra
-      </button>
+      <Button onClick={handlers.handleNewGame}>Nowa gra</Button>
     </div>
   </>
 );
@@ -43,9 +43,7 @@ export const EndPrompt = ({ session, handlers }: PromptBodyProps) => {
         {session.geishas[1]}.
       </p>
       <div className="prompt-actions">
-        <button type="button" className="primary" onClick={handlers.handleNewGame}>
-          Nowa gra
-        </button>
+        <Button onClick={handlers.handleNewGame}>Nowa gra</Button>
       </div>
     </>
   );

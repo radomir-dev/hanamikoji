@@ -39,3 +39,6 @@ Configuration, presets and upgrades are covered by the `ultracite` skill, if you
 - TypeScript only (`strict`); import local code through the `@/*` alias (`web/*`). Never use `any`, `@ts-ignore` or `@ts-expect-error`; narrow types or validate at the JSON boundary instead of casting.
 - After every change run `npm run typecheck`, `npm run lint` (Oxlint with `--deny-warnings`, type-aware) and `npx ultracite fix web vite.config.ts`; `npm run build` must pass.
 - Keep files <=200 lines and functions <=30 lines; arrow functions, kebab-case file names, handlers named `handleXxx`.
+- Standard controls (button, input, select, label, dialog) come from shadcn/ui in `@/components/ui/*`, built on Base UI (`@base-ui/react`). Add new ones with `npx shadcn@latest add <name>`; `web/components/ui` is generated and excluded from lint and format.
+- Base UI: use the `render` prop instead of `asChild`, and `[data-open]` / `[data-closed]` instead of `[data-state="open"]`.
+- Tailwind v4 runs without preflight; the hand-written CSS in `web/**/*.css` draws the board, cards, action tiles and the light/dark theme, and stays as is. Use Tailwind only for shadcn controls and new layout utilities.

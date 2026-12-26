@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import { UploadPanel } from "./review-upload.tsx";
 import type { ReviewContext } from "./use-review-context.ts";
 import type { UploadLog } from "./use-upload-log.ts";
@@ -29,20 +31,15 @@ export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload
         Runda {review.step.round} · krok {review.index + 1} / {review.total}
       </div>
       <div className="topbar-nav">
-        <button type="button" className="ghost" onClick={upload.handleToggle}>
+        <Button variant="outline" onClick={upload.handleToggle}>
           {upload.open ? "Ukryj wczytywanie" : "Wczytaj log"}
-        </button>
-        <button type="button" className="ghost" disabled={review.index === 0} onClick={review.handlePrevious}>
+        </Button>
+        <Button variant="outline" disabled={review.index === 0} onClick={review.handlePrevious}>
           ← Poprzedni
-        </button>
-        <button
-          type="button"
-          className="ghost"
-          disabled={review.index === review.total - 1}
-          onClick={review.handleNext}
-        >
+        </Button>
+        <Button variant="outline" disabled={review.index === review.total - 1} onClick={review.handleNext}>
           Następny →
-        </button>
+        </Button>
       </div>
     </header>
     <UploadDrawer upload={upload} />

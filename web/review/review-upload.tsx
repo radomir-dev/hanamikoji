@@ -1,3 +1,7 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 interface FileRowProps {
   file: File | null;
   busy: boolean;
@@ -7,20 +11,20 @@ interface FileRowProps {
 
 const FileRow = ({ file, busy, onFile, onSendFile }: FileRowProps) => (
   <div className="upload-row">
-    <label className="ghost upload-file">
+    <Label className="ghost upload-file">
       Wybierz plik JSON
-      <input
+      <Input
         type="file"
         accept=".json,.logs,application/json"
         onChange={(event) => {
           onFile(event.target.files?.[0] ?? null);
         }}
       />
-    </label>
+    </Label>
     <span className="upload-file-name">{file ? file.name : "Nie wybrano pliku"}</span>
-    <button type="button" className="primary" disabled={!file || busy} onClick={onSendFile}>
+    <Button disabled={!file || busy} onClick={onSendFile}>
       Wyślij plik
-    </button>
+    </Button>
   </div>
 );
 
@@ -62,9 +66,9 @@ export const UploadPanel = ({ file, text, busy, error, onFile, onText, onSendFil
       </p>
     ) : null}
     <div className="upload-actions">
-      <button type="button" className="primary" disabled={busy} onClick={onSendText}>
+      <Button disabled={busy} onClick={onSendText}>
         Wyślij treść
-      </button>
+      </Button>
     </div>
   </section>
 );

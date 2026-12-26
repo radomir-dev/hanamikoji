@@ -1,5 +1,8 @@
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
 import type { DebuggerContext } from "./debugger-context.ts";
 import { isActivePhase } from "./debugger-helpers.ts";
 import { TableScene } from "./game-table.tsx";
@@ -17,9 +20,7 @@ export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string
         {fatalError}
       </p>
       <div className="prompt-actions">
-        <button type="button" className="primary" onClick={onNewGame}>
-          Nowa gra
-        </button>
+        <Button onClick={onNewGame}>Nowa gra</Button>
       </div>
     </section>
   </div>
@@ -44,17 +45,19 @@ export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: D
   </div>
 );
 
-const RoundSetupModal = ({
-  ctx,
-  actions,
-  session,
-}: {
+interface RoundSetupModalProps {
   ctx: DebuggerContext;
   actions: DebuggerActions;
   session: SessionSnapshot;
-}) => (
-  <div className="modal-backdrop">
-    <dialog open className="modal" aria-modal="true">
+}
+
+const RoundSetupModal = ({ ctx, actions, session }: RoundSetupModalProps) => (
+  <Dialog open disablePointerDismissal>
+    <DialogContent
+      showCloseButton={false}
+      aria-modal="true"
+      className="max-h-[calc(100vh-44px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-[790px]"
+    >
       <SetupForm
         setupHand={ctx.setupHand}
         setupBot={ctx.effectiveBot}
@@ -71,25 +74,32 @@ const RoundSetupModal = ({
         onFirstChange={actions.handleFirstChange}
         onStart={actions.handleStartGame}
       />
-    </dialog>
-  </div>
+    </DialogContent>
+  </Dialog>
 );
 
-const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => (
-  <div className="modal-backdrop">
-    <dialog open className="modal confirm-modal" aria-modal="true">
-      <h2>Porzucić trwającą partię i ustawić nową?</h2>
-      <div className="prompt-actions">
-        <button type="button" className="ghost" onClick={onCancel}>
-          Anuluj
-        </button>
-        <button type="button" className="primary" onClick={onConfirm}>
-          Nowa gra
-        </button>
-      </div>
-    </dialog>
-  </div>
-);
+const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => {
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      onCancel();
+    }
+  };
+  return (
+    <Dialog open onOpenChange={handleOpenChange}>
+      <DialogContent showCloseButton={false} aria-modal="true" className="sm:max-w-[440px]">
+        <DialogHeader>
+          <DialogTitle>Porzucić trwającą partię i ustawić nową?</DialogTitle>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel}>
+            Anuluj
+          </Button>
+          <Button onClick={onConfirm}>Nowa gra</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 const useNewGameConfirm = (phase: Phase, onNewGame: () => void) => {
   const [confirming, setConfirming] = useState(false);
@@ -128,12 +138,12 @@ const GameTopbar = ({ session, phase, status, busy, handlers }: GameTopbarProps)
           {session.bot.version ? ` v${session.bot.version}` : ""} · limit {session.timeout_s} s
         </span>
         <span className={`status-pill phase-${phase}`}>{status}</span>
-        <button type="button" className="ghost" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
+        <Button variant="outline" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
           Cofnij
-        </button>
-        <button type="button" className="ghost" disabled={busy} onClick={handleClick}>
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={handleClick}>
           Nowa gra
-        </button>
+        </Button>
       </div>
       {confirming ? <ConfirmNewGame onCancel={handleCancel} onConfirm={handleConfirm} /> : null}
     </header>

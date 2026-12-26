@@ -1,5 +1,7 @@
 import type { MouseEvent } from "react";
 
+import { Button } from "@/components/ui/button";
+
 import type { RoutePath } from "./routing.ts";
 
 type Navigate = (path: RoutePath) => void;
@@ -53,16 +55,16 @@ const RouteTabs = ({ onNavigate }: { onNavigate: Navigate }) => (
 );
 
 const ThemeToggle = ({ onToggle }: { onToggle: () => void }) => (
-  <button
-    type="button"
-    className="ghost theme-toggle"
+  <Button
+    variant="outline"
+    className="theme-toggle"
     title="Przełącz motyw"
     aria-label="Przełącz motyw"
     onClick={onToggle}
   >
     <span className="to-dark">Ciemny</span>
     <span className="to-light">Jasny</span>
-  </button>
+  </Button>
 );
 
 export const AppNav = ({ onNavigate, onToggleTheme }: { onNavigate: Navigate; onToggleTheme: () => void }) => (

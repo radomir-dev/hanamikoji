@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import { CardFace, cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import { PoolCard } from "./prompt-shared.tsx";
@@ -55,9 +57,9 @@ export const DrawPrompt = ({ session, ui, handlers }: PromptProps) => {
         ))}
       </div>
       <div className="prompt-actions">
-        <button type="button" className="primary" disabled={picked === null} onClick={handlers.handleConfirmDraw}>
+        <Button disabled={picked === null} onClick={handlers.handleConfirmDraw}>
           Zatwierdź
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -166,9 +168,9 @@ export const OfferPrompt = ({ session, ui, handlers }: PromptProps) => {
             ))}
       </div>
       <div className="prompt-actions">
-        <button type="button" className="primary" disabled={choice === null} onClick={handlers.handleConfirmOffer}>
+        <Button disabled={choice === null} onClick={handlers.handleConfirmOffer}>
           Zatwierdź
-        </button>
+        </Button>
       </div>
     </>
   );

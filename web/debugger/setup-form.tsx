@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import { CARD_COUNTS, CARD_INFO, CardFace } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import { Fields, RoundNote } from "./setup-fields.tsx";
@@ -116,9 +118,9 @@ const SetupFooter = ({
           {formError}
         </p>
       ) : null}
-      <button type="button" className="primary wide" disabled={!ready || busy} onClick={onStart}>
+      <Button className="w-full" disabled={!ready || busy} onClick={onStart}>
         {buttonText}
-      </button>
+      </Button>
     </>
   );
 };

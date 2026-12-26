@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 import { ACTIONS, ACTION_ORDER, cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import { isActionName, resolveAction } from "./debugger-helpers.ts";
@@ -171,12 +173,12 @@ const ActionButtons = ({
   handlers: DebuggerHandlers;
 }) => (
   <div className="prompt-actions">
-    <button type="button" className="ghost" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
+    <Button variant="outline" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
       Wyczyść
-    </button>
-    <button type="button" className="primary" disabled={!ready} onClick={handlers.handleSubmitAction}>
+    </Button>
+    <Button disabled={!ready} onClick={handlers.handleSubmitAction}>
       Wykonaj: {ACTIONS[actionName].label}
-    </button>
+    </Button>
   </div>
 );
 
