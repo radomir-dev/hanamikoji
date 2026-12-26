@@ -187,6 +187,16 @@ class DebugSessionTest(DebuggerTestCase):
         with self.assertRaises(CommandError):
             DebugSession(self.spec([], []), str(ROOT), BOT_HAND, first_player=5)
 
+    def test_opponent_hand_count_tracks_turns_and_action_costs(self):
+        bot = self.session(actions=[{"action": "secret", "card": 0}], first_player=0)
+        self.assertEqual(bot.snapshot()["hand_counts"]["human"], 7)
+        bot.submit_action({"action": "secret"})
+        self.assertEqual(bot.snapshot()["hand_counts"]["human"], 6)
+        bot.choose_draw(5)
+        snap = bot.snapshot()
+        self.assertEqual(snap["phase"], "human_action")
+        self.assertEqual(snap["hand_counts"]["human"], 7)
+
 class DebuggerFullGameTest(unittest.TestCase):
     def test_full_game_against_random_bot(self):
         registry = load_registry(ROOT / "bots.json")
