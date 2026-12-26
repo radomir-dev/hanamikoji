@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 
 from hanamikoji.cards import ACTIONS, GEISHA_VALUES
-from hanamikoji.debug_game import BOT, HUMAN, summarize_box
+from hanamikoji.debug_game import BOT, HUMAN, card_counts
 
 from .hidden import deck_remaining, hidden_stats
 
@@ -31,10 +31,47 @@ def _active_player(game) -> int | None:
     return game.first_player ^ (game.turns_taken % 2)
 
 
+def _percentages(counts: list[int]) -> list[int]:
+    total = sum(counts)
+    if total == 0:
+        return [0] * len(counts)
+    exact = [count * 100 / total for count in counts]
+    floors = [int(value) for value in exact]
+    remainder = 100 - sum(floors)
+    order = sorted(
+        range(len(counts)),
+        key=lambda g: (exact[g] - floors[g], counts[g], -g),
+        reverse=True,
+    )
+    for g in order[:remainder]:
+        floors[g] += 1
+    return floors
+
+
+def _box_view(counts: list[int]) -> dict:
+    percentages = _percentages(counts)
+    candidates = [
+        {"card": g, "percent": percentages[g], "count": counts[g]}
+        for g, count in enumerate(counts)
+        if count > 0
+    ]
+    candidates.sort(key=lambda item: (-item["percent"], -item["count"], item["card"]))
+    return {
+        "total": sum(counts),
+        "candidates": candidates,
+        "certain": candidates[0]["card"] if len(candidates) == 1 else None,
+    }
+
+
 def _box_state(game, phase: str) -> dict:
     if game.box_info is not None and phase in ("setup", "game_over"):
-        return copy.deepcopy(game.box_info)
-    return summarize_box(game.hands[HUMAN])
+        counts = game.box_info
+    else:
+        counts = {
+            "bot": game.view(BOT)["unseen_counts"],
+            "opponent": card_counts(game.hands[HUMAN]),
+        }
+    return {"bot": _box_view(counts["bot"]), "opponent": _box_view(counts["opponent"])}
 
 
 def build_snapshot(

@@ -65,6 +65,20 @@
 .json-block pre { margin: 5px 0 0; padding: 8px 9px; max-height: 260px; overflow: auto; border-radius: 7px; background: var(--bg); font-family: var(--mono); font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty-note { color: var(--text-2); font-size: 12px; }
 
+/* Prawdopodobieństwo karty Spalonej */
+.box-prob-head, .box-prob-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 72px; align-items: center; gap: 6px; }
+.box-prob-head { padding-bottom: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+.box-prob-head span:not(:first-child) { text-align: right; }
+.box-prob-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.box-prob-row { padding: 4px 0; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11.5px; }
+.box-prob-row.zero { opacity: 0.42; }
+.box-prob-card { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--sans); }
+.box-prob-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.box-prob-name strong { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-prob-name small { font-size: 9.5px; color: var(--text-2); }
+.box-prob-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.box-prob-pct.certain { color: var(--accent); font-weight: 700; }
+
 .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 22px; overflow-y: auto; background: var(--scrim); backdrop-filter: blur(3px); }
 .modal { width: 100%; max-width: 790px; max-height: calc(100vh - 44px); overflow-y: auto; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-pop); }
 

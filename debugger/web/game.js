@@ -2,7 +2,7 @@ import { renderHidden } from "./hidden.js";
 import { renderHistory, renderLog } from "./log.js";
 import { renderPrompt } from "./prompt.js";
 import { renderSetupForm } from "./setup.js";
-import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, itemIcon, seatName, themeToggle } from "./ui.js";
+import { ACTIONS, ACTION_ORDER, CARD_INFO, PHASE_LABELS, cardFace, cardName, cardStack, esc, seatName, themeToggle } from "./ui.js";
 
 const OWNER_LABEL = { none: "Wolna gejsza", human: "Przeciwnik", bot: "Bot" };
 
@@ -88,40 +88,29 @@ function renderSeatZone(side, session) {
     `<div class="piles">${piles}</div></section>`;
 }
 
-function renderDeck(session) {
-  const left = session.deck_remaining;
-  return `<aside class="deck-area${left === 0 ? " empty" : ""}" aria-label="Talia: ${left} kart">` +
-    `<span class="deck-label">Talia</span>` +
-    `<div class="deck-stack" aria-hidden="true"><span class="deck-card"></span><span class="deck-card"></span><span class="deck-card"></span><span class="deck-card"></span></div>` +
-    `<div class="deck-count"><strong>${left}</strong><span>kart</span></div>` +
-    `<span class="deck-note">pozostało w rundzie</span></aside>`;
+function boxPercent(view, card) {
+  const item = view.candidates.find((candidate) => candidate.card === card);
+  return item ? item.percent : 0;
 }
 
-function candidateCountLabel(count) {
-  if (count === 1) return "1 możliwa";
-  if (count >= 2 && count <= 4) return `${count} możliwe`;
-  return `${count} możliwych`;
-}
-
-function renderBox(session) {
+function renderBoxPanel(session) {
   const box = session.box;
-  if (box.deduced !== null && box.deduced !== undefined) {
-    const info = CARD_INFO[box.deduced];
-    return `<aside class="box-area deduced" title="W pudełku: ${esc(cardName(box.deduced))}" aria-label="Pudełko: ${esc(cardName(box.deduced))}">` +
-      `<span class="deck-label">Pudełko</span>${cardFace(box.deduced)}` +
-      `<span class="box-name"><span class="box-title">${itemIcon(box.deduced)}${esc(info.item)}</span><small>${esc(info.color)}</small></span>` +
-      `<span class="box-caption">wydedukowana</span></aside>`;
-  }
-  const names = box.candidates.map((card) => cardName(card)).join(", ");
-  const badges = box.candidates.map((card) =>
-    `<span class="candidate card-${card}" title="${esc(cardName(card))}">${CARD_INFO[card].value}</span>`).join("");
-  const note = box.candidates.length ? candidateCountLabel(box.candidates.length) : "brak danych";
-  const title = names ? `Możliwe karty w pudełku: ${names}` : "Nie da się ustalić karty w pudełku";
-  return `<aside class="box-area" title="${esc(title)}" aria-label="Pudełko: karta jeszcze nieustalona">` +
-    `<span class="deck-label">Pudełko</span>` +
-    `<span class="card-face card-unknown box-face"><span class="card-num">?</span><span class="card-pts">w pudełku</span></span>` +
-    `<div class="box-candidates">${badges}</div><span class="box-note">${note}</span>` +
-    `<span class="box-caption">dedukcja</span></aside>`;
+  const rows = CARD_INFO.map((info, card) => {
+    const bot = boxPercent(box.bot, card);
+    const opponent = boxPercent(box.opponent, card);
+    const zero = bot === 0 && opponent === 0;
+    const botTitle = `Bot: ${bot}% (${box.bot.candidates.find((c) => c.card === card)?.count ?? 0} z ${box.bot.total} nieznanych)`;
+    const oppTitle = `Przeciwnik: ${opponent}% (${box.opponent.candidates.find((c) => c.card === card)?.count ?? 0} z ${box.opponent.total} nieznanych)`;
+    return `<li class="box-prob-row${zero ? " zero" : ""}">` +
+      `<span class="box-prob-card">${cardFace(card, { mini: true })}` +
+      `<span class="box-prob-name"><strong>${esc(info.item)}</strong><small>${info.value} pkt</small></span></span>` +
+      `<span class="box-prob-pct${bot === 100 ? " certain" : ""}" title="${esc(botTitle)}">${bot}%</span>` +
+      `<span class="box-prob-pct${opponent === 100 ? " certain" : ""}" title="${esc(oppTitle)}">${opponent}%</span></li>`;
+  }).join("");
+  return `<section class="side-section" aria-label="Spalona">` +
+    `<div class="section-title"><h2>Spalona</h2><span class="table-hint">szansa z nieznanych kart</span></div>` +
+    `<div class="box-prob-head"><span>Karta</span><span>Bot</span><span>Przeciwnik</span></div>` +
+    `<ol class="box-prob-list">${rows}</ol></section>`;
 }
 
 export function renderGame(session, ui) {
@@ -141,11 +130,11 @@ export function renderGame(session, ui) {
     `<button type="button" class="ghost" data-new-game>Nowa gra</button></div></header>` +
     `<div class="workspace"><main class="table-column">` +
     `<section class="table-scene">${renderSeatZone("human", session)}` +
-    `<div class="board-row"><div class="board-wrap">${renderBoard(session)}</div>` +
-    `<div class="right-piles">${renderDeck(session)}${renderBox(session)}</div></div>` +
+    `<div class="board-row"><div class="board-wrap">${renderBoard(session)}</div></div>` +
     `${renderSeatZone("bot", session)}</section>` +
     renderPrompt(session, ui) + `</main>` +
     `<aside class="side-panel">` +
+    renderBoxPanel(session) +
     `<section class="side-section"><div class="section-title"><h2>Runda ${session.round}</h2><span class="table-hint">${esc(seatName(session.first_player))} zaczyna</span></div>${renderHistory(session)}</section>` +
     renderHidden(session) +
     `<section class="side-section"><div class="section-title"><h2>Decyzje bota</h2><span class="table-hint">${session.log.length} ${session.log.length === 1 ? "wpis" : "wpisów"}</span></div>${renderLog(session, ui.expandedLog)}</section>` +

@@ -65,6 +65,19 @@ class HiddenStatsTest(unittest.TestCase):
         self.assertEqual(groups["secret"]["capacity"], 1)
         self.assertEqual(groups["hand"]["capacity"], 5)
 
+    def test_explicit_actions_are_still_hidden_from_bot(self):
+        self.game.apply_action(HUMAN, {"action": "secret", "card": 6})
+        stats, groups = self._groups("bot_draw")
+        self.assertEqual(stats["total"], 15)
+        self.assertEqual(groups["secret"]["capacity"], 1)
+        self.assertEqual(groups["hand"]["capacity"], 6)
+        self.game.supply_bot_draw(5)
+        self.game.apply_action(BOT, {"action": "gift", "cards": [0, 1, 2]})
+        self.game.apply_choice(HUMAN, 0)
+        self.game.apply_action(HUMAN, {"action": "trade_off", "cards": [3, 4]})
+        stats, groups = self._groups("bot_draw")
+        self.assertEqual(groups["discards"]["capacity"], 2)
+
     def test_hidden_stats_absent_before_round_setup(self):
         game = DebugGame()
         self.assertIsNone(hidden_stats(game, "setup"))

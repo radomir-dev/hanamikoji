@@ -119,9 +119,7 @@ class DebugSession:
     def _settle(self) -> None:
         if self.error is not None:
             return
-        notice = settle(self.game)
-        if notice is not None:
-            self.notice = notice
+        self.notice = settle(self.game) or self.notice
         self._check_winner()
     def choose_draw(self, card: object) -> None:
         if self.phase != "bot_draw":
@@ -146,8 +144,9 @@ class DebugSession:
         if self.phase != "human_action":
             raise CommandError("it is not the human's action right now")
         name = action.get("action") if isinstance(action, dict) else None
+        hidden = name == "secret" and "card" not in action or name == "trade_off" and "cards" not in action
         try:
-            if name in ("secret", "trade_off"):
+            if hidden:
                 self.game.apply_hidden_action(HUMAN, name)
                 self._record("action", {"action": name})
                 self._settle()

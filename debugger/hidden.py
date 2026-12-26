@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from hanamikoji.debug_game import BOT
+from hanamikoji.debug_game import BOT, HUMAN
 
 
 def deck_remaining(turns_taken: int, phase: str) -> int:
@@ -48,8 +48,8 @@ def hidden_stats(game, phase: str) -> dict | None:
         return None
     deck = deck_remaining(game.turns_taken, phase)
     box = 1
-    secret = 1 if game.secret_pending else 0
-    discards = game.unknown_trade_off
+    secret = 1 if "secret" in game.used[HUMAN] and phase != "game_over" else 0
+    discards = 2 if "trade_off" in game.used[HUMAN] else 0
     hand = total - deck - box - secret - discards
     if hand < 0:
         return None

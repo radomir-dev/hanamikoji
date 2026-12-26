@@ -4,7 +4,6 @@ const GROUP_LABELS = {
   hand: "Ręka przeciwnika",
   secret: "Sekret przeciwnika",
   discards: "Odrzucone przeciwnika",
-  box: "Spalona karta",
   deck: "Talia",
 };
 
@@ -38,5 +37,5 @@ export function renderHidden(session) {
     `<span class="table-hint">${hidden.total} nieznanych</span></div>` +
     `<p class="hidden-note">Rozkład równomierny względem wiedzy bota. Dla grup 1-kartowych procent, ` +
     `dla pozostałych oczekiwana liczba kart.</p>` +
-    `<div class="hidden-groups">${hidden.groups.map(groupRow).join("")}</div></section>`;
+    `<div class="hidden-groups">${hidden.groups.filter((group) => group.key !== "box").map(groupRow).join("")}</div></section>`;
 }
