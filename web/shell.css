@@ -34,6 +34,8 @@ h1, h2, h3, p { margin: 0; }
 [data-theme="dark"] .theme-toggle .to-dark { display: none; }
 [data-theme="dark"] .theme-toggle .to-light { display: inline; }
 
+.game-shell, .shell, .setup-shell { max-width: 1460px; margin: 0 auto; padding: 16px 20px 40px; }
+.setup-shell { max-width: 860px; }
 .app-nav { display: flex; align-items: center; gap: 14px; max-width: 1460px; margin: 0 auto; padding: 14px 20px 4px; }
 .app-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--text); text-decoration: none; }
 .brand-mark {
@@ -48,6 +50,7 @@ h1, h2, h3, p { margin: 0; }
 .app-tabs a:hover:not(.active) { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .app-tabs a.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
 @media (max-width: 640px) {
-  .app-nav { padding: 12px 12px 2px; gap: 8px 10px; }
+  .app-nav { padding: 12px 10px 2px; gap: 8px 10px; }
+  .game-shell, .shell, .setup-shell { padding: 12px 10px 30px; }
   .app-tabs a { padding: 6px 11px; font-size: 12px; }
 }
