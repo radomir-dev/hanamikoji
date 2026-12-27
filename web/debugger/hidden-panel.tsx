@@ -22,7 +22,7 @@ const groupsFor = (hidden: HiddenStats | null): HiddenGroupData[] => {
 
 const PlaceholderChip = ({ card }: { card: Card }) => (
   <span
-    className="invisible inline-flex items-center gap-1 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
+    className="invisible inline-flex flex-col items-center gap-0.5 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
     aria-hidden="true"
   >
     <CardFace card={card} size="sm" />
@@ -42,7 +42,8 @@ const HiddenChip = ({ card, group }: { card: Card; group: HiddenGroupData }) => 
     `w tej grupie, oczekiwane ${expected.toFixed(2)} szt.`;
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
+      className="inline-flex flex-col items-center gap-0.5 rounded-[7px] border border-line bg-surface px-1 py-0.5 font-mono text-[10.5px]"
+      style={{ opacity: Math.max(0.1, probability) }}
       title={title}
     >
       <CardFace card={card} size="sm" />
@@ -55,6 +56,9 @@ const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
   const groupLabel = GROUP_LABELS[group.key];
   const label = groupLabel === undefined || groupLabel === "" ? group.key : groupLabel;
   const count = `${group.capacity} ${group.capacity === 1 ? "karta" : "karty"}`;
+  const order = CARD_INFO.map((_, card) => card).toSorted(
+    (a, b) => (group.expected[b] ?? 0) - (group.expected[a] ?? 0)
+  );
   return (
     <div
       className={cn("rounded-[10px] border border-line bg-raised px-2 py-2", group.capacity === 0 && "opacity-[0.65]")}
@@ -63,8 +67,8 @@ const HiddenGroup = ({ group }: { group: HiddenGroupData }) => {
         <strong className="font-bold">{label}</strong>
         <span className="font-mono text-[10px] whitespace-nowrap text-text-2">{count}</span>
       </div>
-      <div className="grid grid-cols-4 items-center gap-1.5">
-        {CARD_INFO.map((_, card) =>
+      <div className="grid grid-cols-7 items-end gap-1">
+        {order.map((card) =>
           group.capacity === 0 && card === 0 ? (
             <span key={card} className="self-center text-text-2 opacity-[0.65]">
               —
