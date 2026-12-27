@@ -29,39 +29,56 @@ class PlaySession:
         timeout: float = 2.0,
         seed: int | None = None,
         store_dir=None,
+        opponent_spec: dict | None = None,
     ):
         if first_player not in (0, 1):
             raise PlayError("first_player must be 0 (human) or 1 (bot)")
+        self.mode = "bots" if opponent_spec is not None else "human"
         self.spec = dict(bot_spec)
+        self.opponent_spec = dict(opponent_spec) if opponent_spec is not None else None
         self.cwd = cwd
-        self.timeout = float(self.spec.get("timeout", timeout))
+        self.timeout = timeout
         self.store_dir = store_dir
         self.seed = seed if seed is not None else random.SystemRandom().randrange(1, 2**31)
         self.proc: BotProcess | None = None
+        self.opponent_proc: BotProcess | None = None
         self.bot_version = ""
+        self.opponent_version = ""
         self.error: str | None = None
         self.bot_decisions: list[dict] = []
         self.raw_log: dict | None = None
         self.log_id: str | None = None
         game_first = HUMAN if first_player == 0 else BOT
         self.match_first_player = game_first
-        self.proc = BotProcess(self.spec["name"], self.spec["command"], cwd, self.timeout)
-        try:
-            self.proc.start()
-            self.bot_version = self.proc.version
-        except BotError as exc:
-            self.error = f"bot start: {exc}"
-            self.proc.close()
-            self.proc = None
+        self.proc, self.bot_version = self._start_process(self.spec)
+        if self.error is None and self.opponent_spec is not None:
+            self.opponent_proc, self.opponent_version = self._start_process(self.opponent_spec)
+        if self.error is not None:
+            self._close_procs()
         self.game = PlayGame(self.seed, first_player=game_first)
         self._advance()
 
-    def _bot_info(self) -> dict:
+    def _start_process(self, spec: dict) -> tuple[BotProcess | None, str]:
+        timeout = float(spec.get("timeout", self.timeout))
+        proc = BotProcess(spec["name"], spec["command"], self.cwd, timeout)
+        try:
+            proc.start()
+        except BotError as exc:
+            proc.close()
+            self._fail(f"bot start: {exc}")
+            return None, ""
+        return proc, proc.version
+
+    def _bot_info(self, seat: int = BOT) -> dict:
+        if seat == HUMAN and self.opponent_spec is not None:
+            spec, version = self.opponent_spec, self.opponent_version
+        else:
+            spec, version = self.spec, self.bot_version
         return {
-            "name": self.spec["name"],
-            "version": self.bot_version,
-            "language": self.spec.get("language", ""),
-            "source": self.spec.get("source", ""),
+            "name": spec["name"],
+            "version": version,
+            "language": spec.get("language", ""),
+            "source": spec.get("source", ""),
         }
 
     def _offer(self) -> dict | None:
@@ -72,18 +89,21 @@ class PlaySession:
             return {"kind": "gift", "cards": list(pending["cards"])}
         return {"kind": "competition", "groups": [list(group) for group in pending["groups"]]}
 
-    def _ask_bot(self, kind: str, expected: str, offer: dict | None = None) -> dict | None:
-        if self.proc is None:
+    def _ask_bot(self, kind: str, expected: str, offer: dict | None = None, seat: int = BOT) -> dict | None:
+        proc = self.opponent_proc if seat == HUMAN else self.proc
+        if proc is None:
             self._fail("bot process is not running")
             return None
-        payload = {"state": self.game.view(BOT)}
+        payload = {"state": self.game.view(seat)}
         if offer is not None:
             payload["offer"] = offer
         started = time.perf_counter()
         record = {"kind": kind, "round": self.game.round + 1, "offer": offer}
+        if self.mode == "bots":
+            record["seat"] = seat
         self.bot_decisions.append(record)
         try:
-            reply = self.proc.request(kind, payload, expected)
+            reply = proc.request(kind, payload, expected)
         except BotError as exc:
             record["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
             record["error"] = str(exc)
@@ -95,25 +115,34 @@ class PlaySession:
 
     def _fail(self, message: str) -> None:
         self.error = message
-        if self.proc is not None:
-            self.proc.close()
-            self.proc = None
+        self._close_procs()
 
-    def _finish_bot(self) -> None:
-        if self.proc is not None:
-            self.proc.finish(
-                {
-                    "winner_seat": self.game.winner,
-                    "reason": "normal",
-                    "score": [self.game.score(0), self.game.score(1)],
-                }
-            )
-            self.proc = None
+    def _close_procs(self) -> None:
+        for proc in (self.proc, self.opponent_proc):
+            if proc is not None:
+                proc.close()
+        self.proc = None
+        self.opponent_proc = None
+
+    def _finish_bots(self) -> None:
+        payload = {
+            "winner_seat": self.game.winner,
+            "reason": "normal",
+            "score": [self.game.score(0), self.game.score(1)],
+        }
+        for proc in (self.proc, self.opponent_proc):
+            if proc is not None:
+                proc.finish(payload)
+        self.proc = None
+        self.opponent_proc = None
 
     def _save_log(self) -> None:
         if self.raw_log is not None or self.log_id is not None:
             return
-        raw = build_raw_log(self.game, self._bot_info(), self.bot_decisions, self.game.winner, error=self.error)
+        opponent = self._bot_info(HUMAN) if self.mode == "bots" else None
+        raw = build_raw_log(
+            self.game, self._bot_info(), self.bot_decisions, self.game.winner, error=self.error, opponent=opponent
+        )
         self.raw_log = raw
         try:
             saved = save_log(raw, self.store_dir)
@@ -121,33 +150,43 @@ class PlaySession:
         except Exception as exc:  # noqa: BLE001 - saving must not break the game
             self.error = f"cannot save log: {exc}"
 
+    def _bot_step(self, seat: int) -> None:
+        kind = self.game.waiting[0]
+        if kind == "action":
+            reply = self._ask_bot("choose_action", "action", seat=seat)
+            if reply is None:
+                return
+            try:
+                self.game.apply_action(seat, reply.get("action"))
+            except IllegalMove as exc:
+                self._fail(f"bot illegal move: {exc}")
+        elif kind == "choice":
+            offer = self._offer()
+            reply = self._ask_bot("respond_offer", "choice", offer, seat=seat)
+            if reply is None:
+                return
+            try:
+                self.game.apply_choice(seat, reply.get("choice"))
+            except IllegalMove as exc:
+                self._fail(f"bot illegal move: {exc}")
+        else:
+            self._fail(f"unexpected game state: {kind}")
+
+    def _finish_if_over(self) -> None:
+        if self.game.winner is not None:
+            self._finish_bots()
+            self._save_log()
+
     def _advance(self) -> None:
+        if self.mode == "bots":
+            self._finish_if_over()
+            return
         while self.error is None and self.game.winner is None and self.game.waiting is not None:
             kind, seat = self.game.waiting
             if kind == "round_end" or seat == HUMAN:
                 break
-            if kind == "action":
-                reply = self._ask_bot("choose_action", "action")
-                if reply is None:
-                    break
-                try:
-                    self.game.apply_action(BOT, reply.get("action"))
-                except IllegalMove as exc:
-                    self._fail(f"bot illegal move: {exc}")
-            elif kind == "choice":
-                offer = self._offer()
-                reply = self._ask_bot("respond_offer", "choice", offer)
-                if reply is None:
-                    break
-                try:
-                    self.game.apply_choice(BOT, reply.get("choice"))
-                except IllegalMove as exc:
-                    self._fail(f"bot illegal move: {exc}")
-            else:
-                self._fail(f"unexpected game state: {kind}")
-        if self.game.winner is not None:
-            self._finish_bot()
-            self._save_log()
+            self._bot_step(seat)
+        self._finish_if_over()
 
     def phase(self) -> str:
         if self.error is not None:
@@ -159,6 +198,8 @@ class PlaySession:
         kind, seat = self.game.waiting
         if kind == "round_end":
             return "round_end"
+        if self.mode == "bots":
+            return "bot_turn"
         if seat == HUMAN:
             return "human_choice" if kind == "choice" else "human_action"
         return "bot_turn"
@@ -171,6 +212,13 @@ class PlaySession:
         active = self.game.first_player ^ (self.game.turns_taken % 2)
         return 0 if active == HUMAN else 1
 
+    def _spectator_history(self) -> list[dict]:
+        entries = copy.deepcopy(self.game.view(HUMAN)["round_history"])
+        for entry in entries:
+            if entry.get("seat") == HUMAN and entry.get("action") in ("secret", "trade_off"):
+                entry["cards"] = [None] * len(entry.get("cards", []))
+        return entries
+
     def snapshot(self) -> dict:
         game = self.game
         phase = self.phase()
@@ -179,6 +227,7 @@ class PlaySession:
         active = self._active_player()
         first_player = 0 if game.first_player == HUMAN else 1
         match_first = 0 if self.match_first_player == HUMAN else 1
+        hidden = self.mode == "bots"
         log = None
         if self.log_id is not None and self.raw_log is not None:
             token = encode_json(self.raw_log)
@@ -189,8 +238,10 @@ class PlaySession:
                 "review_url": f"/reviewer?log={quote(token, safe='')}",
             }
         return {
+            "mode": self.mode,
             "phase": phase,
             "bot": self._bot_info(),
+            "opponent": self._bot_info(HUMAN) if hidden else None,
             "seed": self.seed,
             "round": game.round + 1,
             "first_player": first_player,
@@ -201,16 +252,16 @@ class PlaySession:
             "score": {"human": game.score(HUMAN), "bot": game.score(BOT)},
             "geishas": {"human": game.geisha_count(HUMAN), "bot": game.geisha_count(BOT)},
             "public": {"human": list(game.public[HUMAN]), "bot": list(game.public[BOT])},
-            "hand": sorted(game.hands[HUMAN]),
-            "drawn_card": game._drawn if game.waiting == ("action", HUMAN) else None,
-            "secret": game.secrets[HUMAN],
-            "discards": sorted(game.discards[HUMAN]),
+            "hand": [] if hidden else sorted(game.hands[HUMAN]),
+            "drawn_card": None if hidden or game.waiting != ("action", HUMAN) else game._drawn,
+            "secret": None if hidden else game.secrets[HUMAN],
+            "discards": [] if hidden else sorted(game.discards[HUMAN]),
             "revealed_secrets": revealed,
             "used": {"human": sorted(game.used[HUMAN]), "bot": sorted(game.used[BOT])},
-            "available_actions": sorted(set(ACTIONS) - game.used[HUMAN]),
+            "available_actions": [] if hidden else sorted(set(ACTIONS) - game.used[HUMAN]),
             "hand_counts": {"human": len(game.hands[HUMAN]), "bot": len(game.hands[BOT])},
             "pending": pending,
-            "history": copy.deepcopy(game.view(HUMAN)["round_history"]),
+            "history": self._spectator_history() if hidden else copy.deepcopy(game.view(HUMAN)["round_history"]),
             "winner": None
             if game.winner is None
             else ("human" if game.winner == HUMAN else "bot" if game.winner == BOT else "draw"),
@@ -238,6 +289,15 @@ class PlaySession:
         self._advance()
         return self.snapshot()
 
+    def step(self) -> dict:
+        if self.mode != "bots":
+            raise PlayError("single-step advance requires a bots game")
+        if self.phase() != "bot_turn":
+            raise PlayError("no bot move pending")
+        self._bot_step(self.game.waiting[1])
+        self._finish_if_over()
+        return self.snapshot()
+
     def next_round(self) -> dict:
         if self.phase() != "round_end":
             raise PlayError("the round is not finished")
@@ -252,6 +312,4 @@ class PlaySession:
         return self.raw_log
 
     def close(self) -> None:
-        if self.proc is not None:
-            self.proc.close()
-            self.proc = None
+        self._close_procs()

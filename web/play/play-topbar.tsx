@@ -40,6 +40,13 @@ const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfi
   </Dialog>
 );
 
+const gameLabel = (snapshot: PlaySnapshot): string => {
+  if (snapshot.opponent !== null) {
+    return `${snapshot.bot.name} vs ${snapshot.opponent.name}`;
+  }
+  return `${snapshot.bot.name}${snapshot.bot.version ? ` v${snapshot.bot.version}` : ""}`;
+};
+
 const TopbarSlot = ({
   snapshot,
   busy,
@@ -53,8 +60,7 @@ const TopbarSlot = ({
 }) => (
   <>
     <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">
-      Runda {snapshot.round} · {snapshot.bot.name}
-      {snapshot.bot.version ? ` v${snapshot.bot.version}` : ""}
+      Runda {snapshot.round} · {gameLabel(snapshot)}
     </span>
     <span
       className={cn(

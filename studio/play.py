@@ -23,6 +23,8 @@ class PlayState:
 
     def start(self, data: dict) -> dict:
         spec = self.spec(data.get("bot"))
+        opponent = data.get("opponent")
+        opponent_spec = self.spec(opponent) if opponent is not None else None
         first_player = data.get("first_player", 0)
         seed = data.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
@@ -37,6 +39,7 @@ class PlayState:
                 timeout=self.timeout,
                 seed=seed,
                 store_dir=self.store_dir,
+                opponent_spec=opponent_spec,
             )
             return self.session.snapshot()
 
@@ -52,6 +55,10 @@ class PlayState:
     def choice(self, data: dict) -> dict:
         with self.lock:
             return self.require_session().submit_choice(data.get("choice"))
+
+    def step(self) -> dict:
+        with self.lock:
+            return self.require_session().step()
 
     def next_round(self) -> dict:
         with self.lock:

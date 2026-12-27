@@ -160,6 +160,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, {"session": self.server.play.choice(data)})
             elif route == "/api/play/round":
                 self._json(200, {"session": self.server.play.next_round()})
+            elif route == "/api/play/step":
+                self._json(200, {"session": self.server.play.step()})
             elif route == "/api/log":
                 self._json(200, self._load_log(data))
             else:

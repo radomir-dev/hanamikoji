@@ -87,6 +87,9 @@ const SecretReveal = ({ name, card }: { name: string; card: number | null }) => 
 const scoreLine = (snapshot: PlaySnapshot): string =>
   `Wynik: ${snapshot.score.human} : ${snapshot.score.bot} pkt, gejsze ${snapshot.geishas.human} : ${snapshot.geishas.bot}.`;
 
+const secondSeatName = (snapshot: PlaySnapshot): string =>
+  snapshot.mode === "bots" ? (snapshot.opponent?.name ?? "Bot") : "Ty";
+
 export const RoundEndPrompt = ({ snapshot, onNext }: { snapshot: PlaySnapshot; onNext: () => void }) => {
   const { revealed_secrets: secrets } = snapshot;
   return (
@@ -96,7 +99,7 @@ export const RoundEndPrompt = ({ snapshot, onNext }: { snapshot: PlaySnapshot; o
       {secrets === null ? null : (
         <div className="flex flex-wrap items-end gap-4">
           <SecretReveal name={snapshot.bot.name} card={secrets[0] ?? null} />
-          <SecretReveal name="Ty" card={secrets[1] ?? null} />
+          <SecretReveal name={secondSeatName(snapshot)} card={secrets[1] ?? null} />
         </div>
       )}
       <div className="flex min-h-10 items-center justify-end gap-2.5 pt-1">
@@ -106,7 +109,17 @@ export const RoundEndPrompt = ({ snapshot, onNext }: { snapshot: PlaySnapshot; o
   );
 };
 
-const winnerTitle = (winner: PlaySnapshot["winner"]): string => {
+const winnerTitle = (snapshot: PlaySnapshot): string => {
+  const { winner } = snapshot;
+  if (snapshot.mode === "bots") {
+    if (winner === "human") {
+      return snapshot.opponent?.name ?? "Drugi bot";
+    }
+    if (winner === "bot") {
+      return snapshot.bot.name;
+    }
+    return "Remis";
+  }
   if (winner === "human") {
     return "Wygrałeś!";
   }
@@ -148,9 +161,12 @@ const ErrorEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame: 
   </>
 );
 
-const logMessage = (log: PlaySnapshot["log"]): string => {
+const logMessage = (log: PlaySnapshot["log"], mode: PlaySnapshot["mode"]): string => {
   if (log === null) {
     return "";
+  }
+  if (mode === "bots") {
+    return "Log partii został zapisany i jest gotowy do analizy.";
   }
   return log.human_won
     ? "Log z wygranej partii został zapisany i jest gotowy do analizy."
@@ -158,10 +174,10 @@ const logMessage = (log: PlaySnapshot["log"]): string => {
 };
 
 const GameOverEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame: () => void }) => {
-  const logText = logMessage(snapshot.log);
+  const logText = logMessage(snapshot.log, snapshot.mode);
   return (
     <>
-      <h2 className="font-serif text-xl leading-tight font-semibold">Koniec gry — {winnerTitle(snapshot.winner)}</h2>
+      <h2 className="font-serif text-xl leading-tight font-semibold">Koniec gry — {winnerTitle(snapshot)}</h2>
       <Lead>{scoreLine(snapshot)}</Lead>
       {logText === "" ? null : (
         <p className="m-0 rounded-lg bg-accent-soft px-3 py-2 text-[12.5px] leading-snug text-foreground">{logText}</p>

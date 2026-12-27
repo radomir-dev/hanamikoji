@@ -7,15 +7,18 @@ const cardsPile = (cards: readonly number[]): PileContent =>
 
 const unknownPile = (count: number): PileContent => (count > 0 ? { kind: "unknown", count } : { kind: "empty" });
 
-const botSecret = (snapshot: PlaySnapshot): PileContent => {
+const hiddenSecret = (snapshot: PlaySnapshot, index: number, used: readonly string[]): PileContent => {
   if (snapshot.revealed_secrets !== null) {
-    const [card] = snapshot.revealed_secrets;
+    const card = snapshot.revealed_secrets[index];
     return card === null || card === undefined ? { kind: "empty" } : { kind: "cards", cards: [card] };
   }
-  return snapshot.used.bot.includes("secret") ? unknownPile(1) : { kind: "empty" };
+  return used.includes("secret") ? unknownPile(1) : { kind: "empty" };
 };
 
-const botSeat = (snapshot: PlaySnapshot): TableSeat => ({
+const hiddenDiscards = (used: readonly string[]): PileContent =>
+  used.includes("trade_off") ? unknownPile(2) : { kind: "empty" };
+
+const topSeat = (snapshot: PlaySnapshot): TableSeat => ({
   seat: 0,
   starter: snapshot.match_first_player === 1,
   name: snapshot.bot.name,
@@ -24,31 +27,39 @@ const botSeat = (snapshot: PlaySnapshot): TableSeat => ({
   used: snapshot.used.bot,
   active: snapshot.active_player === 1,
   piles: {
-    secret: botSecret(snapshot),
-    discards: snapshot.used.bot.includes("trade_off") ? unknownPile(2) : { kind: "empty" },
+    secret: hiddenSecret(snapshot, 0, snapshot.used.bot),
+    discards: hiddenDiscards(snapshot.used.bot),
     hand: unknownPile(snapshot.hand_counts.bot),
   },
 });
 
-const humanSeat = (snapshot: PlaySnapshot): TableSeat => ({
+const humanPiles = (snapshot: PlaySnapshot): TableSeat["piles"] => ({
+  secret: snapshot.secret === null ? { kind: "empty" } : { kind: "cards", cards: [snapshot.secret] },
+  discards: cardsPile(snapshot.discards),
+  hand: cardsPile(snapshot.hand),
+});
+
+const spectatorPiles = (snapshot: PlaySnapshot): TableSeat["piles"] => ({
+  secret: hiddenSecret(snapshot, 1, snapshot.used.human),
+  discards: hiddenDiscards(snapshot.used.human),
+  hand: unknownPile(snapshot.hand_counts.human),
+});
+
+const bottomSeat = (snapshot: PlaySnapshot): TableSeat => ({
   seat: 1,
   starter: snapshot.match_first_player === 0,
-  name: "Ty",
+  name: snapshot.mode === "bots" ? (snapshot.opponent?.name ?? "Bot") : "Ty",
   score: snapshot.score.human,
   geishas: snapshot.geishas.human,
   used: snapshot.used.human,
   active: snapshot.active_player === 0,
-  piles: {
-    secret: snapshot.secret === null ? { kind: "empty" } : { kind: "cards", cards: [snapshot.secret] },
-    discards: cardsPile(snapshot.discards),
-    hand: cardsPile(snapshot.hand),
-  },
+  piles: snapshot.mode === "bots" ? spectatorPiles(snapshot) : humanPiles(snapshot),
 });
 
 export const PlayTable = ({ snapshot }: { snapshot: PlaySnapshot }) => (
   <TableScene
-    top={botSeat(snapshot)}
-    bottom={humanSeat(snapshot)}
+    top={topSeat(snapshot)}
+    bottom={bottomSeat(snapshot)}
     marks={snapshot.marks}
     publicTop={snapshot.public.bot}
     publicBottom={snapshot.public.human}

@@ -1,0 +1,152 @@
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from play.session import PlaySession
+from review import log_from_raw
+from studio.server import create_server
+from tests.test_play import ROOT, dumb_bot
+
+
+def run_bots_session(session: PlaySession) -> dict:
+    steps = 0
+    while session.phase() not in ("game_over", "error") and steps < 1000:
+        steps += 1
+        phase = session.phase()
+        if phase == "bot_turn":
+            session.step()
+        elif phase == "round_end":
+            session.next_round()
+        else:
+            raise AssertionError(f"unexpected phase: {phase}")
+    return session.snapshot()
+
+
+class PlayBotsSessionTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = Path(self.tmp.name)
+
+    def test_two_bots_play_and_save_reviewable_log(self):
+        opponent = {**dumb_bot(), "name": "dumb2"}
+        session = PlaySession(
+            dumb_bot(), str(ROOT), first_player=1, timeout=5.0, seed=4, store_dir=self.store, opponent_spec=opponent
+        )
+        self.assertEqual(session.phase(), "bot_turn")
+        snapshot = session.snapshot()
+        self.assertEqual(snapshot["mode"], "bots")
+        self.assertEqual(snapshot["opponent"]["name"], "dumb2")
+        self.assertEqual(snapshot["hand"], [])
+        self.assertEqual(snapshot["discards"], [])
+        self.assertIsNone(snapshot["secret"])
+        snapshot = run_bots_session(session)
+        self.assertEqual(snapshot["phase"], "game_over")
+        self.assertIsNotNone(snapshot["log"])
+        seats = {entry.get("seat") for entry in session.bot_decisions}
+        self.assertEqual(seats, {0, 1})
+        review_log = log_from_raw(session.raw_log)
+        self.assertEqual([player["name"] for player in review_log["players"]], ["dumb", "dumb2"])
+        self.assertGreater(len(review_log["steps"]), 0)
+        self.assertEqual(session.raw_log["mode"], "bots")
+
+    def test_spectator_history_masks_both_players_hidden_actions(self):
+        session = PlaySession(
+            dumb_bot(),
+            str(ROOT),
+            first_player=0,
+            timeout=5.0,
+            seed=5,
+            store_dir=self.store,
+            opponent_spec={**dumb_bot(), "name": "dumb2"},
+        )
+        masked = []
+        for _ in range(200):
+            snapshot = session.snapshot()
+            for entry in snapshot["history"]:
+                if entry["action"] in ("secret", "trade_off"):
+                    masked.append(entry["seat"])
+                    self.assertTrue(all(card is None for card in entry["cards"]))
+            if session.phase() == "game_over":
+                break
+            if session.phase() == "bot_turn":
+                session.step()
+            else:
+                session.next_round()
+        self.assertTrue(any(seat == 1 for seat in masked))
+        session.close()
+
+
+class PlayBotsHttpTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.server = create_server(ROOT / "bots.json", timeout=5.0, port=0, logs_dir=Path(self.tmp.name))
+        thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(self._stop)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def _stop(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.server.debugger.close_session()
+        self.server.play.close_session()
+
+    def request(self, method, path, body=None):
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        request = urllib.request.Request(
+            self.base + path,
+            data=data,
+            method=method,
+            headers={"Content-Type": "application/json"} if data is not None else {},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            return error.code, json.loads(error.read())
+
+    def test_bots_game_runs_through_step_endpoint(self):
+        body = {"bot": "random", "opponent": "random", "first_player": 1, "seed": 1}
+        status, data = self.request("POST", "/api/play", body)
+        self.assertEqual(status, 200)
+        session = data["session"]
+        self.assertEqual(session["mode"], "bots")
+        self.assertEqual(session["phase"], "bot_turn")
+        self.assertEqual(session["opponent"]["name"], "random")
+        for _ in range(500):
+            if session["phase"] == "bot_turn":
+                status, data = self.request("POST", "/api/play/step", {})
+                self.assertEqual(status, 200)
+                session = data["session"]
+            elif session["phase"] == "round_end":
+                status, data = self.request("POST", "/api/play/round", {})
+                self.assertEqual(status, 200)
+                session = data["session"]
+            else:
+                break
+        self.assertEqual(session["phase"], "game_over")
+        self.assertIsNotNone(session["log"])
+        status, data = self.request("POST", "/api/play/step", {})
+        self.assertEqual(status, 400)
+        status, listing = self.request("GET", "/api/logs")
+        self.assertEqual(status, 200)
+        entry = next(log for log in listing["logs"] if log["id"] == session["log"]["id"])
+        self.assertEqual(entry["players"], ["random", "random"])
+        status, data = self.request("DELETE", "/api/play")
+        self.assertEqual(status, 200)
+        self.assertIsNone(data["session"])
+
+    def test_unknown_opponent_is_rejected(self):
+        status, data = self.request("POST", "/api/play", {"bot": "random", "opponent": "missing"})
+        self.assertEqual(status, 400)
+        self.assertIn("unknown bot", data["error"])
+
+
+if __name__ == "__main__":
+    unittest.main()

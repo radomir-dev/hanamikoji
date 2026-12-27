@@ -13,10 +13,12 @@ def build_raw_log(
     winner: int | None,
     *,
     error: str | None = None,
+    opponent: dict | None = None,
 ) -> dict:
+    opponent_name = opponent.get("name", "bot") if opponent is not None else "Ty"
     players = [
         {"id": "bot", "name": bot.get("name", "bot")},
-        {"id": "human", "name": "Ty"},
+        {"id": "human", "name": opponent_name},
     ]
     rounds = [
         {
@@ -37,10 +39,12 @@ def build_raw_log(
     return {
         "format": "hanamikoji-play",
         "version": 1,
+        "mode": "bots" if opponent is not None else "human",
         "played_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "seed": game.seed,
         "max_rounds": game.max_rounds,
         "bot": bot,
+        "opponent": opponent,
         "winner": winner_name,
         "human_won": winner == HUMAN,
         "reason": "normal" if error is None else "error",

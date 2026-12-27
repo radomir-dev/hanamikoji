@@ -34,10 +34,13 @@ export interface PlayLogInfo {
 }
 
 export type PlayPhase = "bot_turn" | "human_action" | "human_choice" | "round_end" | "game_over" | "error";
+export type PlayMode = "human" | "bots";
 
 export interface PlaySnapshot {
+  mode: PlayMode;
   phase: PlayPhase;
   bot: PlayBot;
+  opponent: PlayBot | null;
   seed: number;
   round: number;
   first_player: 0 | 1;

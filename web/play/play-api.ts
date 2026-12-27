@@ -22,7 +22,12 @@ const isLog = (value: unknown): boolean => {
 };
 const isOffer = (value: unknown): boolean => value === null || isRecord(value);
 
+const isMode = (value: unknown): boolean => value === "human" || value === "bots";
+const isOpponent = (value: unknown): boolean => value === null || isBot(value);
+
 const isSnapshotBase = (value: Record<string, unknown>): boolean =>
+  isMode(value.mode) &&
+  isOpponent(value.opponent) &&
   isText(value.phase) &&
   isNumber(value.round) &&
   isNumber(value.seed) &&
@@ -110,13 +115,20 @@ export const fetchPlaySession = async (): Promise<PlaySnapshot | null> => {
   return data.session;
 };
 
-export const startPlay = async (bot: string, first: number): Promise<PlaySnapshot> => {
-  const data = await post("/api/play", { bot, first_player: first }, isPlayResponse);
+const requiredSession = (data: PlayResponse): PlaySnapshot => {
   if (data.session === null) {
     throw new Error("Serwer nie zwrócił stanu gry.");
   }
   return data.session;
 };
+
+export const startPlay = async (bot: string, first: number, opponent: string | null): Promise<PlaySnapshot> => {
+  const body = opponent === null ? { bot, first_player: first } : { bot, opponent, first_player: first };
+  return requiredSession(await post("/api/play", body, isPlayResponse));
+};
+
+export const stepPlay = async (): Promise<PlaySnapshot> =>
+  requiredSession(await post("/api/play/step", {}, isPlayResponse));
 
 const command = async (name: string, body: unknown): Promise<PlaySnapshot> => {
   const data = await post(`/api/play/${name}`, body, isPlayResponse);

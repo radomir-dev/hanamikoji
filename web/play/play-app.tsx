@@ -1,13 +1,14 @@
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { useEffect, useRef } from "react";
 
 import { resetGame, runCommand, startGame } from "./play-actions.ts";
 import type { SetPlayState } from "./play-actions.ts";
-import { nextRound, submitPlayAction, submitPlayChoice } from "./play-api.ts";
+import { nextRound, stepPlay, submitPlayAction, submitPlayChoice } from "./play-api.ts";
 import { PlayGame } from "./play-game.tsx";
 import { PlaySetup } from "./play-setup.tsx";
 import { usePlayStore } from "./play-state.ts";
 import type { PlayUiState } from "./play-state.ts";
-import type { PlayBotOption } from "./types.ts";
+import type { PlayBotOption, PlayMode } from "./types.ts";
 
 const fallbackBot = (bots: PlayBotOption[]): string => {
   const names = bots.map((bot) => bot.name);
@@ -17,64 +18,129 @@ const fallbackBot = (bots: PlayBotOption[]): string => {
 const activeBot = (bots: PlayBotOption[], param: string): string =>
   bots.some((bot) => bot.name === param) ? param : fallbackBot(bots);
 
+const activeOpponent = (bots: PlayBotOption[], param: string, primary: string): string => {
+  const names = bots.map((bot) => bot.name);
+  if (names.includes(param)) {
+    return param;
+  }
+  const others = names.filter((name) => name !== primary);
+  return others.includes("buaa_montecarlo") ? "buaa_montecarlo" : (others[0] ?? primary);
+};
+
+const modeValue = (param: string): PlayMode => (param === "bots" ? "bots" : "human");
+
 interface ScreenProps {
   state: PlayUiState;
   setState: SetPlayState;
 }
 
-const PlayScreen = ({ state, setState }: ScreenProps) => {
+const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
+  const stepping = useRef(false);
   const { session } = state;
-  if (session === null) {
+  const shouldStep =
+    session !== null &&
+    session.mode === "bots" &&
+    session.phase === "bot_turn" &&
+    !state.busy &&
+    !state.starting &&
+    state.actionError === "";
+  useEffect(() => {
+    if (!shouldStep || stepping.current) {
+      return;
+    }
+    stepping.current = true;
+    void runCommand(setState, stepPlay).finally(() => {
+      stepping.current = false;
+    });
+  }, [shouldStep, setState]);
+};
+
+const gameHandlers = (setState: SetPlayState) => ({
+  onAction: (action: unknown) => {
+    void runCommand(setState, async () => await submitPlayAction(action));
+  },
+  onChoice: (choice: number) => {
+    void runCommand(setState, async () => await submitPlayChoice(choice));
+  },
+  onNextRound: () => {
+    void runCommand(setState, nextRound);
+  },
+  onNewGame: () => {
+    void resetGame(setState);
+  },
+});
+
+const PlayScreen = ({ state, setState }: ScreenProps) => {
+  useBotsAutoStep(state, setState);
+  if (state.session === null) {
     return null;
   }
   return (
     <PlayGame
-      snapshot={session}
+      snapshot={state.session}
       busy={state.busy || state.starting}
       actionError={state.actionError}
-      onAction={(action) => {
-        void runCommand(setState, async () => await submitPlayAction(action));
-      }}
-      onChoice={(choice) => {
-        void runCommand(setState, async () => await submitPlayChoice(choice));
-      }}
-      onNextRound={() => {
-        void runCommand(setState, nextRound);
-      }}
-      onNewGame={() => {
-        void resetGame(setState);
-      }}
+      {...gameHandlers(setState)}
     />
   );
 };
 
-const SetupScreen = ({ state, setState }: ScreenProps) => {
+const useSetupQuery = (bots: PlayBotOption[]) => {
   const [botParam, setBotParam] = useQueryState("bot", parseAsString.withDefault(""));
+  const [opponentParam, setOpponentParam] = useQueryState("opponent", parseAsString.withDefault(""));
+  const [modeParam, setModeParam] = useQueryState("mode", parseAsString.withDefault("human"));
   const [firstParam, setFirstParam] = useQueryState("first", parseAsInteger.withDefault(0));
-  const botName = activeBot(state.bots, botParam);
-  const first = firstParam === 1 ? 1 : 0;
-  const clearFormError = () => {
-    setState((current) => ({ ...current, formError: "" }));
+  const botName = activeBot(bots, botParam);
+  return {
+    mode: modeValue(modeParam),
+    botName,
+    opponentName: activeOpponent(bots, opponentParam, botName),
+    first: firstParam === 1 ? 1 : 0,
+    setBotParam,
+    setOpponentParam,
+    setModeParam,
+    setFirstParam,
   };
+};
+
+type Query = ReturnType<typeof useSetupQuery>;
+
+const setParamHandler = (setter: Query["setBotParam"], setState: SetPlayState) => (value: string) => {
+  void setter(value, { history: "replace" });
+  setState((current) => ({ ...current, formError: "" }));
+};
+
+const startHandler = (query: Query, setState: SetPlayState) => () => {
+  void query.setBotParam(query.botName, { history: "replace" });
+  void query.setModeParam(query.mode, { history: "replace" });
+  if (query.mode === "bots") {
+    void query.setOpponentParam(query.opponentName, { history: "replace" });
+  }
+  void startGame(setState, query.botName, query.first, query.mode === "bots" ? query.opponentName : null);
+};
+
+const SetupScreen = ({ state, setState }: ScreenProps) => {
+  const query = useSetupQuery(state.bots);
   return (
     <PlaySetup
+      mode={query.mode}
       bots={state.bots}
-      botName={botName}
-      first={first}
+      botName={query.botName}
+      opponentName={query.opponentName}
+      first={query.first}
       busy={state.starting}
       error={state.formError}
-      onBotChange={(value) => {
-        void setBotParam(value, { history: "replace" });
-        clearFormError();
+      onModeChange={(value) => {
+        void query.setModeParam(value, { history: "replace" });
+        setState((current) => ({ ...current, formError: "" }));
       }}
+      onBotChange={setParamHandler(query.setBotParam, setState)}
+      onOpponentChange={setParamHandler(query.setOpponentParam, setState)}
       onFirstChange={(value) => {
-        void setFirstParam(value, { history: "replace" });
-        clearFormError();
+        void query.setFirstParam(value, { history: "replace" });
+        setState((current) => ({ ...current, formError: "" }));
       }}
-      onStart={() => {
-        void setBotParam(botName, { history: "replace" });
-        void startGame(setState, botName, first);
-      }}
+      onStart={startHandler(query, setState)}
     />
   );
 };

@@ -6,10 +6,15 @@ import type { PlaySnapshot } from "./types.ts";
 
 export type SetPlayState = Dispatch<SetStateAction<PlayUiState>>;
 
-export const startGame = async (setState: SetPlayState, botName: string, first: number): Promise<void> => {
+export const startGame = async (
+  setState: SetPlayState,
+  botName: string,
+  first: number,
+  opponent: string | null
+): Promise<void> => {
   setState((current) => ({ ...current, starting: true, formError: "", actionError: "" }));
   try {
-    const session = await startPlay(botName, first);
+    const session = await startPlay(botName, first, opponent);
     setState((current) => ({ ...current, session, starting: false }));
   } catch (error) {
     setState((current) => ({ ...current, starting: false, formError: errorMessage(error) }));
