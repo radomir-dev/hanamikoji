@@ -4,16 +4,16 @@ import type { ActionPayload, Card, HistoryEntry, LogSummaryEntry, Offer } from "
 const BadText = ({ children }: { children: string }) => <span className="text-ink-red">{children}</span>;
 
 const InlineCards = ({ cards }: { cards: (Card | null)[] }) => (
-  <span className="inline-flex flex-wrap items-center gap-1 align-middle">
+  <span className="inline-flex flex-nowrap items-center gap-1 align-middle">
     {cards.map((card, index) => (
-      <CardFace key={index} card={card} />
+      <CardFace key={index} card={card} size="sm" />
     ))}
   </span>
 );
 
 const SecretNode = ({ card }: { card: Card | null }) => (
   <>
-    <strong>Sekret</strong> <CardFace card={card} />
+    <strong>Sekret</strong> <CardFace card={card} size="sm" />
   </>
 );
 
@@ -68,7 +68,7 @@ export const OfferChoiceNode = ({ offer, choice }: { offer?: Offer | null; choic
   }
   if (offer.kind === "gift") {
     const card = offer.cards[choice];
-    return card === undefined ? <BadText>wybór poza zakresem</BadText> : <CardFace card={card} />;
+    return card === undefined ? <BadText>wybór poza zakresem</BadText> : <CardFace card={card} size="sm" />;
   }
   const group = offer.groups[choice];
   return group === undefined ? <BadText>wybór poza zakresem</BadText> : <InlineCards cards={group} />;

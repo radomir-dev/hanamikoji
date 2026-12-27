@@ -88,6 +88,12 @@ const SIZE_CLASS: Record<CardSize, string> = {
   fill: "w-full rounded-lg",
 };
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
+const SM_DIGIT_NUDGE: Record<number, string> = {
+  2: "pr-[6px]",
+  3: "pr-[4px]",
+  4: "pr-[8px]",
+  5: "pr-[8px]",
+};
 const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
 const FACE_BASE =
   "relative inline-flex aspect-[2/3] max-w-full overflow-hidden shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
@@ -118,7 +124,11 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   if (size === "sm") {
     return (
       <span
-        className={cn(classes, "items-center justify-center font-digit font-normal")}
+        className={cn(
+          classes,
+          "items-center justify-center pb-[2px] font-digit font-normal",
+          SM_DIGIT_NUDGE[info.value] ?? "pr-[6px]"
+        )}
         aria-label={title}
         title={title}
       >
