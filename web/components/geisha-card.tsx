@@ -25,8 +25,8 @@ export const GeishaCard = ({
     <span
       className={cn(
         "absolute top-1/2 left-1/2 flex aspect-square w-[26%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#F4F0F6] text-[15cqw] leading-none text-[#1E1517] shadow-[0_1px_0_#B9AD9C,0_2px_5px_#0008] transition-transform select-none",
-        favor === "me" && "translate-y-[calc(-50%+112%)]",
-        favor === "opp" && "translate-y-[calc(-50%-112%)]"
+        favor === "me" && "translate-y-[calc(-50%+235%)]",
+        favor === "opp" && "translate-y-[calc(-50%-235%)]"
       )}
       aria-label={favorLabel}
       title={favorLabel}
