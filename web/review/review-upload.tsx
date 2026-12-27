@@ -46,8 +46,15 @@ const TextArea = ({ text, busy, onText }: { text: string; busy: boolean; onText:
   />
 );
 
+const savedTitle = (entry: SavedLog): string => {
+  if (entry.table_id !== null) {
+    return `Stół ${entry.table_id}`;
+  }
+  return entry.id.startsWith("play-") ? "Gra z botem" : entry.id;
+};
+
 const savedLabel = (entry: SavedLog) => {
-  const title = entry.table_id === null ? entry.id : `Stół ${entry.table_id}`;
+  const title = savedTitle(entry);
   const players = entry.players.join(" vs ");
   return players === "" ? title : `${title} · ${players}`;
 };

@@ -6,10 +6,8 @@ import threading
 from pathlib import Path
 
 from hanamikoji.codec import CodecError, decode_json, encode_json
-from review import load_log, resolve_player
+from review import load_log, log_from_raw, resolve_player
 from review.bga_index import BgaLogError
-from review.events import extract_game
-from review.replay import build_log
 from review.server import payload_for
 from review.store import STORE_DIR, list_logs, load_log_raw, save_log
 
@@ -46,7 +44,7 @@ class ReviewState:
                 raw = json.loads(raw)
             if not isinstance(raw, dict):
                 raise BgaLogError("log must be a JSON object")
-            log = build_log(extract_game(raw))
+            log = log_from_raw(raw)
             hero = resolve_player(log, player)
             payload = payload_for(log, hero, None)
             payload["source"] = encode_json(raw)

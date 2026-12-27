@@ -1,0 +1,72 @@
+export type Card = number;
+export type ActionName = "secret" | "trade_off" | "gift" | "competition";
+
+export interface PlayBotOption {
+  name: string;
+  language: string;
+  source: string;
+  wins: number | null;
+  games: number | null;
+}
+
+export interface PlayBot {
+  name: string;
+  version: string;
+  language: string;
+  source: string;
+}
+
+export type PlayOffer = { kind: "gift"; cards: number[] } | { kind: "competition"; groups: number[][] };
+
+export interface PlayHistoryEntry {
+  seat: number;
+  action: ActionName;
+  cards?: (number | null)[];
+  groups?: (number | null)[][];
+  choice?: number | null;
+}
+
+export interface PlayLogInfo {
+  id: string;
+  human_won: boolean;
+  download_url: string;
+  review_url: string;
+}
+
+export type PlayPhase = "bot_turn" | "human_action" | "human_choice" | "round_end" | "game_over" | "error";
+
+export interface PlaySnapshot {
+  phase: PlayPhase;
+  bot: PlayBot;
+  seed: number;
+  round: number;
+  first_player: 0 | 1;
+  match_first_player: 0 | 1;
+  active_player: 0 | 1 | null;
+  turns_taken: number;
+  marks: number[];
+  score: { human: number; bot: number };
+  geishas: { human: number; bot: number };
+  public: { human: number[]; bot: number[] };
+  hand: number[];
+  drawn_card: number | null;
+  secret: number | null;
+  discards: number[];
+  revealed_secrets: (number | null)[] | null;
+  used: { human: ActionName[]; bot: ActionName[] };
+  available_actions: ActionName[];
+  hand_counts: { human: number; bot: number };
+  pending: PlayOffer | null;
+  history: PlayHistoryEntry[];
+  winner: "human" | "bot" | "draw" | null;
+  error: string | null;
+  log: PlayLogInfo | null;
+}
+
+export interface PlayResponse {
+  session: PlaySnapshot;
+}
+
+export interface BotsResponse {
+  bots: PlayBotOption[];
+}

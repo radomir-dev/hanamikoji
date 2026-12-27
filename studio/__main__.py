@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         pass
     finally:
         server.debugger.close_session()
+        server.play.close_session()
         server.server_close()
     return 0
 

@@ -1,0 +1,112 @@
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+
+import { ACTIONS, ACTION_ORDER } from "../components/cards.tsx";
+import { ActionTiles, HandRow, Selection } from "./play-action-parts.tsx";
+import { actionPayload } from "./play-api.ts";
+import type { ActionName, PlaySnapshot } from "./types.ts";
+
+const toggleIndex = (current: number[], index: number, needs: number): number[] => {
+  if (current.includes(index)) {
+    return current.filter((item) => item !== index);
+  }
+  if (current.length >= needs) {
+    return current;
+  }
+  return [...current, index];
+};
+
+const firstAvailable = (snapshot: PlaySnapshot): ActionName | null =>
+  ACTION_ORDER.find((name) => snapshot.available_actions.includes(name)) ?? null;
+
+const useActionSelection = (snapshot: PlaySnapshot) => {
+  const [actionName, setActionName] = useState<ActionName | null>(firstAvailable(snapshot));
+  const [selected, setSelected] = useState<number[]>([]);
+  const needs = actionName === null ? 0 : ACTIONS[actionName].needs;
+  const cards = selected.map((index) => snapshot.hand[index]).filter((card): card is number => card !== undefined);
+  const handleToggle = (index: number) => {
+    setSelected((current) => toggleIndex(current, index, needs));
+  };
+  const handleRemove = (index: number) => {
+    setSelected((current) => current.filter((_, position) => position !== index));
+  };
+  const handlePick = (name: ActionName) => {
+    setActionName(name);
+    setSelected([]);
+  };
+  const handleClear = () => {
+    setSelected([]);
+  };
+  return { actionName, selected, needs, cards, handleToggle, handleRemove, handlePick, handleClear };
+};
+
+const PromptHead = ({ needs, count }: { needs: number; count: number }) => (
+  <div className="flex min-h-[26px] items-center justify-between gap-3">
+    <h2 className="font-serif text-xl leading-tight font-semibold">Twoja tura</h2>
+    {needs > 0 ? (
+      <span className="inline-flex items-center justify-center rounded-full bg-raised px-2.5 py-[3px] font-mono text-xs leading-none text-foreground">
+        {count} / {needs} kart
+      </span>
+    ) : null}
+  </div>
+);
+
+const PromptActions = ({
+  actionName,
+  ready,
+  hasSelected,
+  onClear,
+  onSubmit,
+}: {
+  actionName: ActionName | null;
+  ready: boolean;
+  hasSelected: boolean;
+  onClear: () => void;
+  onSubmit: () => void;
+}) => (
+  <div className="flex min-h-10 items-center justify-end gap-2.5 pt-1">
+    <Button variant="outline" disabled={!hasSelected} onClick={onClear}>
+      Wyczyść
+    </Button>
+    <Button disabled={!ready} onClick={onSubmit}>
+      Wykonaj: {actionName === null ? "" : ACTIONS[actionName].label}
+    </Button>
+  </div>
+);
+
+interface PlayActionPromptProps {
+  snapshot: PlaySnapshot;
+  onSubmit: (action: unknown) => void;
+}
+
+export const PlayActionPrompt = ({ snapshot, onSubmit }: PlayActionPromptProps) => {
+  const sel = useActionSelection(snapshot);
+  const ready = sel.actionName !== null && sel.selected.length === sel.needs;
+  const handleSubmit = () => {
+    if (sel.actionName !== null && ready) {
+      onSubmit(actionPayload(sel.actionName, sel.cards));
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2.5">
+      <PromptHead needs={sel.needs} count={sel.selected.length} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <ActionTiles snapshot={snapshot} selected={sel.actionName} onPick={sel.handlePick} />
+        {sel.actionName === null ? null : (
+          <Selection action={sel.actionName} cards={sel.cards} onRemove={sel.handleRemove} />
+        )}
+      </div>
+      <div className="flex min-h-24 items-center">
+        <HandRow hand={snapshot.hand} selected={sel.selected} onToggle={sel.handleToggle} />
+      </div>
+      <PromptActions
+        actionName={sel.actionName}
+        ready={ready}
+        hasSelected={sel.selected.length > 0}
+        onClear={sel.handleClear}
+        onSubmit={handleSubmit}
+      />
+    </div>
+  );
+};

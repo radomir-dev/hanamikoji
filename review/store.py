@@ -37,6 +37,8 @@ def log_id(raw: dict) -> str:
     if table is not None:
         return f"table-{table}"
     digest = hashlib.sha256(canonical_json(raw).encode("utf-8")).hexdigest()
+    if raw.get("format") == "hanamikoji-play":
+        return f"play-{digest[:16]}"
     return f"hash-{digest}"
 
 
@@ -75,10 +77,16 @@ def load_log_raw(ident: object, store_dir: Path = STORE_DIR) -> dict:
 
 
 def _player_names(raw: dict) -> list[str]:
-    data = raw.get("data")
-    players = data.get("players") if isinstance(data, dict) else None
-    if not isinstance(players, list):
-        return []
+    if raw.get("format") == "hanamikoji-play":
+        game_data = raw.get("game_data")
+        players = game_data.get("players") if isinstance(game_data, dict) else None
+        if not isinstance(players, list):
+            return []
+    else:
+        data = raw.get("data")
+        players = data.get("players") if isinstance(data, dict) else None
+        if not isinstance(players, list):
+            return []
     return [
         str(player.get("name", player.get("id", "")))
         for player in players

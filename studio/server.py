@@ -12,22 +12,25 @@ from urllib.parse import urlparse
 from hanamikoji.registry import load_registry
 from hanamikoji.validation import IllegalMove
 from hanamikoji.codec import CodecError
+from play.session import PlayError
 from review.bga_index import BgaLogError
 
 from debugger.session import CommandError
 
 from .debugger import DebuggerState
+from .play import PlayState
 from .review import ReviewState
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 16 * 1024 * 1024
-SPA_ROUTES = {"/", "/debugger", "/reviewer", "/review"}
+SPA_ROUTES = {"/", "/debugger", "/reviewer", "/review", "/play"}
 
 
 class StudioServer(ThreadingHTTPServer):
     daemon_threads = True
     debugger: DebuggerState
     review: ReviewState
+    play: PlayState
     web_dir: Path
 
 
@@ -62,11 +65,13 @@ class Handler(BaseHTTPRequestHandler):
             self.log_error("Request timed out: %r", exc)
             self.close_connection = True
 
-    def _send(self, status: int, body: bytes, content_type: str) -> None:
+    def _send(self, status: int, body: bytes, content_type: str, headers: dict | None = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -109,6 +114,20 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"bots": self.server.debugger.bots()})
         elif route == "/api/session":
             self._json(200, {"session": self.server.debugger.snapshot()})
+        elif route == "/api/play":
+            self._json(200, {"session": self.server.play.snapshot()})
+        elif route == "/api/play/log":
+            payload = self.server.play.log_payload()
+            if payload is None:
+                self._error(404, "no saved game log")
+            else:
+                body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+                self._send(
+                    200,
+                    body,
+                    "application/json; charset=utf-8",
+                    {"Content-Disposition": 'attachment; filename="hanamikoji-play.json"'},
+                )
         elif route == "/api/log":
             payload = self.server.review.current()
             if payload is None:
@@ -133,16 +152,28 @@ class Handler(BaseHTTPRequestHandler):
             elif route.startswith("/api/session/"):
                 name = route.removeprefix("/api/session/")
                 self._json(200, {"session": self.server.debugger.command(name, data)})
+            elif route == "/api/play":
+                self._json(200, {"session": self.server.play.start(data)})
+            elif route == "/api/play/action":
+                self._json(200, {"session": self.server.play.action(data)})
+            elif route == "/api/play/choice":
+                self._json(200, {"session": self.server.play.choice(data)})
+            elif route == "/api/play/round":
+                self._json(200, {"session": self.server.play.next_round()})
             elif route == "/api/log":
                 self._json(200, self._load_log(data))
             else:
                 self._error(404, "not found")
-        except (CommandError, IllegalMove, BgaLogError, CodecError) as exc:
+        except (CommandError, PlayError, IllegalMove, BgaLogError, CodecError) as exc:
             self._error(400, str(exc))
 
     def do_DELETE(self) -> None:
-        if urlparse(self.path).path == "/api/session":
+        route = urlparse(self.path).path
+        if route == "/api/session":
             self.server.debugger.close_session()
+            self._json(200, {"session": None})
+        elif route == "/api/play":
+            self.server.play.close_session()
             self._json(200, {"session": None})
         else:
             self._error(404, "not found")
@@ -181,6 +212,7 @@ def create_server(registry_path: Path, timeout: float = 2.0, host: str = "127.0.
         server.review = ReviewState(log, hero, evaluation, raw, store_dir=logs_dir)
     else:
         server.review = ReviewState(store_dir=logs_dir)
+    server.play = PlayState(registry, str(path.parent), timeout, store_dir=server.review.store_dir)
     dist = WEB_DIR / "dist"
     server.web_dir = (dist if (dist / "index.html").is_file() else WEB_DIR).resolve()
     return server
