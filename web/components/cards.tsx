@@ -138,8 +138,8 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   }
   return (
     <span className={cn(classes, "@container")} aria-label={title} title={title}>
-      <Corner value={info.value} Icon={Icon} className="left-0" />
-      <Corner value={info.value} Icon={Icon} className="right-0 rotate-180" />
+      <Corner value={info.value} Icon={Icon} className="top-0 left-0" />
+      <Corner value={info.value} Icon={Icon} className="right-0 bottom-0 rotate-180" />
     </span>
   );
 };
@@ -147,7 +147,7 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
 const Corner = ({ value, Icon, className }: { value: number; Icon: LucideIcon; className: string }) => (
   <span
     className={cn(
-      "absolute inset-y-0 flex w-[26cqw] flex-col items-center gap-[5cqw] bg-black pt-[5cqw] text-white",
+      "absolute flex h-[60cqw] w-[26cqw] flex-col items-center gap-[5cqw] bg-black pt-[5cqw] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_78%)]",
       className
     )}
     aria-hidden="true"
