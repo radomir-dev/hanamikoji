@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { describeStep } from "./labels.ts";
-import { defaultMode, namesFor, project } from "./model.ts";
+import { OPEN_VIEW, defaultMode, namesFor, project } from "./model.ts";
 import type { Mode, Projection, ReviewData, Selection, Step, StepDescription } from "./types.ts";
 import { useStepNavigation } from "./use-review-navigation.ts";
 import type { ReviewQuery } from "./use-review-query.ts";
@@ -25,6 +25,9 @@ export interface ReviewContext {
 }
 
 const selectionFor = (data: ReviewData, view: string | null): Selection => {
+  if (view === OPEN_VIEW) {
+    return OPEN_VIEW;
+  }
   if (view === null || view === "") {
     return data.hero;
   }

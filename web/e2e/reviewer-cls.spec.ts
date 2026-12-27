@@ -45,6 +45,13 @@ const click = async (tracker: ClsTracker, label: string, target: Locator): Promi
   });
 };
 
+const switchToOpenCards = async (page: Page, tracker: ClsTracker): Promise<void> => {
+  const open = page.getByRole("button", { name: "Otwarte karty" });
+  await click(tracker, "view switch to open cards", open);
+  await expect(open).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Karta nieznana")).toHaveCount(0);
+};
+
 test("deep link load, step navigation and view toggle", async ({ page }) => {
   const tracker = createClsTracker(page, "reviewer board");
   await loadBoard(page, tracker);
@@ -58,6 +65,7 @@ test("deep link load, step navigation and view toggle", async ({ page }) => {
   await expect(other).toHaveAttribute("aria-pressed", "true");
   await click(tracker, "view switch to hero", page.locator("[data-view]").first());
   await expect(other).toHaveAttribute("aria-pressed", "false");
+  await switchToOpenCards(page, tracker);
   tracker.assertClean();
 });
 

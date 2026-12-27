@@ -1,4 +1,5 @@
 import { cardName } from "../components/cards.tsx";
+import { OPEN_VIEW } from "./model.ts";
 import type { GameAction, ReviewData, ScoreStep, Selection, Step, StepDescription } from "./types.ts";
 
 export const KIND_LABELS: Record<Step["kind"], string> = {
@@ -68,7 +69,7 @@ export const describeStep = (
   names: Record<string, string>
 ): StepDescription => {
   const actor = actorLabel(step, names);
-  const knows = selection === step.actor;
+  const knows = selection === step.actor || selection === OPEN_VIEW;
   const name: CardNamer = (card) => cardName(card, data.cards);
   if (step.kind === "round_start") {
     return {

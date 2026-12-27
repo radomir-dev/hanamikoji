@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { CONTAINER, PANEL } from "./classes.ts";
+import { OPEN_VIEW } from "./model.ts";
 import { Evaluation } from "./review-evaluation.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { Knowledge } from "./review-knowledge.tsx";
@@ -20,7 +21,9 @@ const decisionFor = (data: ReviewData, stepIndex: number): Decision | undefined 
 const ReviewInsights = ({ review, data }: { review: ReviewContext; data: ReviewData }) => (
   <>
     <Evaluation decision={decisionFor(data, review.step.index)} data={data} />
-    <Knowledge projected={review.projected} selection={review.selection} data={data} names={review.names} />
+    {review.selection === OPEN_VIEW ? null : (
+      <Knowledge projected={review.projected} selection={review.selection} data={data} names={review.names} />
+    )}
   </>
 );
 

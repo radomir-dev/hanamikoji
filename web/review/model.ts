@@ -6,8 +6,11 @@ import type {
   Selection,
   Snapshot,
   Step,
+  TruthSnapshot,
   ViewProjection,
 } from "./types.ts";
+
+export const OPEN_VIEW = "open";
 
 export const namesFor = (data: ReviewData): Record<string, string> =>
   Object.fromEntries(data.players.map((player): [string, string] => [player.id, player.name]));
@@ -71,8 +74,43 @@ const viewFor = (snapshot: Snapshot, selection: Selection): PlayerView => {
   return view;
 };
 
+const truthSeat =
+  (truth: TruthSnapshot) =>
+  (seat: number): SeatProjection => {
+    const hand = truth.hands[seat] ?? [];
+    return {
+      seenHand: true,
+      hand,
+      handCount: hand.length,
+      seenDiscards: true,
+      discards: truth.discards[seat] ?? [],
+      hiddenDiscards: 0,
+      used: truth.used[seat] ?? [],
+      secret: truth.secrets[seat] ?? null,
+    };
+  };
+
+const truthProjection = (snapshot: Snapshot, data: ReviewData): ViewProjection => {
+  const { truth } = snapshot;
+  const heroSeat = data.players.findIndex((player) => player.id === data.hero);
+  return {
+    marks: truth.marks,
+    score: truth.score,
+    geishas: truth.geishas,
+    public: truth.public,
+    pending: truth.pending,
+    handCounts: [truth.hands[0].length, truth.hands[1].length],
+    otherSeat: 1 - heroSeat,
+    activePlayer: snapshot.views[data.hero]?.active_player ?? 0,
+    seat: truthSeat(truth),
+  };
+};
+
 export const project = (step: Step, mode: Mode, selection: Selection, data: ReviewData): ViewProjection => {
   const snapshot = mode === "before" && step.before ? step.before : step.after;
+  if (selection === OPEN_VIEW) {
+    return truthProjection(snapshot, data);
+  }
   const selectedSeat = data.players.findIndex((player) => player.id === selection);
   return viewProjection(viewFor(snapshot, selection), selectedSeat);
 };

@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 
 import { EYEBROW, STEP_DETAIL } from "./classes.ts";
 import { KIND_LABELS } from "./labels.ts";
+import { OPEN_VIEW } from "./model.ts";
 import type { Mode, ReviewData } from "./types.ts";
 import type { ReviewContext } from "./use-review-context.ts";
 
@@ -31,7 +32,7 @@ interface StepCardProps {
 }
 
 const SEGMENT =
-  "rounded-[7px] px-[11px] py-1.5 text-xs font-semibold disabled:opacity-40 max-[620px]:px-2 max-[620px]:text-[11px]";
+  "rounded-[7px] px-[11px] py-1.5 text-xs font-semibold whitespace-nowrap disabled:opacity-40 max-[620px]:px-2 max-[620px]:text-[11px]";
 const SEGMENTED = "m-0 inline-flex min-w-0 gap-[3px] rounded-[10px] border border-line bg-raised p-[3px]";
 
 const segmentClass = (active: boolean): string =>
@@ -42,8 +43,10 @@ const segmentClass = (active: boolean): string =>
       : "bg-transparent enabled:hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]"
   );
 
-const viewOptionsFor = (data: ReviewData): ViewOption[] =>
-  data.players.map((player) => ({ value: player.id, label: player.name }));
+const viewOptionsFor = (data: ReviewData): ViewOption[] => [
+  ...data.players.map((player) => ({ value: player.id, label: player.name })),
+  { value: OPEN_VIEW, label: "Otwarte karty" },
+];
 
 const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => (
   <div className="flex items-center gap-2 max-[620px]:flex-wrap">
