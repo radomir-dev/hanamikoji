@@ -109,6 +109,7 @@ def build_snapshot(
         "timeout_s": timeout,
         "round": game.round + 1,
         "first_player": game.first_player,
+        "match_first_player": game.match_first_player,
         "active_player": _active_player(game),
         "turns_taken": game.turns_taken,
         "values": list(GEISHA_VALUES),

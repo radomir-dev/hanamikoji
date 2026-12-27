@@ -15,7 +15,7 @@ const PILE_WIDTH: Record<PileKind, string> = {
 
 const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;
 
-const UsedActions = ({ used, player }: { used: readonly string[]; player: "opp" | "hero" }) =>
+const UsedActions = ({ used, starter }: { used: readonly string[]; starter: boolean }) =>
   ACTION_ORDER.map((name, index) => {
     const done = used.includes(name);
     const tileAction = name === "trade_off" ? "discard" : name;
@@ -25,7 +25,7 @@ const UsedActions = ({ used, player }: { used: readonly string[]; player: "opp" 
         key={name}
         className="tile"
         data-action={tileAction}
-        data-player={player}
+        data-starter={starter}
         data-used={done}
         aria-label={label}
         title={label}
@@ -100,15 +100,7 @@ const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => (
   </div>
 );
 
-const SeatIdentity = ({
-  seat,
-  position,
-  player,
-}: {
-  seat: TableSeat;
-  position: "top" | "bottom";
-  player: "opp" | "hero";
-}) => (
+const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
   <div className="flex min-w-0 flex-none flex-col items-start gap-1 max-sm:basis-full">
     <span
       className={cn(
@@ -125,25 +117,22 @@ const SeatIdentity = ({
         <em className="ml-0.5 text-[11.5px] text-text-2 not-italic">{seat.geishas} gejsze</em>
       </div>
       <div className="tokens flex flex-nowrap items-center justify-start gap-1.5 [--tile-w:48px] max-sm:ml-auto">
-        <UsedActions used={seat.used} player={player} />
+        <UsedActions used={seat.used} starter={seat.starter} />
       </div>
     </div>
   </div>
 );
 
-export const SeatZone = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => {
-  const player = position === "top" ? "opp" : "hero";
-  return (
-    <section
-      className={cn(
-        "flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[15px] border border-line bg-surface px-3.5 py-3 max-sm:gap-x-3.5 max-sm:gap-y-2.5 max-sm:p-2.5",
-        position === "top" ? "border-l-4 border-l-primary" : "border-l-4 border-l-text-2",
-        seat.active && "ring-2 ring-primary"
-      )}
-      aria-label={seat.name}
-    >
-      <SeatIdentity seat={seat} position={position} player={player} />
-      <SeatPiles piles={seat.piles} />
-    </section>
-  );
-};
+export const SeatZone = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
+  <section
+    className={cn(
+      "flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[15px] border border-line bg-surface px-3.5 py-3 max-sm:gap-x-3.5 max-sm:gap-y-2.5 max-sm:p-2.5",
+      position === "top" ? "border-l-4 border-l-primary" : "border-l-4 border-l-text-2",
+      seat.active && "ring-2 ring-primary"
+    )}
+    aria-label={seat.name}
+  >
+    <SeatIdentity seat={seat} position={position} />
+    <SeatPiles piles={seat.piles} />
+  </section>
+);

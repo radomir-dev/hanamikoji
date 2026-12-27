@@ -45,6 +45,7 @@ class DebugGame(Game):
         self.max_rounds = max_rounds
         self.round = 0
         self.first_player = first_player
+        self.match_first_player = first_player
         self.marks = [-1] * 7
         self.turns_taken = 0
         self.winner = None

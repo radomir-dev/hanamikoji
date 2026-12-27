@@ -31,11 +31,15 @@ const handPile = (own: SeatProjection): PileContent => {
   return unknownPile(own.handCount);
 };
 
+const starterSeat = (data: ReviewData): number =>
+  data.players.findIndex((player) => player.id === data.rounds[0]?.first_player);
+
 const seatView = (data: ReviewData, projected: Projection, seatIndex: number, activeSeat: number): TableSeat => {
   const player = data.players[seatIndex];
   const own = projected.seat(seatIndex);
   return {
     seat: seatIndex,
+    starter: seatIndex === starterSeat(data),
     name: player ? player.name : `Gracz ${seatIndex + 1}`,
     score: projected.score[seatIndex] ?? 0,
     geishas: projected.geishas[seatIndex] ?? 0,

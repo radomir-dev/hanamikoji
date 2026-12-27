@@ -157,6 +157,7 @@ class DebugSessionTest(DebuggerTestCase):
         self.assertEqual(snap["phase"], "setup")
         self.assertEqual(snap["round"], 2)
         self.assertEqual(snap["first_player"], 1)
+        self.assertEqual(snap["match_first_player"], 0)
         self.assertEqual(snap["marks"], [-1, 1, -1, -1, -1, -1, 0])
         self.assertEqual(snap["score"], [5, 2])
         self.assertEqual(snap["unknown"], {"secret": False, "trade_off": 0})

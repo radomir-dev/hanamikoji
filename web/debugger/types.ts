@@ -116,6 +116,7 @@ export interface SessionSnapshot {
   timeout_s: number;
   round: number;
   first_player: Seat;
+  match_first_player: Seat;
   active_player: Seat | null;
   marks: number[];
   score: [number, number];

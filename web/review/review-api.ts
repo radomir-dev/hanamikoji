@@ -1,4 +1,4 @@
-import type { ReviewData, SavedLog } from "./types.ts";
+import type { ReviewData, ReviewRound, SavedLog } from "./types.ts";
 
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -23,6 +23,9 @@ const serverError = (data: unknown): string | undefined => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
+const isReviewRound = (value: unknown): value is ReviewRound =>
+  isRecord(value) && typeof value.number === "number" && typeof value.first_player === "string";
+
 const isReviewData = (value: unknown): value is ReviewData => {
   if (!isRecord(value)) {
     return false;
@@ -34,6 +37,8 @@ const isReviewData = (value: unknown): value is ReviewData => {
     players.length === 2 &&
     Array.isArray(value.cards) &&
     Array.isArray(value.actions) &&
+    Array.isArray(value.rounds) &&
+    value.rounds.every(isReviewRound) &&
     Array.isArray(value.steps)
   );
 };

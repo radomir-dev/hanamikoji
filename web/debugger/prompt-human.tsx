@@ -14,6 +14,7 @@ interface ActionTileData {
   label: string;
   disabled: boolean;
   selected: boolean;
+  starter: boolean;
 }
 
 const isHidden = (actionName: ActionName) => actionName === "secret" || actionName === "trade_off";
@@ -38,12 +39,14 @@ const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: nu
 
 const actionTiles = (session: SessionSnapshot, actionName: ActionName | null): ActionTileData[] => {
   const used = new Set(session.used.human);
+  const starter = session.match_first_player === 0;
   return ACTION_ORDER.filter(isActionName).map((name, index) => ({
     name,
     index,
     label: ACTIONS[name].label,
     disabled: used.has(name) || !session.available_actions.includes(name),
     selected: name === actionName,
+    starter,
   }));
 };
 
@@ -65,7 +68,7 @@ const ActionTile = ({ tile, onPick }: { tile: ActionTileData; onPick: (name: Act
         onPick(tile.name);
       }}
     >
-      <span className="tile" data-action={tileAction} data-player="opp" data-used={tile.disabled}>
+      <span className="tile" data-action={tileAction} data-starter={tile.starter} data-used={tile.disabled}>
         <b>{tile.index + 1}</b>
       </span>
     </button>

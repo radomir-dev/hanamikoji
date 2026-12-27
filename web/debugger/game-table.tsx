@@ -21,6 +21,7 @@ const humanDiscards = (session: SessionSnapshot): PileContent => {
 
 const humanSeat = (session: SessionSnapshot): TableSeat => ({
   seat: 0,
+  starter: session.match_first_player === 0,
   name: "Przeciwnik",
   score: session.score[0],
   geishas: session.geishas[0],
@@ -35,6 +36,7 @@ const humanSeat = (session: SessionSnapshot): TableSeat => ({
 
 const botSeat = (session: SessionSnapshot): TableSeat => ({
   seat: 1,
+  starter: session.match_first_player === 1,
   name: "Bot",
   score: session.score[1],
   geishas: session.geishas[1],

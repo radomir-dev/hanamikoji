@@ -11,6 +11,7 @@ export interface SeatPiles {
 
 export interface TableSeat {
   seat: number;
+  starter: boolean;
   name: string;
   score: number;
   geishas: number;

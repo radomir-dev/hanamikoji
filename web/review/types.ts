@@ -14,6 +14,11 @@ export interface ReviewActionInfo {
   label: string;
 }
 
+export interface ReviewRound {
+  number: number;
+  first_player: PlayerId;
+}
+
 export interface GiftOffer {
   kind: "gift";
   cards: number[];
@@ -192,6 +197,7 @@ export interface ReviewData {
   hero: PlayerId;
   cards: CardInfo[];
   actions: ReviewActionInfo[];
+  rounds: ReviewRound[];
   steps: Step[];
   evaluation?: Evaluation | null;
   source?: string;
