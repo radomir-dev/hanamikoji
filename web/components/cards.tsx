@@ -117,7 +117,11 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
   if (size === "sm") {
     return (
-      <span className={cn(classes, "items-center justify-center")} aria-label={title} title={title}>
+      <span
+        className={cn(classes, "items-center justify-center font-digit font-normal")}
+        aria-label={title}
+        title={title}
+      >
         {info.value}
       </span>
     );
@@ -138,7 +142,7 @@ const Corner = ({ value, Icon, className }: { value: number; Icon: LucideIcon; c
     )}
     aria-hidden="true"
   >
-    <span className="text-[19cqw] leading-none">{value}</span>
+    <span className="font-digit text-[19cqw] leading-none font-normal">{value}</span>
     <Icon className="size-[17cqw]" strokeWidth={1.8} />
   </span>
 );

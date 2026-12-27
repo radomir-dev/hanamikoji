@@ -1,7 +1,7 @@
 /* Kafelki akcji: rozmiar --tile-w, kolor gracza --tile */
 .tile{--tile-w:96px;--tile:#8E5AA8;position:relative;display:block;width:var(--tile-w);max-width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10%;container-type:inline-size;color:#FFF6E0;background:var(--icon) 50% 88%/92% auto no-repeat,radial-gradient(circle at 18% 88%,#1e151755,#0000 45%),radial-gradient(circle at 85% 12%,#ffffff66,#0000 48%),linear-gradient(155deg,color-mix(in srgb,var(--tile),#fff 38%),var(--tile) 62%,color-mix(in srgb,var(--tile),#1E1517 25%));box-shadow:inset 0 0 0 1.5px #ffffff59,0 0 0 1px #1e151766,0 2px 5px #0004}
 .tile[data-player=bot],.tile[data-player=hero]{--tile:#D9A21F}
-.tile b{position:absolute;left:50%;top:5cqw;width:26cqw;height:26cqw;margin-left:-13cqw;display:grid;place-items:center;box-sizing:border-box;font:400 17cqw/1 "Kaushan Script","Caveat Brush",cursive;background:#1E1517;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.tile b{position:absolute;left:50%;top:5cqw;width:26cqw;height:26cqw;margin-left:-13cqw;display:grid;place-items:center;box-sizing:border-box;font:400 17cqw/1 var(--font-digit);background:#1E1517;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .tile[data-action=secret] b{padding:0.071em 0.177em 0 0}
 .tile[data-action=discard] b{padding:0.046em 0.176em 0 0}
 .tile[data-action=gift] b{padding:0.053em 0.171em 0 0}

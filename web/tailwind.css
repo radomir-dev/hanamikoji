@@ -7,6 +7,10 @@
 
 @custom-variant dark (&:is([data-theme="dark"] *));
 
+@theme {
+  --font-digit: "Kaushan Script", "Caveat Brush", cursive;
+}
+
 @theme inline {
   --font-serif: Georgia, "Times New Roman", serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
