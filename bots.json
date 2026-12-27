@@ -253,5 +253,16 @@
     "language": "python",
     "timeout": 5.0,
     "source": "adapter/shim for Triw-12/hanamikoji_solve@e5c4d068 algos/Algo_normal/algo_normal.py (setup via bots/setup_triw.sh)"
+  },
+  {
+    "name": "value_pimc",
+    "command": [
+      "python3",
+      "-m",
+      "bots.value_bot"
+    ],
+    "language": "python + numpy",
+    "timeout": 7.0,
+    "source": "built-in PIMC bot scoring sampled worlds with a numpy value network (bots/train_value.py)"
   }
 ]

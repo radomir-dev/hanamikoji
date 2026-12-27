@@ -2,10 +2,9 @@
 from __future__ import annotations
 
 import copy
-import itertools
 import random
 
-from hanamikoji.cards import ACTIONS
+from hanamikoji.moves import legal_actions, legal_choices, random_action
 from hanamikoji.rules import Game
 
 MAX_ROLLOUT_STEPS = 500
@@ -103,67 +102,6 @@ def sample_game(view: dict, hero_seat: int, player_ids: list[str],
         game.history.append(entry)
     game.winner = None
     return game
-
-
-def _combos(hand: list[int], size: int) -> list[tuple[int, ...]]:
-    return sorted({tuple(sorted(combo)) for combo in itertools.combinations(hand, size)})
-
-
-def _competition_partitions(hand: list[int]) -> list[list[list[int]]]:
-    seen: set[tuple] = set()
-    result: list[list[list[int]]] = []
-    for combo in _combos(hand, 4):
-        a, b, c, d = combo
-        pairings = [((a, b), (c, d)), ((a, c), (b, d)), ((a, d), (b, c))]
-        for left, right in pairings:
-            canonical = tuple(sorted((tuple(sorted(left)), tuple(sorted(right)))))
-            if canonical in seen:
-                continue
-            seen.add(canonical)
-            result.append([list(canonical[0]), list(canonical[1])])
-    return result
-
-
-def legal_actions(game: Game, seat: int) -> list[dict]:
-    hand = sorted(game.hands[seat])
-    available = set(ACTIONS) - game.used[seat]
-    actions: list[dict] = []
-    if "secret" in available:
-        for card in sorted(set(hand)):
-            actions.append({"action": "secret", "card": card})
-    if "trade_off" in available:
-        for cards in _combos(hand, 2):
-            actions.append({"action": "trade_off", "cards": list(cards)})
-    if "gift" in available:
-        for cards in _combos(hand, 3):
-            actions.append({"action": "gift", "cards": list(cards)})
-    if "competition" in available:
-        for groups in _competition_partitions(hand):
-            actions.append({"action": "competition", "groups": groups})
-    return actions
-
-
-def legal_choices(game: Game, chooser: int) -> list[int]:
-    if game.pending is None or game.waiting != ("choice", chooser):
-        raise ValueError("not waiting for a choice")
-    if game.pending["kind"] == "gift":
-        return list(range(len(game.pending["cards"])))
-    return [0, 1]
-
-
-def random_action(game: Game, seat: int, rng: random.Random) -> dict:
-    available = sorted(set(ACTIONS) - game.used[seat])
-    kind = rng.choice(available)
-    hand = sorted(game.hands[seat])
-    if kind == "secret":
-        return {"action": "secret", "card": rng.choice(hand)}
-    if kind == "trade_off":
-        return {"action": "trade_off", "cards": sorted(rng.sample(hand, 2))}
-    if kind == "gift":
-        return {"action": "gift", "cards": sorted(rng.sample(hand, 3))}
-    cards = rng.sample(hand, 4)
-    rng.shuffle(cards)
-    return {"action": "competition", "groups": [sorted(cards[:2]), sorted(cards[2:])]}
 
 
 def finish_playout(current: Game, hero_seat: int, rng: random.Random) -> float:
