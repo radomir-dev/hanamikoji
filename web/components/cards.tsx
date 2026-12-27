@@ -96,20 +96,58 @@ const SM_DIGIT_NUDGE: Record<number, string> = {
 };
 const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
 const FACE_BASE =
-  "relative inline-flex aspect-[2/3] max-w-full overflow-hidden shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
+  "relative inline-flex aspect-[2/3] max-w-full shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
 const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => (
   <span
     className={cn(
       FACE_BASE,
       SIZE_CLASS[size],
-      "items-center justify-center border border-dashed border-line bg-raised text-text-2 shadow-none",
+      "items-center justify-center overflow-hidden border border-dashed border-line bg-raised text-text-2 shadow-none",
       className
     )}
     aria-label="Karta nieznana"
     title="Karta nieznana"
   >
     ?
+  </span>
+);
+
+const SmFace = ({ classes, value, title }: { classes: string; value: number; title: string }) => (
+  <span
+    className={cn(
+      classes,
+      "items-center justify-center overflow-hidden pb-[2px] font-digit font-normal",
+      SM_DIGIT_NUDGE[value] ?? "pr-[6px]"
+    )}
+    aria-label={title}
+    title={title}
+  >
+    {value}
+  </span>
+);
+
+const FullFace = ({
+  classes,
+  value,
+  Icon,
+  title,
+}: {
+  classes: string;
+  value: number;
+  Icon: LucideIcon;
+  title: string;
+}) => (
+  <span className={cn(classes, "@container")} aria-label={title} title={title}>
+    <Icon
+      className="pointer-events-none absolute top-1/2 left-1/2 size-[112cqw] -translate-x-1/2 -translate-y-1/2 text-white"
+      strokeWidth={1.4}
+      aria-hidden="true"
+    />
+    <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
+      <Corner value={value} className="top-0 left-0" />
+      <Corner value={value} className="right-0 bottom-0 rotate-180" />
+    </span>
   </span>
 );
 
@@ -122,38 +160,20 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   const title = cardName(card, cards);
   const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
   if (size === "sm") {
-    return (
-      <span
-        className={cn(
-          classes,
-          "items-center justify-center pb-[2px] font-digit font-normal",
-          SM_DIGIT_NUDGE[info.value] ?? "pr-[6px]"
-        )}
-        aria-label={title}
-        title={title}
-      >
-        {info.value}
-      </span>
-    );
+    return <SmFace classes={classes} value={info.value} title={title} />;
   }
-  return (
-    <span className={cn(classes, "@container")} aria-label={title} title={title}>
-      <Corner value={info.value} Icon={Icon} className="top-0 left-0" />
-      <Corner value={info.value} Icon={Icon} className="right-0 bottom-0 rotate-180" />
-    </span>
-  );
+  return <FullFace classes={classes} value={info.value} Icon={Icon} title={title} />;
 };
 
-const Corner = ({ value, Icon, className }: { value: number; Icon: LucideIcon; className: string }) => (
+const Corner = ({ value, className }: { value: number; className: string }) => (
   <span
     className={cn(
-      "absolute flex h-[60cqw] w-[26cqw] flex-col items-center gap-[5cqw] bg-black pt-[5cqw] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_78%)]",
+      "absolute flex h-[36cqw] w-[26cqw] flex-col items-center bg-black pt-[5cqw] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_78%)]",
       className
     )}
     aria-hidden="true"
   >
     <span className="font-digit text-[19cqw] leading-none font-normal">{value}</span>
-    <Icon className="size-[17cqw]" strokeWidth={1.8} />
   </span>
 );
 
