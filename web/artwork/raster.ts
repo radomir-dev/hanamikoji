@@ -22,9 +22,12 @@ export const loadReference = async (url: string, width: number, height: number):
 };
 
 const inlineStyles = (source: Element, target: Element): void => {
-  if (target instanceof HTMLElement || target instanceof SVGElement) {
-    const computed = getComputedStyle(source);
-    for (const name of computed) {
+  if (target instanceof SVGElement && target.parentElement instanceof SVGElement) {
+    return;
+  }
+  const computed = getComputedStyle(source);
+  for (const name of computed) {
+    if (target instanceof HTMLElement || target instanceof SVGElement) {
       target.style.setProperty(name, computed.getPropertyValue(name));
     }
   }
