@@ -1,0 +1,61 @@
+# Bot reimplementation tracker
+
+Goal: replace every bot derived from third-party code with our own implementation, then delete the upstream code (`bots/vendor/`, ports, adapters). Tracked in issue #3.
+
+## Rules
+
+1. Understand the algorithm from its behaviour (decisions, evaluation, search), then write it from scratch against our engine. No line-by-line translation, no copied constants tables, names or comments.
+2. Write a short behaviour spec per bot in `docs/bot-specs/<bot>.md` first. Code is written from the spec, not from the upstream source.
+3. A bot counts as done only when it plays at a comparable strength (tournament win rate within noise of the original over at least 200 games) and the upstream code is gone from the repo.
+4. Order: bots without a licence and those in `bots/vendor/` first, they cannot be published.
+
+## Stages
+
+`S` spec written, `R` reimplemented, `T` tournament-checked, `D` upstream removed.
+
+## Own bots (nothing to do)
+
+| Bot | Notes |
+|---|---|
+| `random` | Built-in baseline. |
+| `greedy` | Built-in baseline. |
+| `value_pimc` | Own PIMC bot with numpy MLP; needs only a TypeScript forward pass for the browser. |
+
+## Third-party bots
+
+| Bot | Upstream | Licence | Vendored | S | R | T | D |
+|---|---|---|---|---|---|---|---|
+| `buaa_montecarlo` | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `buaa_classmate` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `cl0udtide_buaa` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `lazyfish_buaa` | lazyfish-lc/hanamikoji-pair | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `east_fuzzy` | EastDetective/ProjectHanamikoji | none | yes (Java) | ☐ | ☐ | ☐ | ☐ |
+| `triw_normal` | Triw-12/hanamikoji_solve | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_max` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_min` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_clever` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_random` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_dqn_baseline` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_dqn2` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_dqn6` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
+| `will_dqn_vs_rand` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
+| `auto_bot` | ChrisBrooksbank/autoHanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_robert` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_keri` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_smarter_keri` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_pink5` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `claude_ai` | probablynotmagic/HanamikojiClaude | none | no | ☐ | ☐ | ☐ | ☐ |
+| `pyhanamikoji` | peter-seres/pyhanamikoji | MIT | no | ☐ | ☐ | ☐ | ☐ |
+| `prologin_champion` | AntoninLoubiere/Hanamikoji | AGPL-3.0 | no | ☐ | ☐ | ☐ | ☐ |
+
+Notes:
+
+1. The DQN bots are weights trained by the upstream author. Reimplementing them means training our own networks, not re-typing the architecture; decide per bot whether it is worth keeping.
+2. `pyhanamikoji` (MIT) may be kept with attribution instead of rewritten.
+3. `prologin_champion` is AGPL-3.0, which is incompatible with shipping it in a non-AGPL app; rewrite or drop.
+
+## Done when
+
+1. Every row above has all four stages ticked or the bot is explicitly dropped (with a reason in this file).
+2. `bots/vendor/`, `bots/setup_*.sh`, adapters and `UPSTREAM.md` are removed.
+3. `bots.json` lists only our own implementations.
