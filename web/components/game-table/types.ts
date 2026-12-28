@@ -13,6 +13,8 @@ export interface TableSeat {
   seat: number;
   starter: boolean;
   name: string;
+  botName?: string;
+  avatarId?: string;
   score: number;
   geishas: number;
   used: readonly string[];

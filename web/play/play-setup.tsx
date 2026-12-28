@@ -1,6 +1,8 @@
+import { AvatarField } from "@/components/avatar-field.tsx";
 import { Button } from "@/components/ui/button";
+import { Versus } from "@/components/versus.tsx";
 
-import { BotField, FirstPlayerField, ModeField } from "./play-setup-fields.tsx";
+import { BotField, ModeField } from "./play-setup-fields.tsx";
 import type { PlayBotOption, PlayMode } from "./types.ts";
 
 interface PlaySetupProps {
@@ -24,47 +26,25 @@ const SetupHeading = ({ mode }: { mode: PlayMode }) => (
       {mode === "bots" ? "Gra bot vs bot" : "Gra z botem"}
     </p>
     <h1 className="mb-4 font-serif text-[26px] leading-tight font-semibold sm:text-[32px]">Rozegraj partię</h1>
-    <p className="mt-0 mb-5 max-w-[70ch] text-[13px] leading-relaxed text-text-2">
-      {mode === "bots"
-        ? "Zwykła partia w Hanamikoji między dwoma botami. Ruchy wykonują się automatycznie, a po zakończeniu log zapisze się i będzie można go pobrać oraz otworzyć w Reviewerze."
-        : "Zwykła partia w Hanamikoji z ukrytymi kartami. Po zakończeniu log zapisze się automatycznie i będzie go można pobrać oraz otworzyć w Reviewerze."}
-    </p>
   </>
 );
 
-const BotFields = (props: PlaySetupProps) => (
-  <div className="flex flex-col gap-5">
-    <BotField
-      id="play-bot-select"
-      label="Bot"
-      botName={props.botName}
-      bots={props.bots}
-      onBotChange={props.onBotChange}
-    />
-    {props.mode === "bots" ? (
-      <BotField
-        id="play-opponent-select"
-        label="Drugi bot"
-        botName={props.opponentName}
-        bots={props.bots}
-        onBotChange={props.onOpponentChange}
-      />
-    ) : null}
-  </div>
-);
+const OpponentSide = (props: PlaySetupProps) =>
+  props.mode === "bots" ? (
+    <BotField label="Bot" botName={props.opponentName} bots={props.bots} onBotChange={props.onOpponentChange} />
+  ) : (
+    <AvatarField label="Ty" botName={props.botName} />
+  );
 
 const SetupFields = (props: PlaySetupProps) => (
   <div className="mb-5 flex flex-col gap-5">
     <ModeField mode={props.mode} onChange={props.onModeChange} />
-    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5 max-sm:grid-cols-1 max-sm:gap-4">
-      <BotFields {...props} />
-      <FirstPlayerField
-        first={props.first}
-        zeroLabel={props.mode === "bots" ? "Drugi bot" : "Ty"}
-        oneLabel="Bot"
-        onChange={props.onFirstChange}
-      />
-    </div>
+    <Versus
+      left={<OpponentSide {...props} />}
+      right={<BotField label="Bot" botName={props.botName} bots={props.bots} onBotChange={props.onBotChange} />}
+      first={props.first}
+      onFirstChange={props.onFirstChange}
+    />
   </div>
 );
 

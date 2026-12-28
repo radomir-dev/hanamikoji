@@ -1,3 +1,4 @@
+import { ActionTileArt } from "@/components/artwork/card-art.tsx";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -50,30 +51,25 @@ const actionTiles = (session: SessionSnapshot, actionName: ActionName | null): A
   }));
 };
 
-const ActionTile = ({ tile, onPick }: { tile: ActionTileData; onPick: (name: ActionName) => void }) => {
-  const tileAction = tile.name === "trade_off" ? "discard" : tile.name;
-  return (
-    <button
-      type="button"
-      className={cn(
-        "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:64px] disabled:cursor-not-allowed [&:not(:disabled):hover_.tile]:-translate-y-[3px]",
-        tile.selected &&
-          "[&_.tile]:-translate-y-[3px] [&_.tile]:outline [&_.tile]:outline-[3px] [&_.tile]:outline-offset-2 [&_.tile]:outline-primary"
-      )}
-      disabled={tile.disabled}
-      aria-pressed={tile.selected}
-      aria-label={tile.label}
-      title={tile.label}
-      onClick={() => {
-        onPick(tile.name);
-      }}
-    >
-      <span className="tile" data-action={tileAction} data-starter={tile.starter} data-used={tile.disabled}>
-        <b>{tile.index + 1}</b>
-      </span>
-    </button>
-  );
-};
+const ActionTile = ({ tile, onPick }: { tile: ActionTileData; onPick: (name: ActionName) => void }) => (
+  <button
+    type="button"
+    className={cn(
+      "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:100px] disabled:cursor-not-allowed [&:not(:disabled):hover_.art-tile]:-translate-y-[3px]",
+      tile.selected &&
+        "[&_.art-tile]:-translate-y-[3px] [&_.art-tile]:outline [&_.art-tile]:outline-[3px] [&_.art-tile]:outline-offset-2 [&_.art-tile]:outline-primary"
+    )}
+    disabled={tile.disabled}
+    aria-pressed={tile.selected}
+    aria-label={tile.label}
+    title={tile.label}
+    onClick={() => {
+      onPick(tile.name);
+    }}
+  >
+    <ActionTileArt action={tile.name} starter={tile.starter} used={tile.disabled} label={tile.label} />
+  </button>
+);
 
 const ActionTabs = ({
   session,
@@ -132,7 +128,7 @@ const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actio
           )}
         </div>
       </div>
-      <div className="flex min-h-24 items-center">
+      <div className="flex min-h-[110px] items-center">
         {hidden ? null : (
           <ActionPool counts={counts} selected={selected} needs={needs} onAddCard={handlers.handleAddCard} />
         )}

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "NODE_OPTIONS=--max-http-header-size=524288 vite",
     "build": "vite build",
+    "art": "node scripts/render-art.mjs",
     "preview": "vite preview",
     "check": "ultracite check web vite.config.ts playwright.config.ts",
     "fix": "ultracite fix web vite.config.ts playwright.config.ts",

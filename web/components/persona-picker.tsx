@@ -1,0 +1,145 @@
+import { useState } from "react";
+
+import { FighterCard } from "@/components/fighter-card.tsx";
+import { LevelPips, PersonaAvatar } from "@/components/persona.tsx";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { personaFor } from "@/personas.ts";
+
+export interface PickableBot {
+  name: string;
+  language: string;
+  source: string;
+  wins: number | null;
+  games: number | null;
+}
+
+const technical = (bot: PickableBot): string[] => {
+  const lines = [bot.name];
+  if (bot.wins !== null && bot.games !== null && bot.games > 0) {
+    lines.push(`${Math.round((bot.wins / bot.games) * 100)}% wygranych vs boty (${bot.wins}/${bot.games})`);
+  }
+  return lines;
+};
+
+const PersonaCard = ({ bot, checked, onPick }: { bot: PickableBot; checked: boolean; onPick: () => void }) => {
+  const persona = personaFor(bot.name);
+  return (
+    <button
+      type="button"
+      aria-pressed={checked}
+      title={bot.source}
+      onClick={onPick}
+      className={cn(
+        "flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-surface p-2.5 text-left",
+        checked ? "border-primary ring-2 ring-primary" : "border-line hover:bg-raised"
+      )}
+    >
+      {persona ? <PersonaAvatar persona={persona} className="size-14" /> : <span className="size-14 shrink-0" />}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-2">
+          <strong className="truncate text-sm">{persona?.title ?? bot.name}</strong>
+          {persona ? <LevelPips level={persona.level} /> : null}
+        </span>
+        {persona ? <span className="text-xs leading-snug text-text-2">{persona.bio}</span> : null}
+        <span className="truncate font-mono text-[11px] text-text-2">{technical(bot).join(" · ")}</span>
+      </span>
+    </button>
+  );
+};
+
+interface PersonaPickerProps {
+  label: string;
+  botName: string;
+  bots: PickableBot[];
+  onBotChange: (value: string) => void;
+}
+
+const PersonaGrid = ({
+  bots,
+  botName,
+  onPick,
+}: {
+  bots: PickableBot[];
+  botName: string;
+  onPick: (name: string) => void;
+}) => (
+  <div className="grid max-h-[60vh] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
+    {bots.map((bot) => (
+      <PersonaCard
+        key={bot.name}
+        bot={bot}
+        checked={bot.name === botName}
+        onPick={() => {
+          onPick(bot.name);
+        }}
+      />
+    ))}
+  </div>
+);
+
+const PersonaDialog = ({
+  label,
+  open,
+  onOpenChange,
+  ...grid
+}: {
+  label: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  bots: PickableBot[];
+  botName: string;
+  onPick: (name: string) => void;
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="sm:max-w-[820px]">
+      <DialogHeader>
+        <DialogTitle>{label}</DialogTitle>
+      </DialogHeader>
+      <PersonaGrid {...grid} />
+    </DialogContent>
+  </Dialog>
+);
+
+const CurrentFighter = ({ label, bot, onOpen }: { label: string; bot: PickableBot; onOpen: () => void }) => {
+  const persona = personaFor(bot.name);
+  return (
+    <FighterCard
+      label={label}
+      persona={persona}
+      fallbackTitle={bot.name}
+      bio={persona?.bio}
+      tech={technical(bot)}
+      onClick={onOpen}
+    />
+  );
+};
+
+export const PersonaPicker = ({ label, botName, bots, onBotChange }: PersonaPickerProps) => {
+  const [open, setOpen] = useState(false);
+  const current = bots.find((bot) => bot.name === botName) ?? bots[0];
+  return (
+    <>
+      {current === undefined ? null : (
+        <CurrentFighter
+          label={label}
+          bot={current}
+          onOpen={() => {
+            setOpen(true);
+          }}
+        />
+      )}
+      <PersonaDialog
+        label={label}
+        open={open}
+        onOpenChange={setOpen}
+        bots={bots}
+        botName={botName}
+        onPick={(name) => {
+          onBotChange(name);
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+};

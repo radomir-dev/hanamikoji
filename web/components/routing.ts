@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import { ArtworkApp } from "../artwork/artwork-app.tsx";
+import { ArtworkRoute } from "../artwork/artwork-route.tsx";
 import { DebuggerApp } from "../debugger/debugger-app.tsx";
 import { PlayApp } from "../play/play-app.tsx";
 import { ReviewerApp } from "../review/reviewer-app.tsx";
@@ -18,12 +18,13 @@ export const ROUTES: Record<RoutePath, RouteEntry> = {
   "/reviewer": { view: "review", component: ReviewerApp },
   "/review": { view: "review", component: ReviewerApp },
   "/play": { view: "play", component: PlayApp },
-  "/artwork": { view: "artwork", component: ArtworkApp },
+  "/artwork": { view: "artwork", component: ArtworkRoute },
 };
 
 export const rawPath = (): string => window.location.pathname.replace(/\/+$/u, "") || "/";
 
-export const isRoutePath = (value: string): value is RoutePath => Object.hasOwn(ROUTES, value);
+export const isRoutePath = (value: string): value is RoutePath =>
+  Object.hasOwn(ROUTES, value) && (import.meta.env.DEV || value !== "/artwork");
 
 export const normalizedPath = (): RoutePath => {
   const raw = rawPath();

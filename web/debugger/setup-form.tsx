@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { CARD_COUNTS, CARD_INFO, CardFace } from "../components/cards.tsx";
+import { CARD_COUNTS, CARD_INFO } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
+import { CardStack } from "./card-stack.tsx";
+import { HandSlots } from "./hand-slots.tsx";
 import { Fields, RoundNote } from "./setup-fields.tsx";
 import type { BotOption, Card, CardInfo } from "./types.ts";
-import { FormError, SlotX } from "./ui.tsx";
+import { FormError } from "./ui.tsx";
 
 const infoFor = (card: Card): CardInfo => {
   const info = CARD_INFO[card];
@@ -14,48 +16,6 @@ const infoFor = (card: Card): CardInfo => {
   }
   return info;
 };
-
-const HandSlot = ({ card, onRemove }: { card: Card; onRemove: () => void }) => {
-  const info = infoFor(card);
-  return (
-    <button
-      type="button"
-      className="relative inline-flex h-[68px] w-[54px] max-w-full items-center justify-center rounded-lg border border-line bg-surface p-0 hover:border-ink-red"
-      title="Usuń kartę z ręki bota"
-      aria-label={`Usuń: ${info.color} gejsza, ${info.item}, ${info.value} pkt`}
-      onClick={onRemove}
-    >
-      <CardFace card={card} />
-      <SlotX />
-    </button>
-  );
-};
-
-const HandSlots = ({ hand, onRemove }: { hand: Card[]; onRemove: (index: number) => void }) => (
-  <div className="mb-4 grid grid-cols-[repeat(6,54px)] gap-2 max-sm:grid-cols-6">
-    {Array.from({ length: 6 }, (_, index) => {
-      const card = hand[index];
-      if (card === undefined) {
-        return (
-          <span
-            key={index}
-            className="inline-flex h-[68px] w-[54px] max-w-full items-center justify-center rounded-lg border border-dashed border-line bg-raised p-0"
-            aria-hidden="true"
-          />
-        );
-      }
-      return (
-        <HandSlot
-          key={index}
-          card={card}
-          onRemove={() => {
-            onRemove(index);
-          }}
-        />
-      );
-    })}
-  </div>
-);
 
 const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) => {
   const counts = countCards(hand);
@@ -69,17 +29,15 @@ const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) 
           <button
             key={card}
             type="button"
-            className="card-choice relative flex flex-col items-center gap-1.5 rounded-[11px] border border-line bg-surface px-2 pt-2.5 pb-2 transition-[transform,box-shadow] enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_5px_14px_rgba(0,0,0,0.18)] disabled:opacity-[0.38]"
+            className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38]"
             disabled={disabled}
+            aria-label={`${info.color} gejsza, ${info.item}: ${left} szt.`}
             title={left > 0 ? `Dodaj: ${info.color} gejsza, ${info.item}` : "Brak dostępnych kopii"}
             onClick={() => {
               onAdd(card);
             }}
           >
-            <CardFace card={card} size="lg" />
-            <span className="rounded-[5px] bg-raised px-1.5 py-0.5 font-mono text-[10.5px] text-text-2">
-              {left} szt.
-            </span>
+            <CardStack card={card} total={total} left={left} />
           </button>
         );
       })}
@@ -89,23 +47,18 @@ const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) 
 
 const HandEditor = ({
   hand,
+  nextRound,
   onAdd,
   onRemove,
 }: {
   hand: Card[];
+  nextRound: boolean;
   onAdd: (card: Card) => void;
   onRemove: (index: number) => void;
 }) => (
   <>
-    <div className="mb-2 flex items-baseline justify-between">
-      <h2 className="font-serif text-lg font-semibold">Ręka bota</h2>
-      <span className="rounded-full bg-raised px-2.5 py-0.5 font-mono text-xs text-foreground">{hand.length} / 6</span>
-    </div>
-    <HandSlots hand={hand} onRemove={onRemove} />
+    {nextRound ? <HandSlots hand={hand} onRemove={onRemove} /> : null}
     <Picker hand={hand} onAdd={onAdd} />
-    <p className="mt-0 mb-4 text-xs leading-normal text-text-2">
-      Pozostałe karty: {15 - hand.length}. Po wybraniu sześciu pula przeciwnika będzie miała 15 kart.
-    </p>
   </>
 );
 
@@ -173,8 +126,10 @@ const SetupIntro = ({ props }: { props: SetupFormProps }) =>
       setupBot={props.setupBot}
       bots={props.bots}
       setupFirst={props.setupFirst}
+      hand={props.setupHand}
       onBotChange={props.onBotChange}
       onFirstChange={props.onFirstChange}
+      onRemove={props.onRemove}
     />
   );
 
@@ -190,7 +145,7 @@ export const SetupForm = (props: SetupFormProps) => {
     >
       <SetupHeading nextRound={props.nextRound} round={props.nextRound ? props.round : undefined} />
       <SetupIntro props={props} />
-      <HandEditor hand={setupHand} onAdd={props.onAdd} onRemove={props.onRemove} />
+      <HandEditor hand={setupHand} nextRound={props.nextRound} onAdd={props.onAdd} onRemove={props.onRemove} />
       <SetupFooter
         formError={props.formError}
         busy={busy}
