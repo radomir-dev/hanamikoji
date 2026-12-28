@@ -1,11 +1,12 @@
 import type { ComponentType } from "react";
 
+import { ArtworkApp } from "../artwork/artwork-app.tsx";
 import { DebuggerApp } from "../debugger/debugger-app.tsx";
 import { PlayApp } from "../play/play-app.tsx";
 import { ReviewerApp } from "../review/reviewer-app.tsx";
 
-export type ViewName = "debugger" | "review" | "play";
-export type RoutePath = "/debugger" | "/reviewer" | "/review" | "/play";
+export type ViewName = "debugger" | "review" | "play" | "artwork";
+export type RoutePath = "/debugger" | "/reviewer" | "/review" | "/play" | "/artwork";
 
 export interface RouteEntry {
   view: ViewName;
@@ -17,6 +18,7 @@ export const ROUTES: Record<RoutePath, RouteEntry> = {
   "/reviewer": { view: "review", component: ReviewerApp },
   "/review": { view: "review", component: ReviewerApp },
   "/play": { view: "play", component: PlayApp },
+  "/artwork": { view: "artwork", component: ArtworkApp },
 };
 
 export const rawPath = (): string => window.location.pathname.replace(/\/+$/u, "") || "/";
