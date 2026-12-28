@@ -48,6 +48,9 @@ export const pickAction = (ctx: DebuggerContext, name: ActionName) => {
 const appendSelectedCard = (value: string, card: Card, options: { name: ActionName; inPool: number }) => {
   const cards = parseCards(value);
   const picked = cards.filter((c) => c === card).length;
+  if (ACTIONS[options.name].needs === 1 && options.inPool > 0) {
+    return String(card);
+  }
   if (cards.length >= ACTIONS[options.name].needs || picked >= options.inPool) {
     return value;
   }

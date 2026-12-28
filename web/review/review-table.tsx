@@ -41,6 +41,7 @@ const seatView = (data: ReviewData, projected: Projection, seatIndex: number, ac
     seat: seatIndex,
     starter: seatIndex === starterSeat(data),
     name: player ? player.name : `Gracz ${seatIndex + 1}`,
+    botName: player?.name,
     score: projected.score[seatIndex] ?? 0,
     geishas: projected.geishas[seatIndex] ?? 0,
     used: own.used,

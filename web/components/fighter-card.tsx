@@ -1,0 +1,52 @@
+import { LevelPips, PersonaAvatar } from "@/components/persona.tsx";
+import type { Persona } from "@/personas.ts";
+
+interface FighterCardProps {
+  label: string;
+  persona: Persona | undefined;
+  fallbackTitle: string;
+  bio?: string;
+  tech?: readonly string[];
+  showLevel?: boolean;
+  onClick: () => void;
+}
+
+const FighterAvatar = ({ persona }: { persona: Persona | undefined }) =>
+  persona === undefined ? (
+    <span className="grid size-20 place-items-center rounded-full border border-dashed border-line text-text-2 sm:size-24">
+      —
+    </span>
+  ) : (
+    <PersonaAvatar persona={persona} className="size-20 ring-2 ring-primary sm:size-24" />
+  );
+
+export const FighterCard = ({
+  label,
+  persona,
+  fallbackTitle,
+  bio,
+  tech,
+  showLevel = true,
+  onClick,
+}: FighterCardProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-1 rounded-2xl p-3 text-center hover:bg-surface"
+  >
+    <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{label}</span>
+    <FighterAvatar persona={persona} />
+    <strong className="font-serif text-lg leading-tight">{persona?.title ?? fallbackTitle}</strong>
+    <span className="flex h-3 items-center">
+      {persona === undefined || !showLevel ? null : <LevelPips level={persona.level} />}
+    </span>
+    <span className="h-10 text-[12px] leading-snug text-text-2">{bio}</span>
+    <span className="flex h-9 max-w-full flex-col font-mono text-[11px] leading-snug text-text-2">
+      {tech?.map((line) => (
+        <span key={line} className="truncate">
+          {line}
+        </span>
+      ))}
+    </span>
+  </button>
+);

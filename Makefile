@@ -4,7 +4,7 @@ STUDIO_PORT ?= 8791
 VITE_PORT ?= 5173
 NODE_OPTIONS ?= --max-http-header-size=524288
 
-.PHONY: dev build cls elo
+.PHONY: dev build art cls elo
 
 node_modules/.bin/vite: package.json package-lock.json
 	npm install
@@ -18,6 +18,9 @@ dev: node_modules/.bin/vite
 
 build: node_modules/.bin/vite
 	npm run build
+
+art: node_modules/.bin/vite
+	npm run art -- $(ART)
 
 cls: node_modules/.bin/vite
 	npm run cls

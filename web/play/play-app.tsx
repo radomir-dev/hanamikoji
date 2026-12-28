@@ -55,6 +55,24 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   }, [shouldStep, setState]);
 };
 
+const ROUND_END_PAUSE_MS = 2500;
+
+const useBotsAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
+  const { session } = state;
+  const waiting = session?.mode === "bots" && session.phase === "round_end" && !state.busy && state.actionError === "";
+  const round = session?.round;
+  useEffect(() => {
+    const timer = waiting
+      ? setTimeout(() => {
+          void runCommand(setState, nextRound);
+        }, ROUND_END_PAUSE_MS)
+      : undefined;
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waiting, round, setState]);
+};
+
 const gameHandlers = (setState: SetPlayState) => ({
   onAction: (action: unknown) => {
     void runCommand(setState, async () => await submitPlayAction(action));
@@ -72,6 +90,7 @@ const gameHandlers = (setState: SetPlayState) => ({
 
 const PlayScreen = ({ state, setState }: ScreenProps) => {
   useBotsAutoStep(state, setState);
+  useBotsAutoNextRound(state, setState);
   if (state.session === null) {
     return null;
   }

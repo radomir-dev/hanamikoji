@@ -14,6 +14,7 @@ const TABS: { path: RoutePath; label: string; views: RoutePath[] }[] = [
   { path: "/debugger", label: "Debugger", views: ["/debugger"] },
   { path: "/reviewer", label: "Reviewer", views: ["/reviewer", "/review"] },
   { path: "/play", label: "Gra", views: ["/play"] },
+  ...(import.meta.env.DEV ? [{ path: "/artwork" as const, label: "Grafiki", views: ["/artwork" as const] }] : []),
 ];
 
 const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, onNavigate: Navigate): void => {

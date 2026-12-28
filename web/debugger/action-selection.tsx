@@ -69,7 +69,7 @@ export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolPro
             key={card}
             card={card}
             badge={`zostało ${left}`}
-            disabled={left <= 0 || selected.length >= needs}
+            disabled={left <= 0 || (selected.length >= needs && needs > 1)}
             title={`Dodaj do akcji: ${cardName(card)}`}
             onClick={() => {
               onAddCard(card);

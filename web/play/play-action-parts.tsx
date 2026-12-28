@@ -1,3 +1,4 @@
+import { ActionTileArt } from "@/components/artwork/card-art.tsx";
 import { cn } from "@/lib/utils";
 
 import { ACTIONS, ACTION_ORDER, CardFace } from "../components/cards.tsx";
@@ -5,21 +6,20 @@ import type { ActionName, PlaySnapshot } from "./types.ts";
 
 const tileClass = (selected: boolean): string =>
   cn(
-    "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:64px] disabled:cursor-not-allowed [&:not(:disabled):hover_.tile]:-translate-y-[3px]",
+    "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:88px] disabled:cursor-not-allowed [&:not(:disabled):hover_.art-tile]:-translate-y-[3px]",
     selected &&
-      "[&_.tile]:-translate-y-[3px] [&_.tile]:outline [&_.tile]:outline-[3px] [&_.tile]:outline-offset-2 [&_.tile]:outline-primary"
+      "[&_.art-tile]:-translate-y-[3px] [&_.art-tile]:outline [&_.art-tile]:outline-[3px] [&_.art-tile]:outline-offset-2 [&_.art-tile]:outline-primary"
   );
 
 interface TileProps {
   name: ActionName;
-  index: number;
   selected: boolean;
   disabled: boolean;
   starter: boolean;
   onPick: (name: ActionName) => void;
 }
 
-const Tile = ({ name, index, selected, disabled, starter, onPick }: TileProps) => (
+const Tile = ({ name, selected, disabled, starter, onPick }: TileProps) => (
   <button
     type="button"
     className={tileClass(selected)}
@@ -31,14 +31,7 @@ const Tile = ({ name, index, selected, disabled, starter, onPick }: TileProps) =
       onPick(name);
     }}
   >
-    <span
-      className="tile"
-      data-action={name === "trade_off" ? "discard" : name}
-      data-starter={starter}
-      data-used={disabled}
-    >
-      <b>{index + 1}</b>
-    </span>
+    <ActionTileArt action={name} starter={starter} used={disabled} label={ACTIONS[name].label} />
   </button>
 );
 
@@ -52,11 +45,10 @@ export const ActionTiles = ({
   onPick: (name: ActionName) => void;
 }) => (
   <div className="action-tabs flex flex-wrap gap-2.5">
-    {ACTION_ORDER.map((name, index) => (
+    {ACTION_ORDER.map((name) => (
       <Tile
         key={name}
         name={name}
-        index={index}
         selected={selected === name}
         disabled={!snapshot.available_actions.includes(name)}
         starter={snapshot.match_first_player === 0}
@@ -80,14 +72,36 @@ const SelectedSlot = ({ card, onRemove }: { card: number; onRemove: () => void }
   </button>
 );
 
+const GroupSlot = ({
+  card,
+  index,
+  onRemove,
+}: {
+  card: number | undefined;
+  index: number;
+  onRemove: (index: number) => void;
+}) =>
+  card === undefined ? (
+    <span className="h-[54px] w-11 rounded-lg border border-dashed border-line bg-raised" />
+  ) : (
+    <SelectedSlot
+      card={card}
+      onRemove={() => {
+        onRemove(index);
+      }}
+    />
+  );
+
 const SelectedGroup = ({
   title,
   cards,
+  slots,
   offset,
   onRemove,
 }: {
   title?: string;
   cards: number[];
+  slots: number;
   offset: number;
   onRemove: (index: number) => void;
 }) => (
@@ -96,14 +110,8 @@ const SelectedGroup = ({
       <span className="text-center text-[9px] font-bold tracking-[0.08em] text-text-2 uppercase">{title}</span>
     )}
     <div className="flex min-h-[54px] items-center gap-1">
-      {cards.map((card, index) => (
-        <SelectedSlot
-          key={`${offset + index}-${card}`}
-          card={card}
-          onRemove={() => {
-            onRemove(offset + index);
-          }}
-        />
+      {Array.from({ length: slots }, (_, index) => (
+        <GroupSlot key={index} card={cards[index]} index={offset + index} onRemove={onRemove} />
       ))}
     </div>
   </div>
@@ -120,11 +128,11 @@ export const Selection = ({
 }) =>
   action === "competition" ? (
     <div className="flex items-start gap-3">
-      <SelectedGroup title="Grupa A" cards={cards.slice(0, 2)} offset={0} onRemove={onRemove} />
-      <SelectedGroup title="Grupa B" cards={cards.slice(2, 4)} offset={2} onRemove={onRemove} />
+      <SelectedGroup title="Grupa A" cards={cards.slice(0, 2)} slots={2} offset={0} onRemove={onRemove} />
+      <SelectedGroup title="Grupa B" cards={cards.slice(2, 4)} slots={2} offset={2} onRemove={onRemove} />
     </div>
   ) : (
-    <SelectedGroup cards={cards} offset={0} onRemove={onRemove} />
+    <SelectedGroup cards={cards} slots={ACTIONS[action].needs} offset={0} onRemove={onRemove} />
   );
 
 export const HandRow = ({
@@ -151,7 +159,7 @@ export const HandRow = ({
           onToggle(index);
         }}
       >
-        <CardFace card={card} size="md" />
+        <CardFace card={card} size="lg" />
       </button>
     ))}
   </div>

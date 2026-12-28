@@ -1,3 +1,5 @@
+import { useAvatarParam } from "@/components/use-opponent-avatar.ts";
+
 import { TableScene as GameTable } from "../components/game-table/table.tsx";
 import type { PileContent, TableSeat } from "../components/game-table/types.ts";
 import type { Card, SessionSnapshot } from "./types.ts";
@@ -19,10 +21,11 @@ const humanDiscards = (session: SessionSnapshot): PileContent => {
   return known.kind === "empty" && session.unknown.trade_off > 0 ? unknownPile(session.unknown.trade_off) : known;
 };
 
-const humanSeat = (session: SessionSnapshot): TableSeat => ({
+const humanSeat = (session: SessionSnapshot, avatarId: string): TableSeat => ({
   seat: 0,
   starter: session.match_first_player === 0,
   name: "Przeciwnik",
+  avatarId,
   score: session.score[0],
   geishas: session.geishas[0],
   used: session.used.human,
@@ -38,6 +41,7 @@ const botSeat = (session: SessionSnapshot): TableSeat => ({
   seat: 1,
   starter: session.match_first_player === 1,
   name: "Bot",
+  botName: session.bot.name,
   score: session.score[1],
   geishas: session.geishas[1],
   used: session.used.bot,
@@ -49,12 +53,15 @@ const botSeat = (session: SessionSnapshot): TableSeat => ({
   },
 });
 
-export const TableScene = ({ session }: { session: SessionSnapshot }) => (
-  <GameTable
-    top={humanSeat(session)}
-    bottom={botSeat(session)}
-    marks={session.marks}
-    publicTop={session.public.human}
-    publicBottom={session.public.bot}
-  />
-);
+export const TableScene = ({ session }: { session: SessionSnapshot }) => {
+  const [avatar] = useAvatarParam();
+  return (
+    <GameTable
+      top={humanSeat(session, avatar)}
+      bottom={botSeat(session)}
+      marks={session.marks}
+      publicTop={session.public.human}
+      publicBottom={session.public.bot}
+    />
+  );
+};
