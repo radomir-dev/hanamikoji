@@ -13,6 +13,16 @@ Goal: replace every bot derived from third-party code with our own implementatio
 
 `S` spec written, `R` reimplemented, `T` tournament-checked, `D` upstream removed.
 
+## Prerequisites
+
+Completed before any bot stage, in this order:
+
+| Item | Checked |
+|---|---|
+| TypeScript rules engine (`web/engine/`): rules, player views, legal moves, sampling, Python-compatible seeded PRNG and parity tests against Python fixtures | ☐ |
+| Bot interface and Web Worker protocol (`web/bots/`): action and offer types, message contract, timeout/forfeit match runner | ☐ |
+| Tournament bridge so TypeScript bots can play 200-game matches against the Python originals | ☐ |
+
 ## Own bots (nothing to do)
 
 | Bot | Notes |
@@ -53,6 +63,16 @@ Notes:
 1. The DQN bots are weights trained by the upstream author. Reimplementing them means training our own networks, not re-typing the architecture; decide per bot whether it is worth keeping.
 2. `pyhanamikoji` (MIT) may be kept with attribution instead of rewritten.
 3. `prologin_champion` is AGPL-3.0, which is incompatible with shipping it in a non-AGPL app; rewrite or drop.
+
+## Run log
+
+| State | Time (UTC) | Stage | Result |
+|---|---|---|---|
+| started | 2026-12-28T23:53:30Z | prerequisites: TypeScript rules engine | |
+
+## Blockers
+
+None.
 
 ## Done when
 
