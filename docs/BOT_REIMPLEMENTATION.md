@@ -33,38 +33,35 @@ Tournament bridge usage: `node web/bots/tournament-cli.ts --ts-bot <module> --py
 | `greedy` | Built-in baseline. |
 | `value_pimc` | Own PIMC bot with numpy MLP; needs only a TypeScript forward pass for the browser. |
 
-## Third-party bots
+## Scope: cores, not variants
 
-| Bot | Upstream | Licence | Vendored | S | R | T | D |
-|---|---|---|---|---|---|---|---|
-| `buaa_montecarlo` | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☑ | ☑ | ☑ |
-| `buaa_classmate` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
-| `cl0udtide_buaa` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
-| `lazyfish_buaa` | lazyfish-lc/hanamikoji-pair | none | yes | ☐ | ☐ | ☐ | ☐ |
-| `east_fuzzy` | EastDetective/ProjectHanamikoji | none | yes (Java) | ☐ | ☐ | ☐ | ☐ |
-| `triw_normal` | Triw-12/hanamikoji_solve | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_max` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_min` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_clever` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_random` | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_dqn_baseline` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_dqn2` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_dqn6` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
-| `will_dqn_vs_rand` | WillDinauer/Hanamikoji-Game (weights) | none | no | ☐ | ☐ | ☐ | ☐ |
-| `auto_bot` | ChrisBrooksbank/autoHanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_robert` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_keri` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_smarter_keri` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_pink5` | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `claude_ai` | probablynotmagic/HanamikojiClaude | none | no | ☐ | ☐ | ☐ | ☐ |
-| `pyhanamikoji` | peter-seres/pyhanamikoji | MIT | no | ☐ | ☐ | ☐ | ☐ |
-| `prologin_champion` | AntoninLoubiere/Hanamikoji | AGPL-3.0 | no | ☐ | ☐ | ☐ | ☐ |
+Each row is one core algorithm. Registry entries that differ only by a parameter are variants of that core and are registered as `<core>` plus a parameter, not reimplemented separately.
+
+| Core | Variants (parameter) | Upstream | Licence | Vendored | S | R | T | D |
+|---|---|---|---|---|---|---|---|---|
+| `buaa_montecarlo` | none | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☑ | ☑ | ☑ |
+| `cl0udtide_buaa` | none | Cl0udTide/BUAA-SE-Hanamikoji (`t3-as`) | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `lazyfish_buaa` | none | lazyfish-lc/hanamikoji-pair | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `will_heuristic` | `max`, `min`, `clever`, `random` (`will_max`, `will_min`, `will_clever`, `will_random`) | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_keri` | `smarter_react` off/on (`felix_keri`, `felix_smarter_keri`) | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_robert` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `felix_pink5` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
+| `east_fuzzy` | none | EastDetective/ProjectHanamikoji | none | yes (Java) | ☐ | ☐ | ☐ | ☐ |
+| `triw_normal` | none | Triw-12/hanamikoji_solve | none | no | ☐ | ☐ | ☐ | ☐ |
+| `claude_ai` | none | probablynotmagic/HanamikojiClaude | none | no | ☐ | ☐ | ☐ | ☐ |
+| `pyhanamikoji` | none | peter-seres/pyhanamikoji | MIT | no | ☐ | ☐ | ☐ | ☐ |
+
+Dropped, not reimplemented:
+
+1. `auto_bot`: same behaviour as `random` (uniform action type, then uniform cards); `random` covers it.
+2. `buaa_classmate`: prebuilt release of another team's bot with no source to rewrite from. Revisit only if its decisions differ from `cl0udtide_buaa` on a sample of states.
+3. `will_dqn_baseline`, `will_dqn2`, `will_dqn6`, `will_dqn_vs_rand`: four checkpoints of one network trained by the upstream author. Would need our own training run; out of scope until a core is chosen.
+4. `prologin_champion`: AGPL-3.0, incompatible with shipping in a non-AGPL app.
 
 Notes:
 
-1. The DQN bots are weights trained by the upstream author. Reimplementing them means training our own networks, not re-typing the architecture; decide per bot whether it is worth keeping.
-2. `pyhanamikoji` (MIT) may be kept with attribution instead of rewritten.
-3. `prologin_champion` is AGPL-3.0, which is incompatible with shipping it in a non-AGPL app; rewrite or drop.
+1. `pyhanamikoji` (MIT) may be kept with attribution instead of rewritten.
+2. Own bots needing no work: `random` (also the core for `will_random`), `greedy`, `value_pimc`.
 
 ## Run log
 
@@ -79,7 +76,7 @@ Notes:
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo T (tournament check) | 200 games alternating seats vs Python original: 102-98, score 0.510 +/- 0.069, 0 forfeits, within noise PASS; tuning iteration 1 sped up rollout sampling (fast 32-bit rollout LCG, count-pruned multiset enumeration), 0.430 -> 0.510 on the same seeds; context: vs greedy 170-30 (0.850 +/- 0.069), vs value_pimc 119-81 (0.595 +/- 0.069), all 0 forfeits |
 | started | 2026-12-29T03:12:00Z | buaa_montecarlo D (upstream removed) | |
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo D (upstream removed) | deleted bots/buaa_bot.py, bots/setup_buaa.sh, buaa_montecarlo rows in bots.json and UPSTREAM.md; fixed PROTOCOL.md and tests/test_buaa.py / tests/test_match.py; local ignored bots/vendor kept, persona keeps buaa_montecarlo name for web/bots/buaa-montecarlo.ts |
-| started | 2026-12-29T16:14:00Z | buaa_classmate S (behaviour spec) | |
+| finished | 2026-12-29T17:20:00Z | replan | 24 registry bots reduced to 11 cores plus parameters; `buaa_classmate` spec start dropped from scope; see "Scope: cores, not variants" |
 
 ## Blockers
 
