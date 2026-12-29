@@ -11,3 +11,5 @@ web/dist/
 test-results/
 playwright-report/
 !tournament/results/elo-season/**/results.json
+review/logs/
+tournament/results/with-value-pimc/
