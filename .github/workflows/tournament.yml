@@ -1,0 +1,71 @@
+name: Tournament
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games per pair
+        default: "2"
+        required: true
+      seed:
+        description: Base seed
+        default: "1"
+        required: true
+      jobs:
+        description: Parallel games
+        default: "4"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tournament-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  round-robin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run round-robin tournament
+        run: |
+          python3 -m tournament \
+            --games "${{ inputs.games }}" \
+            --seed "${{ inputs.seed }}" \
+            --jobs "${{ inputs.jobs }}" \
+            --timeout 5 \
+            --quiet \
+            --out tournament/results/ts-round-robin
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: ts-round-robin-${{ github.run_id }}
+          path: tournament/results/ts-round-robin
+          if-no-files-found: error
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tournament/results/ts-round-robin
+          if git diff --cached --quiet; then
+            echo "No result changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(tournament): add TypeScript bots round-robin results"
+          git push origin "HEAD:${{ github.ref_name }}"
