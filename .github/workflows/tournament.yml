@@ -52,7 +52,7 @@ jobs:
             --out tournament/results/ts-round-robin
 
       - name: Upload results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ts-round-robin-${{ github.run_id }}
           path: tournament/results/ts-round-robin
