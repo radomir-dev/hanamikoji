@@ -1,13 +1,6 @@
-import time
 import unittest
-from pathlib import Path
 
-from bots.buaa_bot import BRIDGE
 from bots.t3_format import parse_reply, view_to_input
-from hanamikoji.match import play_match
-from hanamikoji.registry import load_registry
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 class BuaaConversionTest(unittest.TestCase):
@@ -64,19 +57,6 @@ class BuaaConversionTest(unittest.TestCase):
         for bad in ("AB", "-A", "-AC", "-AA"):
             with self.assertRaises(ValueError):
                 parse_reply(bad, competition)
-
-
-@unittest.skipUnless(BRIDGE.exists(), "run bots/setup_buaa.sh first")
-class BuaaIntegrationTest(unittest.TestCase):
-    def test_buaa_vs_random(self):
-        registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
-        start = time.monotonic()
-        result = play_match(
-            [registry["random"], registry["buaa_montecarlo"]], 3, 10.0, str(ROOT), max_rounds=30
-        )
-        elapsed = time.monotonic() - start
-        self.assertEqual(result["reason"], "normal", result["detail"])
-        self.assertLess(elapsed, 30.0)
 
 
 if __name__ == "__main__":

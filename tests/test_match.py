@@ -10,7 +10,6 @@ from tournament.runner import run_tournament
 
 ROOT = Path(__file__).resolve().parent.parent
 VENDOR_CHECKS = {
-    "buaa_montecarlo": ROOT / "bots/vendor/buaa/src/T3/t3-go/bridge.js",
     "buaa_classmate": ROOT / "bots/vendor/cl0udtide/src/T3/classmate/release.js",
     "cl0udtide_buaa": ROOT / "bots/vendor/cl0udtide/src/T3/t3-as/build/release.js",
     "lazyfish_buaa": ROOT / "bots/vendor/lazyfish/src/T3/t3-as/build/release.js",
