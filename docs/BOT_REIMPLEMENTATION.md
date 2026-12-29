@@ -37,7 +37,7 @@ Tournament bridge usage: `node web/bots/tournament-cli.ts --ts-bot <module> --py
 
 | Bot | Upstream | Licence | Vendored | S | R | T | D |
 |---|---|---|---|---|---|---|---|
-| `buaa_montecarlo` | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☐ | ☐ | ☐ | ☐ |
+| `buaa_montecarlo` | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☐ | ☐ | ☐ |
 | `buaa_classmate` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
 | `cl0udtide_buaa` | Cl0udTide/BUAA-SE-Hanamikoji | none | yes | ☐ | ☐ | ☐ | ☐ |
 | `lazyfish_buaa` | lazyfish-lc/hanamikoji-pair | none | yes | ☐ | ☐ | ☐ | ☐ |
@@ -73,7 +73,7 @@ Notes:
 | finished | 2026-12-28T23:53:30Z | prerequisites: TypeScript rules engine | 18 engine tests pass against Python parity fixtures; typecheck, lint, ultracite check and build pass |
 | finished | 2026-12-29T00:52:25Z | prerequisites: bot interface and Web Worker protocol | 12 bot tests plus 18 engine tests pass; typecheck, lint, ultracite check and build pass |
 | finished | 2026-12-29T01:15:49Z | prerequisites: tournament bridge | 26 bot tests plus 18 engine tests pass; CLI plays TS bots against Python originals with alternating seats, noise gate and summary output; typecheck, lint, ultracite check and build pass |
-| started | 2026-12-29T01:20:27Z | buaa_montecarlo S (behaviour spec) | |
+| finished | 2026-12-29T01:24:52Z | buaa_montecarlo S (behaviour spec) | docs/bot-specs/buaa_montecarlo.md written from upstream behaviour; no code changes |
 
 ## Blockers
 
