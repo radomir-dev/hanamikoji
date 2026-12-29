@@ -4,7 +4,7 @@ import test from "node:test";
 import { actionsFromHand, legalChoices } from "../engine/moves.ts";
 import { Random } from "../engine/rng.ts";
 import { Game } from "../engine/rules.ts";
-import type { Action, Offer, PlayerView, Seat } from "../engine/types.ts";
+import type { Action, Offer } from "../engine/types.ts";
 import {
   actionFromCode,
   collectMoves,
@@ -17,7 +17,7 @@ import { scoreWorld } from "./buaa-montecarlo-score.ts";
 import { searchMove } from "./buaa-montecarlo-search.ts";
 import { buildState } from "./buaa-montecarlo-state.ts";
 import type { PendingOffer } from "./buaa-montecarlo-types.ts";
-import { bot } from "./buaa-montecarlo.ts";
+import { bot, createBuaaMontecarloBot } from "./buaa-montecarlo.ts";
 
 const letter = (card: number): string => "ABCDEFG"[card] ?? "";
 const letters = (cards: readonly number[]): string => cards.map(letter).join("");
@@ -44,36 +44,23 @@ const compareKeys = (left: number, right: number): number => {
   return first < second ? -1 : 1;
 };
 
-const playRandomAction = (game: Game, seat: Seat, view: PlayerView, rng: Random): void => {
-  const state = buildState(view);
-  assert.equal(state.consistent, true);
-  assert.equal(state.pending, null);
-  const codes = collectMoves(state.myHand, state.used[state.me]);
-  const expected = actionsFromHand(view.hand, view.actions_available).map(actionKey).toSorted();
-  assert.deepStrictEqual(codes.map(moveKey).toSorted(), expected);
-  const code = codes[rng.randrange(codes.length)] ?? 0;
-  game.applyAction(seat, actionFromCode(code));
-};
-
-const playRandomChoice = (game: Game, seat: Seat, view: PlayerView, rng: Random): void => {
-  const state = buildState(view);
-  assert.equal(state.consistent, true);
-  assert.notEqual(state.pending, null);
-  const choices = legalChoices(game, seat);
-  game.applyChoice(seat, choices[rng.randrange(choices.length)] ?? 0);
-};
-
 const randomStep = (game: Game, rng: Random): void => {
   const { waiting } = game;
-  if (!waiting) {
+  assert.ok(waiting);
+  const view = game.view(waiting.seat);
+  const state = buildState(view);
+  assert.equal(state.consistent, true);
+  if (waiting.kind === "action") {
+    assert.equal(state.pending, null);
+    const codes = collectMoves(state.myHand, state.used[state.me]);
+    const expected = actionsFromHand(view.hand, view.actions_available).map(actionKey).toSorted();
+    assert.deepStrictEqual(codes.map(moveKey).toSorted(), expected);
+    game.applyAction(waiting.seat, actionFromCode(codes[rng.randrange(codes.length)] ?? 0));
     return;
   }
-  const view = game.view(waiting.seat);
-  if (waiting.kind === "action") {
-    playRandomAction(game, waiting.seat, view, rng);
-  } else {
-    playRandomChoice(game, waiting.seat, view, rng);
-  }
+  assert.notEqual(state.pending, null);
+  const choices = legalChoices(game, waiting.seat);
+  game.applyChoice(waiting.seat, choices[rng.randrange(choices.length)] ?? 0);
 };
 
 await test("state reconstruction stays consistent and matches engine move sets over random play", () => {
@@ -116,6 +103,7 @@ await test("competition responses deduplicate equal groups and map sorted groups
 });
 
 const zeroRow = (): number[] => Array.from({ length: 7 }, () => 0);
+const usedRow = (): boolean[] => [true, true, true, true];
 
 const scoreWorldWith = (marks: number[], mine: number[], theirs: number[]): number =>
   scoreWorld(
@@ -123,10 +111,7 @@ const scoreWorldWith = (marks: number[], mine: number[], theirs: number[]): numb
       marks,
       hands: [zeroRow(), zeroRow()],
       regions: [mine, theirs],
-      used: [
-        [true, true, true, true],
-        [true, true, true, true],
-      ],
+      used: [usedRow(), usedRow()],
       pending: null,
       active: 0,
       needsDraw: false,
@@ -181,4 +166,31 @@ await test("the bot plays a single legal action and answers an even competition 
     ],
   });
   assert.equal(choice, 0);
+});
+
+const playBotGame = async (game: Game): Promise<void> => {
+  const { waiting } = game;
+  if (waiting) {
+    const view = game.view(waiting.seat);
+    if (waiting.kind === "action") {
+      game.applyAction(waiting.seat, await bot.chooseAction(view));
+    } else {
+      const offer = game.pending;
+      assert.ok(offer);
+      game.applyChoice(waiting.seat, await bot.respondOffer(view, offer));
+    }
+    await playBotGame(game);
+  }
+};
+
+await test("budget shrinks think time while the default bot finishes a legal game", async () => {
+  const game = new Game(3);
+  const view = game.view(game.waiting?.seat ?? 0);
+  const startFast = performance.now();
+  await createBuaaMontecarloBot({ budgetMs: 20 }).chooseAction(view);
+  const fast = performance.now() - startFast;
+  const startSlow = performance.now();
+  await createBuaaMontecarloBot({ budgetMs: 400 }).chooseAction(view);
+  assert.ok(performance.now() - startSlow > fast * 2);
+  await playBotGame(new Game(1, 2));
 });

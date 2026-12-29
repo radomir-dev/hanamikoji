@@ -10,7 +10,11 @@ import { searchMove } from "./buaa-montecarlo-search.ts";
 import { buildState } from "./buaa-montecarlo-state.ts";
 import type { Bot } from "./types.ts";
 
-const chooseNormal = (view: PlayerView): Action => {
+export interface BuaaMontecarloOptions {
+  budgetMs?: number;
+}
+
+const chooseNormal = (view: PlayerView, options: BuaaMontecarloOptions): Action => {
   const state = buildState(view);
   if (state.pending !== null) {
     throw new Error("pending offers must be answered through respondOffer");
@@ -26,10 +30,10 @@ const chooseNormal = (view: PlayerView): Action => {
   if (!state.consistent) {
     return actionFromCode(firstByKey(codes));
   }
-  return actionFromCode(searchMove(state, codes).code);
+  return actionFromCode(searchMove(state, codes, options).code);
 };
 
-const chooseResponse = (view: PlayerView, offer: Offer): number => {
+const chooseResponse = (view: PlayerView, offer: Offer, options: BuaaMontecarloOptions): number => {
   const state = buildState(view, offer);
   const { pending } = state;
   if (pending === null) {
@@ -46,12 +50,14 @@ const chooseResponse = (view: PlayerView, offer: Offer): number => {
   if (!state.consistent) {
     return responseToOfferIndex(firstByKey(codes), offer);
   }
-  return responseToOfferIndex(searchMove(state, codes).code, offer);
+  return responseToOfferIndex(searchMove(state, codes, options).code, offer);
 };
 
-export const bot: Bot = {
+export const createBuaaMontecarloBot = (options: BuaaMontecarloOptions = {}): Bot => ({
   name: "buaa_montecarlo",
   version: "1",
-  chooseAction: (state) => chooseNormal(state),
-  respondOffer: (state, offer) => chooseResponse(state, offer),
-};
+  chooseAction: (state) => chooseNormal(state, options),
+  respondOffer: (state, offer) => chooseResponse(state, offer, options),
+});
+
+export const bot: Bot = createBuaaMontecarloBot();
