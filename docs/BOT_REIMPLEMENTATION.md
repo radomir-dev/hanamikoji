@@ -20,7 +20,7 @@ Completed before any bot stage, in this order:
 | Item | Checked |
 |---|---|
 | TypeScript rules engine (`web/engine/`): rules, player views, legal moves, sampling, Python-compatible seeded PRNG and parity tests against Python fixtures | ☑ |
-| Bot interface and Web Worker protocol (`web/bots/`): action and offer types, message contract, timeout/forfeit match runner | ☐ |
+| Bot interface and Web Worker protocol (`web/bots/`): action and offer types, message contract, timeout/forfeit match runner | ☑ |
 | Tournament bridge so TypeScript bots can play 200-game matches against the Python originals | ☐ |
 
 ## Own bots (nothing to do)
@@ -69,7 +69,7 @@ Notes:
 | State | Time (UTC) | Stage | Result |
 |---|---|---|---|
 | finished | 2026-12-28T23:53:30Z | prerequisites: TypeScript rules engine | 18 engine tests pass against Python parity fixtures; typecheck, lint, ultracite check and build pass |
-| started | 2026-12-29T00:21:52Z | prerequisites: bot interface and Web Worker protocol | |
+| finished | 2026-12-29T00:52:25Z | prerequisites: bot interface and Web Worker protocol | 12 bot tests plus 18 engine tests pass; typecheck, lint, ultracite check and build pass |
 
 ## Blockers
 
