@@ -8,6 +8,7 @@ import { bot as pyhanamikoji } from "./pyhanamikoji.ts";
 import { bot as randomBot } from "./random.ts";
 import { bot as triwNormal } from "./triw-normal.ts";
 import type { Bot } from "./types.ts";
+import { bot as uctMcts } from "./uct-mcts.ts";
 import { createWillClever, createWillMax, createWillMin, createWillRandom } from "./will-heuristic.ts";
 
 type BotFactory = () => Bot;
@@ -23,6 +24,7 @@ const FACTORIES: Record<string, BotFactory> = {
   pyhanamikoji: () => pyhanamikoji,
   random: () => randomBot,
   triw_normal: () => triwNormal,
+  uct_mcts: () => uctMcts,
   will_clever: () => createWillClever(),
   will_max: () => createWillMax(),
   will_min: () => createWillMin(),

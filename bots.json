@@ -61,6 +61,13 @@
     "source": "clean-room TypeScript implementation in web/bots/triw-normal.ts"
   },
   {
+    "name": "uct_mcts",
+    "command": ["node", "web/bots/serve-bot.ts", "uct_mcts"],
+    "language": "TypeScript",
+    "timeout": 4.0,
+    "source": "own determinized UCT tree search in web/bots/uct-mcts.ts"
+  },
+  {
     "name": "will_clever",
     "command": ["node", "web/bots/serve-bot.ts", "will_clever"],
     "language": "TypeScript",

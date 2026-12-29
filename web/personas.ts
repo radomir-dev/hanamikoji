@@ -82,6 +82,7 @@ for (let n = 1; n <= 30; n += 1) {
 
 const BOTS_BY_ELO = [
   "buaa_montecarlo",
+  "uct_mcts",
   "triw_normal",
   "claude_ai",
   "greedy",
