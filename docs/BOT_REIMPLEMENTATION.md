@@ -73,6 +73,7 @@ Notes:
 | finished | 2026-12-28T23:53:30Z | prerequisites: TypeScript rules engine | 18 engine tests pass against Python parity fixtures; typecheck, lint, ultracite check and build pass |
 | finished | 2026-12-29T00:52:25Z | prerequisites: bot interface and Web Worker protocol | 12 bot tests plus 18 engine tests pass; typecheck, lint, ultracite check and build pass |
 | finished | 2026-12-29T01:15:49Z | prerequisites: tournament bridge | 26 bot tests plus 18 engine tests pass; CLI plays TS bots against Python originals with alternating seats, noise gate and summary output; typecheck, lint, ultracite check and build pass |
+| started | 2026-12-29T01:20:27Z | buaa_montecarlo S (behaviour spec) | |
 
 ## Blockers
 
