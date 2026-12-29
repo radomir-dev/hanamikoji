@@ -25,12 +25,6 @@
     "source": "clean-room TypeScript implementation in web/bots/felix-pink5.ts"
   },
   {
-    "name": "felix_robert",
-    "command": ["node", "web/bots/serve-bot.ts", "felix_robert"],
-    "language": "TypeScript",
-    "source": "clean-room TypeScript implementation in web/bots/felix-robert.ts"
-  },
-  {
     "name": "felix_smarter_keri",
     "command": ["node", "web/bots/serve-bot.ts", "felix_smarter_keri"],
     "language": "TypeScript",
@@ -41,12 +35,6 @@
     "command": ["node", "web/bots/serve-bot.ts", "greedy"],
     "language": "TypeScript",
     "source": "TypeScript implementation in web/bots/greedy.ts"
-  },
-  {
-    "name": "pyhanamikoji",
-    "command": ["node", "web/bots/serve-bot.ts", "pyhanamikoji"],
-    "language": "TypeScript",
-    "source": "clean-room TypeScript implementation in web/bots/pyhanamikoji.ts"
   },
   {
     "name": "random",
