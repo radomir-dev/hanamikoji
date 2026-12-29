@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { errorMessage, fetchBots, fetchPlaySession } from "./play-api.ts";
+import { endPlay, errorMessage, fetchBots, fetchPlaySession } from "./play-api.ts";
 import type { PlayBotOption, PlaySnapshot } from "./types.ts";
 
 export interface PlayUiState {
@@ -25,9 +25,19 @@ const INITIAL: PlayUiState = {
   formError: "",
 };
 
+const isFinished = (session: PlaySnapshot): boolean => session.phase === "game_over" || session.phase === "error";
+
 const loadData = async (): Promise<Pick<PlayUiState, "bots" | "session">> => {
   const [bots, session] = await Promise.all([fetchBots(), fetchPlaySession()]);
-  return { bots, session };
+  if (session === null || !isFinished(session)) {
+    return { bots, session };
+  }
+  try {
+    await endPlay();
+  } catch {
+    // the finished game can still be cleared locally when the server has no session
+  }
+  return { bots, session: null };
 };
 
 export const usePlayStore = () => {

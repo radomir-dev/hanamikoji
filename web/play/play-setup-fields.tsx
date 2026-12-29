@@ -91,13 +91,13 @@ const SegmentedField = ({
   onChange,
 }: {
   name: string;
-  title: string;
+  title?: string;
   options: { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
 }) => (
   <div>
-    <span className={FIELD_LABEL}>{title}</span>
+    {title === undefined ? null : <span className={FIELD_LABEL}>{title}</span>}
     <div className="inline-flex gap-[3px] rounded-[10px] border border-line bg-raised p-[3px]">
       {options.map((option) => (
         <Segment
@@ -116,7 +116,6 @@ const SegmentedField = ({
 export const ModeField = ({ mode, onChange }: { mode: PlayMode; onChange: (mode: PlayMode) => void }) => (
   <SegmentedField
     name="play-mode"
-    title="Tryb gry"
     options={[
       { value: "human", label: "Człowiek vs bot" },
       { value: "bots", label: "Bot vs bot" },

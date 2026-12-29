@@ -18,20 +18,6 @@ interface PlaySetupProps {
   onStart: () => void;
 }
 
-const SetupHeading = ({ mode }: { mode: PlayMode }) => (
-  <>
-    <p className="mb-2 block text-[11px] font-bold tracking-[0.16em] text-primary uppercase">
-      {mode === "bots" ? "Gra bot vs bot" : "Gra z botem"}
-    </p>
-    <h1 className="mb-4 font-serif text-[26px] leading-tight font-semibold sm:text-[32px]">Rozegraj partię</h1>
-    <p className="mt-0 mb-5 max-w-[70ch] text-[13px] leading-relaxed text-text-2">
-      {mode === "bots"
-        ? "Zwykła partia w Hanamikoji między dwoma botami. Ruchy wykonują się automatycznie, a po zakończeniu log zapisze się i będzie można go pobrać oraz otworzyć w Reviewerze."
-        : "Zwykła partia w Hanamikoji z ukrytymi kartami. Po zakończeniu log zapisze się automatycznie i będzie go można pobrać oraz otworzyć w Reviewerze."}
-    </p>
-  </>
-);
-
 const BotFields = (props: PlaySetupProps) => (
   <div className="flex flex-col gap-5">
     <BotField
@@ -81,7 +67,6 @@ export const PlaySetup = (props: PlaySetupProps) => {
     <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10">
       <div className="[zoom:1] lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">
         <section className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-7">
-          <SetupHeading mode={props.mode} />
           <SetupFields {...props} />
           <FormErrorLine error={props.error} />
           <Button className="w-full" disabled={blocked} onClick={props.onStart}>
