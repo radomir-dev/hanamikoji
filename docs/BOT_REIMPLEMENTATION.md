@@ -40,13 +40,10 @@ Each row is one core algorithm. Registry entries that differ only by a parameter
 | Core | Variants (parameter) | Upstream | Licence | Vendored | S | R | T | D |
 |---|---|---|---|---|---|---|---|---|
 | `buaa_montecarlo` | none | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☑ | ☑ | ☑ |
-| `cl0udtide_buaa` | none | Cl0udTide/BUAA-SE-Hanamikoji (`t3-as`) | none | yes | ☐ | ☐ | ☐ | ☐ |
-| `lazyfish_buaa` | none | lazyfish-lc/hanamikoji-pair | none | yes | ☐ | ☐ | ☐ | ☐ |
 | `will_heuristic` | `max`, `min`, `clever`, `random` (`will_max`, `will_min`, `will_clever`, `will_random`) | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
 | `felix_keri` | `smarter_react` off/on (`felix_keri`, `felix_smarter_keri`) | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
 | `felix_robert` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
 | `felix_pink5` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `east_fuzzy` | none | EastDetective/ProjectHanamikoji | none | yes (Java) | ☐ | ☐ | ☐ | ☐ |
 | `triw_normal` | none | Triw-12/hanamikoji_solve | none | no | ☐ | ☐ | ☐ | ☐ |
 | `claude_ai` | none | probablynotmagic/HanamikojiClaude | none | no | ☐ | ☐ | ☐ | ☐ |
 | `pyhanamikoji` | none | peter-seres/pyhanamikoji | MIT | no | ☐ | ☐ | ☐ | ☐ |
@@ -57,6 +54,9 @@ Dropped, not reimplemented:
 2. `buaa_classmate`: prebuilt release of another team's bot with no source to rewrite from. Revisit only if its decisions differ from `cl0udtide_buaa` on a sample of states.
 3. `will_dqn_baseline`, `will_dqn2`, `will_dqn6`, `will_dqn_vs_rand`: four checkpoints of one network trained by the upstream author. Would need our own training run; out of scope until a core is chosen.
 4. `prologin_champion`: AGPL-3.0, incompatible with shipping in a non-AGPL app.
+5. `cl0udtide_buaa`: shallow 2-ply minimax with a hand-written board evaluator; same heuristic family as bots we already own, no new behaviour.
+6. `east_fuzzy`: not real fuzzy logic, a fixed score table with threshold gates; same heuristic family as `will_heuristic`.
+7. `lazyfish_buaa`: weak (17 points in the round robin) and no distinct strategy worth keeping.
 
 Notes:
 
@@ -76,7 +76,7 @@ Notes:
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo T (tournament check) | 200 games alternating seats vs Python original: 102-98, score 0.510 +/- 0.069, 0 forfeits, within noise PASS; tuning iteration 1 sped up rollout sampling (fast 32-bit rollout LCG, count-pruned multiset enumeration), 0.430 -> 0.510 on the same seeds; context: vs greedy 170-30 (0.850 +/- 0.069), vs value_pimc 119-81 (0.595 +/- 0.069), all 0 forfeits |
 | started | 2026-12-29T03:12:00Z | buaa_montecarlo D (upstream removed) | |
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo D (upstream removed) | deleted bots/buaa_bot.py, bots/setup_buaa.sh, buaa_montecarlo rows in bots.json and UPSTREAM.md; fixed PROTOCOL.md and tests/test_buaa.py / tests/test_match.py; local ignored bots/vendor kept, persona keeps buaa_montecarlo name for web/bots/buaa-montecarlo.ts |
-| finished | 2026-12-29T17:20:00Z | replan | 24 registry bots reduced to 11 cores plus parameters; `buaa_classmate` spec start dropped from scope; see "Scope: cores, not variants" |
+| finished | 2026-12-29T17:20:00Z | replan | 24 registry bots reduced to 8 cores plus parameters; `buaa_classmate` spec start dropped from scope; see "Scope: cores, not variants" |
 
 ## Blockers
 
