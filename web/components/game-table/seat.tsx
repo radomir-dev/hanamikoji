@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { ActionTileArt } from "@/components/artwork/card-art.tsx";
 import { PersonaBadge } from "@/components/persona.tsx";
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 import { avatarPersona, personaFor } from "@/personas.ts";
 
@@ -18,10 +19,18 @@ const PILE_WIDTH: Record<PileKind, string> = {
 
 const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;
 
-const UsedActions = ({ used, starter }: { used: readonly string[]; starter: boolean }) =>
-  ACTION_ORDER.map((name) => (
-    <ActionTileArt key={name} action={name} starter={starter} used={used.includes(name)} label={ACTIONS[name].label} />
+const UsedActions = ({ used, starter }: { used: readonly string[]; starter: boolean }) => {
+  const t = useT();
+  return ACTION_ORDER.map((name) => (
+    <ActionTileArt
+      key={name}
+      action={name}
+      starter={starter}
+      used={used.includes(name)}
+      label={t(ACTIONS[name].labelKey)}
+    />
   ));
+};
 
 const Unknown = ({ count }: { count: number }) => (
   <CardStack cards={Array.from({ length: count }, () => null)} size="sm" nowrap />
@@ -74,19 +83,22 @@ const Pile = ({
   </div>
 );
 
-const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => (
-  <div className="ml-auto flex min-w-0 flex-none flex-nowrap gap-2 max-sm:ml-0 max-sm:basis-full max-sm:flex-wrap">
-    <Pile label="Sekret" count={`${pileCount(piles.secret)}/1`} kind="secret">
-      <PileBody content={piles.secret} />
-    </Pile>
-    <Pile label="Odrzucone" count={`${pileCount(piles.discards)}/2`} kind="discard">
-      <PileBody content={piles.discards} />
-    </Pile>
-    <Pile label="Ręka" count={`${pileCount(piles.hand)}`} kind="hand">
-      <PileBody content={piles.hand} />
-    </Pile>
-  </div>
-);
+const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => {
+  const t = useT();
+  return (
+    <div className="ml-auto flex min-w-0 flex-none flex-nowrap gap-2 max-sm:ml-0 max-sm:basis-full max-sm:flex-wrap">
+      <Pile label={t("game.table.secret")} count={`${pileCount(piles.secret)}/1`} kind="secret">
+        <PileBody content={piles.secret} />
+      </Pile>
+      <Pile label={t("game.table.discards")} count={`${pileCount(piles.discards)}/2`} kind="discard">
+        <PileBody content={piles.discards} />
+      </Pile>
+      <Pile label={t("game.table.hand")} count={`${pileCount(piles.hand)}`} kind="hand">
+        <PileBody content={piles.hand} />
+      </Pile>
+    </div>
+  );
+};
 
 const seatPersona = (seat: TableSeat) =>
   seat.botName === undefined ? avatarPersona(seat.avatarId ?? "") : personaFor(seat.botName);
@@ -96,29 +108,34 @@ const SeatPersona = ({ seat }: { seat: TableSeat }) => {
   return persona === undefined ? null : <PersonaBadge persona={persona} />;
 };
 
-const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
-  <div className="flex min-w-0 flex-none flex-col items-start gap-1 max-sm:basis-full">
-    <span
-      className={cn(
-        "text-[10px] font-bold tracking-[0.08em] whitespace-nowrap uppercase",
-        position === "top" ? "text-primary" : "text-text-2"
-      )}
-    >
-      {seat.name}
-    </span>
-    <SeatPersona seat={seat} />
-    <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1">
-      <div className="flex flex-nowrap items-baseline gap-x-1.5 gap-y-0.5">
-        <strong className="font-serif text-3xl leading-none">{seat.score}</strong>
-        <span className="text-[11px] text-text-2">pkt</span>
-        <em className="ml-0.5 text-[11.5px] text-text-2 not-italic">{seat.geishas} gejsze</em>
-      </div>
-      <div className="tokens flex flex-nowrap items-center justify-start gap-1.5 [--tile-w:48px] max-sm:ml-auto">
-        <UsedActions used={seat.used} starter={seat.starter} />
+const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => {
+  const t = useT();
+  return (
+    <div className="flex min-w-0 flex-none flex-col items-start gap-1 max-sm:basis-full">
+      <span
+        className={cn(
+          "text-[10px] font-bold tracking-[0.08em] whitespace-nowrap uppercase",
+          position === "top" ? "text-primary" : "text-text-2"
+        )}
+      >
+        {seat.name}
+      </span>
+      <SeatPersona seat={seat} />
+      <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1">
+        <div className="flex flex-nowrap items-baseline gap-x-1.5 gap-y-0.5">
+          <strong className="font-serif text-3xl leading-none">{seat.score}</strong>
+          <span className="text-[11px] text-text-2">{t("game.table.pts")}</span>
+          <em className="ml-0.5 text-[11.5px] text-text-2 not-italic">
+            {t("game.table.geishas", { count: seat.geishas })}
+          </em>
+        </div>
+        <div className="tokens flex flex-nowrap items-center justify-start gap-1.5 [--tile-w:48px] max-sm:ml-auto">
+          <UsedActions used={seat.used} starter={seat.starter} />
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const SeatZone = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
   <section

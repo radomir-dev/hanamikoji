@@ -3,6 +3,8 @@ import { useState } from "react";
 import { FighterCard } from "@/components/fighter-card.tsx";
 import { LevelPips, PersonaAvatar } from "@/components/persona.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 import { personaFor } from "@/personas.ts";
 
@@ -14,15 +16,22 @@ export interface PickableBot {
   games: number | null;
 }
 
-const technical = (bot: PickableBot): string[] => {
+const technical = (bot: PickableBot, t: Translate): string[] => {
   const lines = [bot.name];
   if (bot.wins !== null && bot.games !== null && bot.games > 0) {
-    lines.push(`${Math.round((bot.wins / bot.games) * 100)}% wygranych vs boty (${bot.wins}/${bot.games})`);
+    lines.push(
+      t("game.persona.winRate", {
+        percent: Math.round((bot.wins / bot.games) * 100),
+        wins: bot.wins,
+        games: bot.games,
+      })
+    );
   }
   return lines;
 };
 
 const PersonaCard = ({ bot, checked, onPick }: { bot: PickableBot; checked: boolean; onPick: () => void }) => {
+  const t = useT();
   const persona = personaFor(bot.name);
   return (
     <button
@@ -38,11 +47,11 @@ const PersonaCard = ({ bot, checked, onPick }: { bot: PickableBot; checked: bool
       {persona ? <PersonaAvatar persona={persona} className="size-14" /> : <span className="size-14 shrink-0" />}
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex items-center gap-2">
-          <strong className="truncate text-sm">{persona?.title ?? bot.name}</strong>
+          <strong className="truncate text-sm">{persona ? t(persona.titleKey) : bot.name}</strong>
           {persona ? <LevelPips level={persona.level} /> : null}
         </span>
-        {persona ? <span className="text-xs leading-snug text-text-2">{persona.bio}</span> : null}
-        <span className="truncate font-mono text-[11px] text-text-2">{technical(bot).join(" · ")}</span>
+        {persona ? <span className="text-xs leading-snug text-text-2">{t(persona.bioKey)}</span> : null}
+        <span className="truncate font-mono text-[11px] text-text-2">{technical(bot, t).join(" · ")}</span>
       </span>
     </button>
   );
@@ -102,14 +111,15 @@ const PersonaDialog = ({
 );
 
 const CurrentFighter = ({ label, bot, onOpen }: { label: string; bot: PickableBot; onOpen: () => void }) => {
+  const t = useT();
   const persona = personaFor(bot.name);
   return (
     <FighterCard
       label={label}
       persona={persona}
       fallbackTitle={bot.name}
-      bio={persona?.bio}
-      tech={technical(bot)}
+      bio={persona ? t(persona.bioKey) : undefined}
+      tech={technical(bot, t)}
       onClick={onOpen}
     />
   );

@@ -1,10 +1,13 @@
 import { GiftArt } from "@/components/artwork/card-art.tsx";
+import type { MessageKey } from "@/lib/i18n/messages-en.ts";
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 export interface CardInfo {
   value: number;
-  color: string;
-  item: string;
+  colorKey: MessageKey;
+  itemKey: MessageKey;
   flag?: string;
 }
 
@@ -12,7 +15,6 @@ export type CardSize = "sm" | "md" | "lg" | "xl" | "fill";
 
 export interface CardFaceProps {
   card: number | null | undefined;
-  cards?: readonly CardInfo[];
   size?: CardSize;
   muted?: boolean;
   className?: string;
@@ -27,55 +29,59 @@ export interface CardStackProps {
 export type ActionKey = "secret" | "trade_off" | "gift" | "competition";
 
 export interface ActionInfo {
-  label: string;
+  labelKey: MessageKey;
   needs: number;
 }
 
 export const CARD_COUNTS = [2, 2, 2, 3, 3, 4, 5];
 export const CARD_INFO: readonly CardInfo[] = [
-  { value: 2, color: "fioletowa", item: "Flet", flag: "日式篠笛" },
-  { value: 2, color: "czerwona", item: "Wachlarz", flag: "舞扇" },
-  { value: 2, color: "żółta", item: "Zwój", flag: "古書卷軸" },
-  { value: 3, color: "pomarańczowa", item: "Shamisen", flag: "三味線" },
-  { value: 3, color: "niebieska", item: "Parasol", flag: "油紙傘" },
-  { value: 4, color: "zielona", item: "Herbata", flag: "茶具" },
-  { value: 5, color: "różowa", item: "Kwiaty", flag: "櫻花髮簪" },
+  { value: 2, colorKey: "game.card.color.0", itemKey: "game.card.item.0", flag: "日式篠笛" },
+  { value: 2, colorKey: "game.card.color.1", itemKey: "game.card.item.1", flag: "舞扇" },
+  { value: 2, colorKey: "game.card.color.2", itemKey: "game.card.item.2", flag: "古書卷軸" },
+  { value: 3, colorKey: "game.card.color.3", itemKey: "game.card.item.3", flag: "三味線" },
+  { value: 3, colorKey: "game.card.color.4", itemKey: "game.card.item.4", flag: "油紙傘" },
+  { value: 4, colorKey: "game.card.color.5", itemKey: "game.card.item.5", flag: "茶具" },
+  { value: 5, colorKey: "game.card.color.6", itemKey: "game.card.item.6", flag: "櫻花髮簪" },
 ];
 export const ACTIONS: Record<ActionKey, ActionInfo> = {
-  secret: { label: "Sekret", needs: 1 },
-  trade_off: { label: "Eliminacja", needs: 2 },
-  gift: { label: "Kompromis", needs: 3 },
-  competition: { label: "Podwójny Podarunek", needs: 4 },
+  secret: { labelKey: "game.action.secret", needs: 1 },
+  trade_off: { labelKey: "game.action.trade_off", needs: 2 },
+  gift: { labelKey: "game.action.gift", needs: 3 },
+  competition: { labelKey: "game.action.competition", needs: 4 },
 };
 export const ACTION_ORDER: readonly ActionKey[] = ["secret", "trade_off", "gift", "competition"];
-export const PHASE_LABELS: Record<string, string> = {
-  setup: "Nowa runda",
-  bot_draw: "Tura bota",
-  bot_action: "Bot gotowy",
-  bot_decision: "Decyzja bota",
-  human_action: "Tura przeciwnika",
-  human_choice: "Odpowiedz na ofertę",
-  reveal_secret: "Ujawnij Sekret",
-  game_over: "Koniec gry",
-  error: "Błąd bota",
+export const PHASE_LABELS: Record<string, MessageKey> = {
+  setup: "game.phase.setup",
+  bot_draw: "game.phase.bot_draw",
+  bot_action: "game.phase.bot_action",
+  bot_decision: "game.phase.bot_decision",
+  human_action: "game.phase.human_action",
+  human_choice: "game.phase.human_choice",
+  reveal_secret: "game.phase.reveal_secret",
+  game_over: "game.phase.game_over",
+  error: "game.phase.error",
 };
 
-export const cardName = (card: number | null | undefined, cards?: readonly CardInfo[]): string => {
+export const cardName = (t: Translate, card: number | null | undefined): string => {
   if (card === null || card === undefined) {
     return "";
   }
-  const info = cards ? cards[card] : CARD_INFO[card];
+  const info = CARD_INFO[card];
   if (!info) {
     return "";
   }
-  return `${info.color} gejsza · ${info.item} · ${info.value} pkt`;
+  return t("game.card.name", {
+    color: t(info.colorKey),
+    item: t(info.itemKey),
+    value: info.value,
+  });
 };
 
-const cardInfo = (card: number | null | undefined, cards?: readonly CardInfo[]): CardInfo | null | undefined => {
+const cardInfo = (card: number | null | undefined): CardInfo | null | undefined => {
   if (card === null || card === undefined) {
     return null;
   }
-  return cards ? cards[card] : CARD_INFO[card];
+  return CARD_INFO[card];
 };
 
 const SIZE_CLASS: Record<CardSize, string> = {
@@ -89,20 +95,23 @@ const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4"
 const FACE_BASE =
   "relative inline-flex aspect-[2/3] max-w-full shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
-const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => (
-  <span
-    className={cn(
-      FACE_BASE,
-      SIZE_CLASS[size],
-      "items-center justify-center overflow-hidden border border-dashed border-line bg-raised text-text-2 shadow-none",
-      className
-    )}
-    aria-label="Karta nieznana"
-    title="Karta nieznana"
-  >
-    ?
-  </span>
-);
+const UnknownFace = ({ size, className }: { size: CardSize; className?: string }) => {
+  const t = useT();
+  return (
+    <span
+      className={cn(
+        FACE_BASE,
+        SIZE_CLASS[size],
+        "items-center justify-center overflow-hidden border border-dashed border-line bg-raised text-text-2 shadow-none",
+        className
+      )}
+      aria-label={t("game.card.unknown")}
+      title={t("game.card.unknown")}
+    >
+      ?
+    </span>
+  );
+};
 
 const MINI = ["flet", "wachlarz", "zwoj", "shamisen", "parasol", "herbata", "spinka"];
 
@@ -122,12 +131,13 @@ const FullFace = ({ classes, card, title }: { classes: string; card: number; tit
   </span>
 );
 
-export const CardFace = ({ card, cards, size = "md", muted = false, className }: CardFaceProps) => {
-  const info = cardInfo(card, cards);
+export const CardFace = ({ card, size = "md", muted = false, className }: CardFaceProps) => {
+  const t = useT();
+  const info = cardInfo(card);
   if (!info || card === null || card === undefined) {
     return <UnknownFace size={size} className={className} />;
   }
-  const title = cardName(card, cards);
+  const title = cardName(t, card);
   const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
   if (size === "sm" || size === "md") {
     return <MiniFace classes={classes} card={card} title={title} />;

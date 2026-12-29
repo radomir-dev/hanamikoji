@@ -1,3 +1,5 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+
 import { cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import { PoolCard, RemoveSlots } from "./prompt-shared.tsx";
@@ -33,11 +35,12 @@ export const SelectionBox = ({
   needs: number;
   onRemove: (index: number) => void;
 }) => {
+  const t = useT();
   if (action === "competition") {
     return (
       <div className="grid grid-cols-[repeat(2,auto)] items-start gap-2">
-        <GroupBox title="Grupa A" cards={selected.slice(0, 2)} offset={0} onRemove={onRemove} />
-        <GroupBox title="Grupa B" cards={selected.slice(2, 4)} offset={2} onRemove={onRemove} />
+        <GroupBox title={t("game.group.a")} cards={selected.slice(0, 2)} offset={0} onRemove={onRemove} />
+        <GroupBox title={t("game.group.b")} cards={selected.slice(2, 4)} offset={2} onRemove={onRemove} />
       </div>
     );
   }
@@ -56,6 +59,7 @@ interface ActionPoolProps {
 }
 
 export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolProps) => {
+  const t = useT();
   const picked = countCards(selected);
   return (
     <div className="flex flex-nowrap items-stretch gap-2 overflow-x-auto p-0.5">
@@ -68,9 +72,9 @@ export const ActionPool = ({ counts, selected, needs, onAddCard }: ActionPoolPro
           <PoolCard
             key={card}
             card={card}
-            badge={`zostało ${left}`}
+            badge={t("debugger.prompt.remaining", { count: left })}
             disabled={left <= 0 || (selected.length >= needs && needs > 1)}
-            title={`Dodaj do akcji: ${cardName(card)}`}
+            title={t("debugger.prompt.poolAdd", { card: cardName(t, card) })}
             onClick={() => {
               onAddCard(card);
             }}

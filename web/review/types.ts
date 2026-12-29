@@ -1,5 +1,3 @@
-import type { CardInfo } from "../components/cards.tsx";
-
 export type Mode = "before" | "after";
 export type Selection = string;
 export type PlayerId = string;
@@ -195,7 +193,7 @@ export interface SavedLog {
 export interface ReviewData {
   players: [Player, Player];
   hero: PlayerId;
-  cards: CardInfo[];
+  cards: { value: number; color: string; item: string }[];
   actions: ReviewActionInfo[];
   rounds: ReviewRound[];
   steps: Step[];

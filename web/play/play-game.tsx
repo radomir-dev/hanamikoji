@@ -1,8 +1,11 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { PlayActionPrompt } from "./play-action.tsx";
+import { PlayEndPrompt } from "./play-end.tsx";
 import { PlayLog } from "./play-log.tsx";
-import { PlayEndPrompt, PlayOfferPrompt, RoundEndPrompt } from "./play-prompts.tsx";
+import { PlayOfferPrompt, RoundEndPrompt } from "./play-prompts.tsx";
 import { PlayTable } from "./play-table.tsx";
 import { PlayTopbar } from "./play-topbar.tsx";
 import type { PlaySnapshot } from "./types.ts";
@@ -10,23 +13,26 @@ import type { PlaySnapshot } from "./types.ts";
 const PROMPT_CLASS =
   "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card";
 
-const busyLabel = (snapshot: PlaySnapshot): string => {
+const busyLabel = (snapshot: PlaySnapshot, t: Translate): string => {
   if (snapshot.mode !== "bots") {
-    return "Bot myśli…";
+    return t("play.busy");
   }
   const active = snapshot.active_player === 1 ? snapshot.bot.name : snapshot.opponent?.name;
-  return `${active ?? "Bot"} myśli…`;
+  return t("play.busyNamed", { name: active ?? t("common.bot") });
 };
 
-const BusyPrompt = ({ snapshot }: { snapshot: PlaySnapshot }) => (
-  <section className={cn(PROMPT_CLASS, "items-center justify-center gap-3.5 text-center text-text-2")}>
-    <span
-      className="size-[30px] animate-spin rounded-full border-[3px] border-raised border-t-primary"
-      aria-hidden="true"
-    />
-    <p className="font-serif text-lg text-foreground">{busyLabel(snapshot)}</p>
-  </section>
-);
+const BusyPrompt = ({ snapshot }: { snapshot: PlaySnapshot }) => {
+  const t = useT();
+  return (
+    <section className={cn(PROMPT_CLASS, "items-center justify-center gap-3.5 text-center text-text-2")}>
+      <span
+        className="size-[30px] animate-spin rounded-full border-[3px] border-raised border-t-primary"
+        aria-hidden="true"
+      />
+      <p className="font-serif text-lg text-foreground">{busyLabel(snapshot, t)}</p>
+    </section>
+  );
+};
 
 interface PromptHandlers {
   handleAction: (action: unknown) => void;

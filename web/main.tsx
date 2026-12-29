@@ -1,4 +1,5 @@
 import "./tailwind.css";
+import { parseAsString, useQueryState } from "nuqs";
 import { NuqsAdapter } from "nuqs/adapters/react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -8,9 +9,23 @@ import { ROUTES, normalizedPath } from "./components/routing.ts";
 import type { RoutePath } from "./components/routing.ts";
 import { usePopstate } from "./components/use-app-route.ts";
 import { resolveTheme, useTheme } from "./components/use-theme.ts";
+import { applyLocale, resolveLocale } from "./lib/i18n/locale.ts";
+import { translate } from "./lib/i18n/use-t.ts";
+
+const carriedQuery = (themeParam: string | null, langParam: string | null): string => {
+  const search = new URLSearchParams();
+  if (themeParam !== null && themeParam !== "") {
+    search.set("theme", themeParam === "dark" || themeParam === "light" ? themeParam : resolveTheme(null));
+  }
+  if (langParam !== null && langParam !== "") {
+    search.set("lang", langParam);
+  }
+  return search.toString();
+};
 
 const App = () => {
   const { themeParam, toggle } = useTheme();
+  const [langParam] = useQueryState("lang", parseAsString);
   const [pathname, setPathname] = useState<RoutePath>(normalizedPath);
 
   usePopstate(setPathname);
@@ -19,12 +34,7 @@ const App = () => {
     if (path === pathname) {
       return;
     }
-    const theme = themeParam === "dark" || themeParam === "light" ? themeParam : resolveTheme(null);
-    const search = new URLSearchParams();
-    if (themeParam !== null && themeParam !== "") {
-      search.set("theme", theme);
-    }
-    const query = search.toString();
+    const query = carriedQuery(themeParam, langParam);
     history.pushState(null, "", `${path}${query ? `?${query}` : ""}`);
     setPathname(path);
   };
@@ -41,9 +51,11 @@ const App = () => {
 };
 
 const root = document.querySelector("#root");
+const locale = resolveLocale(new URLSearchParams(location.search).get("lang"));
 if (!root) {
-  throw new Error("Brak elementu #root.");
+  throw new Error(translate(locale, "common.rootMissing"));
 }
+applyLocale(locale);
 createRoot(root).render(
   <NuqsAdapter>
     <App />

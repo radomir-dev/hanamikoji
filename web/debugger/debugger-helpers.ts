@@ -1,3 +1,5 @@
+import type { Translate } from "@/lib/i18n/use-t.ts";
+
 import { ACTIONS, ACTION_ORDER, PHASE_LABELS } from "../components/cards.tsx";
 import type { ActiveDebuggerContext, DebuggerContext } from "./debugger-context.ts";
 import type { ActionName, ActionPayload, BotOption, Card, Phase, SessionSnapshot, UiState } from "./types.ts";
@@ -97,13 +99,13 @@ export const syncPhaseSelection = (ctx: ActiveDebuggerContext) => {
   syncHumanAction(ctx);
 };
 
-export const phaseStatus = (session: SessionSnapshot, busy: boolean): string => {
+export const phaseStatus = (session: SessionSnapshot, busy: boolean, t: Translate): string => {
   const { phase } = session;
   if ((phase === "bot_draw" || phase === "bot_action") && busy) {
-    return "Bot myśli";
+    return t("common.botThinking");
   }
-  const label = PHASE_LABELS[phase];
-  return label === undefined || label === "" ? phase : label;
+  const labelKey = PHASE_LABELS[phase];
+  return labelKey === undefined ? phase : t(labelKey);
 };
 
 export const buildUi = (ctx: DebuggerContext): UiState => ({

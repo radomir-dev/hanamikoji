@@ -8,14 +8,13 @@ const FIT = `
 const PAGE = ".page{min-height:0;background:none;color:#3a2a22}";
 const TOKEN =
   ".tok{position:relative;aspect-ratio:1;container-type:inline-size}.tok .token{left:50%;top:50%;--t:tan(atan2(100cqw,1000px))}";
-const FREEZE = "*{animation:none!important}";
+const FREEZE = "*{animation:none!important;transition:none!important}";
 
 const TILE = ".tile-art{container-type:inline-size;pointer-events:none}.tile-art .tile{--k:tan(atan2(100cqw,1000px))}";
 
 type ArtKind = "card" | "page" | "token" | "tile";
 
 interface ArtOptions {
-  animated: boolean;
   kind: ArtKind;
   tile?: number;
   checked?: boolean;
@@ -40,14 +39,14 @@ const bodyMarkup = (doc: Document, options: ArtOptions): string => {
 };
 
 const parseArt = (html: string, options: ArtOptions): string => {
-  const { animated, kind } = options;
+  const { kind } = options;
   const doc = new DOMParser().parseFromString(html, "text/html");
   const css = [...doc.querySelectorAll("style")]
     .map((style) =>
       style.textContent.replaceAll(":root", ":host").replaceAll(/(?<before>^|[\s}])body\s*\{/gu, "$<before>.page{")
     )
     .join("\n");
-  return `<style>${css}${KIND_STYLE[kind]}${animated ? "" : FREEZE}</style>${bodyMarkup(doc, options)}`;
+  return `<style>${css}${KIND_STYLE[kind]}${kind === "card" ? FREEZE : ""}</style>${bodyMarkup(doc, options)}`;
 };
 
 const sources = new Map<string, Promise<string>>();
@@ -85,7 +84,7 @@ const useCssArt = (name: string, options: ArtOptions): RefObject<HTMLElement | n
     return () => {
       active = false;
     };
-  }, [name, options.animated, options.kind, options.tile]);
+  }, [name, options.kind, options.tile]);
   useEffect(() => {
     const input = host.current?.shadowRoot?.querySelector("input");
     if (input && options.checked !== undefined) {
@@ -98,7 +97,6 @@ const useCssArt = (name: string, options: ArtOptions): RefObject<HTMLElement | n
 interface CssArtProps {
   name: string;
   label: string;
-  animated?: boolean;
   tile?: number;
   checked?: boolean;
 }
@@ -109,13 +107,8 @@ interface ArtLayout {
   style?: CSSProperties;
 }
 
-const CssArt = ({ name, label, animated = false, kind, tile, checked, className, style }: CssArtProps & ArtLayout) => (
-  <section
-    ref={useCssArt(name, { animated, kind, tile, checked })}
-    aria-label={label}
-    className={className}
-    style={style}
-  />
+const CssArt = ({ name, label, kind, tile, checked, className, style }: CssArtProps & ArtLayout) => (
+  <section ref={useCssArt(name, { kind, tile, checked })} aria-label={label} className={className} style={style} />
 );
 
 export const CssArtCard = (props: CssArtProps) => (

@@ -1,6 +1,8 @@
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useEffect, useRef } from "react";
 
+import { useT } from "@/lib/i18n/use-t.ts";
+
 import { resetGame, runCommand, startGame } from "./play-actions.ts";
 import type { SetPlayState } from "./play-actions.ts";
 import { nextRound, stepPlay, submitPlayAction, submitPlayChoice } from "./play-api.ts";
@@ -165,9 +167,10 @@ const SetupScreen = ({ state, setState }: ScreenProps) => {
 };
 
 export const PlayApp = () => {
+  const t = useT();
   const { state, setState } = usePlayStore();
   if (state.loading) {
-    return <div className="px-6 py-16 text-center text-text-2">Ładowanie…</div>;
+    return <div className="px-6 py-16 text-center text-text-2">{t("common.loading")}</div>;
   }
   if (state.session !== null) {
     return <PlayScreen state={state} setState={setState} />;

@@ -1,3 +1,5 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+
 import { CONTAINER, FORM_ERROR } from "./classes.ts";
 import { ReviewBoard } from "./review-board.tsx";
 import { UploadPanel } from "./review-upload.tsx";
@@ -32,12 +34,13 @@ const UploadScreen = ({ loadError, upload }: { loadError: string; upload: Upload
 );
 
 export const ReviewerApp = () => {
+  const t = useT();
   const query = useReviewQuery();
   const log = useLogSource(query);
   const upload = useUploadLog(query, log);
 
   if (log.loading) {
-    return <div className="px-6 py-16 text-center text-text-2">Ładowanie…</div>;
+    return <div className="px-6 py-16 text-center text-text-2">{t("common.loading")}</div>;
   }
   if (!log.data) {
     return <UploadScreen loadError={log.loadError} upload={upload} />;

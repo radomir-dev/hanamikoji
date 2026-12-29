@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { CARD_COUNTS } from "../components/cards.tsx";
 import type { ApiOptions, BotOption, BotsResponse, Card, SessionResponse } from "./types.ts";
 
@@ -71,17 +73,17 @@ export const api = async <T>(
   try {
     data = await response.json();
   } catch (error) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }), { cause: error });
   }
   if (!response.ok) {
     const error = payloadError(data);
     if (error !== null && error !== "") {
       throw new Error(error);
     }
-    throw new Error(`Błąd serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.serverError", { status: response.status }));
   }
   if (!guard(data)) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
   }
   return data;
 };

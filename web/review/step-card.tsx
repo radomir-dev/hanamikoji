@@ -1,3 +1,5 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { EYEBROW, STEP_DETAIL } from "./classes.ts";
@@ -43,32 +45,37 @@ const segmentClass = (active: boolean): string =>
       : "bg-transparent enabled:hover:bg-[color-mix(in_srgb,var(--surface)_55%,transparent)]"
   );
 
-const viewOptionsFor = (data: ReviewData): ViewOption[] => [
+const viewOptionsFor = (data: ReviewData, t: Translate): ViewOption[] => [
   ...data.players.map((player) => ({ value: player.id, label: player.name })),
-  { value: OPEN_VIEW, label: "Otwarte karty" },
+  { value: OPEN_VIEW, label: t("review.stepcard.viewOpen") },
 ];
 
-const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => (
-  <div className="flex items-center gap-2 max-[620px]:flex-wrap">
-    <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">Widok</span>
-    <fieldset className={SEGMENTED} aria-label="Widok wiedzy">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          data-view={option.value}
-          className={segmentClass(selection === option.value)}
-          aria-pressed={selection === option.value}
-          onClick={() => {
-            onSelect(option.value);
-          }}
-        >
-          {option.label}
-        </button>
-      ))}
-    </fieldset>
-  </div>
-);
+const ViewToggle = ({ options, selection, onSelect }: ViewToggleProps) => {
+  const t = useT();
+  return (
+    <div className="flex items-center gap-2 max-[620px]:flex-wrap">
+      <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">
+        {t("review.stepcard.view")}
+      </span>
+      <fieldset className={SEGMENTED} aria-label={t("review.stepcard.viewAria")}>
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            data-view={option.value}
+            className={segmentClass(selection === option.value)}
+            aria-pressed={selection === option.value}
+            onClick={() => {
+              onSelect(option.value);
+            }}
+          >
+            {option.label}
+          </button>
+        ))}
+      </fieldset>
+    </div>
+  );
+};
 
 const ModeButton = ({
   active,
@@ -86,46 +93,51 @@ const ModeButton = ({
   </button>
 );
 
-const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }: ModeToggleProps) => (
-  <div className="flex items-center gap-2 max-[620px]:flex-wrap">
-    <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">
-      {stateLabel}
-    </span>
-    <div className={SEGMENTED}>
-      <ModeButton
-        active={appliedMode === "before"}
-        disabled={!hasBefore}
-        label="Przed"
-        onClick={() => {
-          onMode("before");
-        }}
-      />
-      <ModeButton
-        active={appliedMode === "after"}
-        label="Po"
-        onClick={() => {
-          onMode("after");
-        }}
-      />
+const ModeToggle = ({ stateLabel, appliedMode, hasBefore, onMode }: ModeToggleProps) => {
+  const t = useT();
+  return (
+    <div className="flex items-center gap-2 max-[620px]:flex-wrap">
+      <span className="w-[124px] text-right text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">
+        {stateLabel}
+      </span>
+      <div className={SEGMENTED}>
+        <ModeButton
+          active={appliedMode === "before"}
+          disabled={!hasBefore}
+          label={t("review.stepcard.before")}
+          onClick={() => {
+            onMode("before");
+          }}
+        />
+        <ModeButton
+          active={appliedMode === "after"}
+          label={t("review.stepcard.after")}
+          onClick={() => {
+            onMode("after");
+          }}
+        />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const StepCard = ({ review, data, onSelect, onMode }: StepCardProps) => {
-  const stateLabel = review.appliedMode === "before" ? "Stan przed krokiem" : "Stan po kroku";
+  const t = useT();
+  const stateLabel =
+    review.appliedMode === "before" ? t("review.stepcard.stateBefore") : t("review.stepcard.stateAfter");
+  const kindKey = KIND_LABELS[review.step.kind];
+  const kind = kindKey === undefined ? review.step.kind : t(kindKey);
   return (
     <section className="flex flex-wrap items-start justify-between gap-x-[22px] gap-y-3.5 rounded-2xl border border-line bg-surface px-5 py-4 shadow-card">
       <div className="min-h-[116px] min-w-0 flex-[1_1_320px]">
-        <span className={EYEBROW}>
-          Runda {review.step.round} · {KIND_LABELS[review.step.kind] || review.step.kind}
-        </span>
+        <span className={EYEBROW}>{t("review.stepcard.roundKind", { round: review.step.round, kind })}</span>
         <h1 className="mb-1.5 overflow-hidden font-serif text-[23px] leading-[1.2] font-semibold text-ellipsis whitespace-nowrap">
           {review.description.title}
         </h1>
         <p className={STEP_DETAIL}>{review.description.detail}</p>
       </div>
       <div className="flex min-h-[116px] max-w-full flex-[0_0_380px] flex-col items-end gap-2 max-[620px]:items-start">
-        <ViewToggle options={viewOptionsFor(data)} selection={review.selection} onSelect={onSelect} />
+        <ViewToggle options={viewOptionsFor(data, t)} selection={review.selection} onSelect={onSelect} />
         <ModeToggle
           stateLabel={stateLabel}
           appliedMode={review.appliedMode}

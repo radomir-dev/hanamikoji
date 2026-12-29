@@ -147,7 +147,7 @@
         border-radius: 50%;
         overflow: hidden;
         background: linear-gradient(#fff3d2, #f3cf94);
-        filter: drop-shadow(0 0 40px #fff0c599);
+        
       }
       .moon .l1 {
         filter: brightness(1.04);
@@ -178,10 +178,10 @@
         clip-path: inset(700px 0 0);
       }
       .glint {
-        animation: shimmer 5s ease-in-out infinite alternate;
+        
       }
       .late {
-        animation-delay: -5s;
+        
       }
       .moonlit {
         background: linear-gradient(#fbe9bd 700px, #f7e2b2b0 950px, #f7e2b233 1250px);
@@ -189,16 +189,6 @@
       .red {
         background: #a9def2;
         opacity: 0.4;
-      }
-      @keyframes shimmer {
-        from {
-          transform: translateX(-9px);
-          opacity: 0.25;
-        }
-        to {
-          transform: translateX(9px);
-          opacity: 0.62;
-        }
       }
       .stage .ripple {
         inset: auto;
@@ -211,45 +201,24 @@
         transform: scale(var(--k));
         display: none;
       }
-      @keyframes ripple {
-        0% {
-          transform: scale(calc(var(--k) * 0.15));
-          opacity: 0;
-        }
-        15% {
-          opacity: 0.85;
-        }
-        100% {
-          transform: scale(calc(var(--k) * 1.25));
-          opacity: 0;
-        }
-      }
       .hemring {
         background: #fbf0cf;
         transform-origin: 505px 1386px;
-        animation: hem 6s ease-in-out infinite alternate;
+        
       }
       .r1 {
         opacity: 0.85;
       }
       .r2 {
         opacity: 0.6;
-        animation-delay: -2s;
+        
       }
       .r3 {
         opacity: 0.4;
-        animation-delay: -4s;
-      }
-      @keyframes hem {
-        from {
-          transform: scale(0.985);
-        }
-        to {
-          transform: scale(1.025);
-        }
+        
       }
       .reflection {
-        filter: blur(4px);
+        
         opacity: 0.55;
         -webkit-mask: linear-gradient(#000 1390px, #0000 1500px);
         mask: linear-gradient(#000 1390px, #0000 1500px);
@@ -335,19 +304,11 @@
         margin-left: -3px;
         transform-origin: 50% 0;
         rotate: 28deg;
-        animation: dangle 3s ease-in-out var(--t) infinite alternate;
+        
         background:
           radial-gradient(circle at 50% 50%, #fff0cf 3px, #0000 3.4px) 0 0/7px 18px,
           radial-gradient(circle at 50% 50%, var(--coral) 3px, #0000 3.4px) 0 9px/7px 18px,
           linear-gradient(90deg, #0000 2.6px, #f0c05c 2.6px 4.4px, #0000 4.4px);
-      }
-      @keyframes dangle {
-        from {
-          rotate: 22deg;
-        }
-        to {
-          rotate: 32deg;
-        }
       }
       .flower i {
         inset: auto;
@@ -398,15 +359,7 @@
       /* --- parasol --- */
       .sway {
         transform-origin: 660px 860px;
-        animation: sway 7s ease-in-out infinite alternate;
-      }
-      @keyframes sway {
-        from {
-          transform: rotate(-0.5deg);
-        }
-        to {
-          transform: rotate(0.7deg);
-        }
+        
       }
       .shaft {
         left: 601px;
@@ -441,15 +394,7 @@
 
       /* --- wierzba, deszcz, pieczęć --- */
       .branch {
-        animation: willow 6s ease-in-out var(--t) infinite alternate;
-      }
-      @keyframes willow {
-        from {
-          transform: rotate(-1.4deg);
-        }
-        to {
-          transform: rotate(1.8deg);
-        }
+        
       }
       .twig {
         background: #1c3a36;
@@ -469,22 +414,6 @@
       .leaf5 {
         background: #d3c274;
       }
-      .stage .rain i {
-        inset: auto;
-        left: var(--x);
-        top: -100px;
-        width: 1.5px;
-        height: var(--l);
-        background: linear-gradient(#fff6db00, #fff6db);
-        opacity: var(--o);
-        rotate: 7deg;
-        animation: rain var(--v) linear var(--t) infinite;
-      }
-      @keyframes rain {
-        to {
-          translate: -200px 1640px;
-        }
-      }
       .seal {
         left: 55px !important;
         top: 985px !important;
@@ -493,16 +422,6 @@
       }
       .seal i {
         background: var(--seal);
-      }
-
-      /* --- faktura papieru: dwa gradienty o mikroskopijnym okresie dają szum --- */
-      .paper {
-        mix-blend-mode: soft-light;
-        opacity: 0.1;
-        background:
-          repeating-radial-gradient(#000 0 0.0001%, #fff 0 0.0002%) 50% 0/2500px 2500px,
-          repeating-conic-gradient(#000 0 0.0001%, #fff 0 0.0002%) 60% 60%/2500px 2500px;
-        background-blend-mode: difference;
       }
       /* --- ogród, weranda, glicynia, latarnia --- */
       .stage {
@@ -526,18 +445,10 @@
       }
       .blow {
         transform-origin: 50% 1180px;
-        animation: blow 5s ease-in-out infinite alternate;
+        
       }
       .b2 {
-        animation-duration: 4s;
-      }
-      @keyframes blow {
-        from {
-          transform: skewX(-1deg);
-        }
-        to {
-          transform: skewX(2deg);
-        }
+        
       }
       .wood {
         background: linear-gradient(#8a5a5e 1140px, #6b4153 1260px, #38213f 1500px);
@@ -589,15 +500,7 @@
         width: 520px;
         height: 480px;
         background: radial-gradient(#ffd58a99, #ffb86033 45%, #ffb86000 70%);
-        animation: glow 4s ease-in-out infinite alternate;
-      }
-      @keyframes glow {
-        from {
-          opacity: 0.75;
-        }
-        to {
-          opacity: 1;
-        }
+        
       }
       .fly {
         width: var(--z);
@@ -605,43 +508,7 @@
         border-radius: 50%;
         background: #fff6c0;
         box-shadow: 0 0 calc(var(--z) * 1.5) var(--z) #ffe07a88;
-        animation: fly var(--v) ease-in-out var(--t) infinite;
-      }
-      @keyframes fly {
-        0% {
-          transform: none;
-          opacity: 0;
-        }
-        20%,
-        45% {
-          opacity: 1;
-        }
-        55% {
-          opacity: 0.25;
-        }
-        70% {
-          opacity: 1;
-        }
-        100% {
-          transform: translate(var(--dx), -190px);
-          opacity: 0;
-        }
-      }
-      .stage .petal {
-        inset: auto;
-        left: var(--x);
-        top: -40px;
-        width: 26px;
-        height: 18px;
-        background: var(--wis-2);
-        clip-path: path("M1.2 5.8q8.4 13.9 21.6 4.4q-9.6-8.1-21.6-4.4z");
-        scale: var(--k);
-        animation: petal var(--v) linear var(--t) infinite;
-      }
-      @keyframes petal {
-        to {
-          transform: translate(-160px, 1580px) rotate(760deg);
-        }
+        
       }
       /* --- postać (rysowana w lewo, odbita w prawo) --- */
       .mirrored {
@@ -649,15 +516,7 @@
       }
       .breathe {
         transform-origin: 560px 1040px;
-        animation: breathe 5s ease-in-out infinite alternate;
-      }
-      @keyframes breathe {
-        from {
-          transform: none;
-        }
-        to {
-          transform: rotate(-0.7deg) scaleY(1.004);
-        }
+        
       }
       .dim > i.s,
       .dim {
@@ -702,15 +561,7 @@
         --c: #b98ae0;
       }
       .kdang {
-        animation: kd 3s ease-in-out infinite alternate;
-      }
-      @keyframes kd {
-        from {
-          transform: rotate(-4deg);
-        }
-        to {
-          transform: rotate(6deg);
-        }
+        
       }
       .seal {
         left: 60px !important;
@@ -843,18 +694,6 @@
       .kf4 {
         background: #8fae72;
       }
-      .stage .petal {
-        width: 20px;
-        height: 17px;
-        background: #ffc0d2;
-        clip-path: path("M1 9q4-10 15-6q5 4 1 9q-9 5-16-3z");
-      }
-      .stage .petal:nth-child(3n) {
-        background: #f794b4;
-      }
-      .stage .petal:nth-child(3n + 1) {
-        background: #fff0f2;
-      }
       .barkb {
         background: #4a2a30;
       }
@@ -880,16 +719,6 @@
       .seal {
         left: 770px !important;
         top: 930px !important;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          animation: none !important;
-        }
-        .stage .petal {
-          top: calc(var(--x) * 1.3);
-        }
       }
     </style>
   </head>
@@ -1802,7 +1631,7 @@
               );
             "
           ></i>
-          <div class="kdang" style="transform-origin: 352px 680px; animation-delay: 0s">
+          <div class="kdang">
             <i
               class="metal2"
               style="
@@ -1832,7 +1661,7 @@
               style="clip-path: path(&quot;M348.9 728.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z&quot;)"
             ></i>
           </div>
-          <div class="kdang" style="transform-origin: 366px 680px; animation-delay: -0.6s">
+          <div class="kdang">
             <i
               class="metal2"
               style="
@@ -1862,7 +1691,7 @@
               style="clip-path: path(&quot;M363.8 741.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z&quot;)"
             ></i>
           </div>
-          <div class="kdang" style="transform-origin: 381px 680px; animation-delay: -1.2s">
+          <div class="kdang">
             <i
               class="metal2"
               style="
@@ -2238,46 +2067,7 @@
         ></i>
       </div>
       <div class="petals">
-        <i class="petal" style="--x: 379px; --v: 10.8s; --t: -4s; --k: 0.71"></i
-        ><i class="petal" style="--x: 967px; --v: 10.3s; --t: -13.9s; --k: 0.9"></i
-        ><i class="petal" style="--x: 277px; --v: 9.3s; --t: -8.3s; --k: 1.18"></i
-        ><i class="petal" style="--x: 952px; --v: 8.3s; --t: -11.7s; --k: 0.99"></i
-        ><i class="petal" style="--x: 584px; --v: 14.3s; --t: -4.2s; --k: 1.14"></i
-        ><i class="petal" style="--x: 7px; --v: 11.8s; --t: -13s; --k: 1.02"></i
-        ><i class="petal" style="--x: 553px; --v: 10.1s; --t: -5.1s; --k: 1.12"></i
-        ><i class="petal" style="--x: 544px; --v: 11.2s; --t: -3.4s; --k: 1.12"></i
-        ><i class="petal" style="--x: 56px; --v: 9.3s; --t: -4.5s; --k: 1.1"></i
-        ><i class="petal" style="--x: 660px; --v: 12.1s; --t: -13s; --k: 1.14"></i
-        ><i class="petal" style="--x: 203px; --v: 9.1s; --t: -8.2s; --k: 0.63"></i
-        ><i class="petal" style="--x: 1044px; --v: 14.7s; --t: -5.2s; --k: 0.87"></i
-        ><i class="petal" style="--x: 726px; --v: 10s; --t: -6.8s; --k: 0.77"></i
-        ><i class="petal" style="--x: 97px; --v: 14.3s; --t: -0.7s; --k: 1.03"></i
-        ><i class="petal" style="--x: 979px; --v: 12.4s; --t: -6.9s; --k: 1.13"></i
-        ><i class="petal" style="--x: 814px; --v: 10.9s; --t: -3.6s; --k: 0.81"></i
-        ><i class="petal" style="--x: 327px; --v: 9.4s; --t: -12.1s; --k: 0.71"></i
-        ><i class="petal" style="--x: 489px; --v: 10.4s; --t: -8.5s; --k: 0.79"></i
-        ><i class="petal" style="--x: 400px; --v: 10.3s; --t: -12s; --k: 1.3"></i
-        ><i class="petal" style="--x: 1041px; --v: 14.1s; --t: -11.1s; --k: 0.77"></i
-        ><i class="petal" style="--x: 322px; --v: 12.3s; --t: -4.5s; --k: 1.29"></i
-        ><i class="petal" style="--x: 343px; --v: 11s; --t: -10.4s; --k: 1.16"></i
-        ><i class="petal" style="--x: 731px; --v: 11.6s; --t: -3s; --k: 0.66"></i
-        ><i class="petal" style="--x: 562px; --v: 10.7s; --t: -10s; --k: 1.02"></i
-        ><i class="petal" style="--x: 1053px; --v: 13.1s; --t: -0.8s; --k: 1.23"></i
-        ><i class="petal" style="--x: 64px; --v: 12.4s; --t: -3.5s; --k: 0.86"></i
-        ><i class="petal" style="--x: 106px; --v: 8.5s; --t: -13.8s; --k: 0.7"></i
-        ><i class="petal" style="--x: 713px; --v: 12.8s; --t: -1.9s; --k: 1.22"></i
-        ><i class="petal" style="--x: 289px; --v: 11.1s; --t: -3.1s; --k: 0.93"></i
-        ><i class="petal" style="--x: 773px; --v: 9.1s; --t: -11.9s; --k: 1.11"></i
-        ><i class="petal" style="--x: 144px; --v: 11.4s; --t: -0.7s; --k: 1.24"></i
-        ><i class="petal" style="--x: 179px; --v: 13.2s; --t: -10.9s; --k: 0.99"></i
-        ><i class="petal" style="--x: 52px; --v: 10s; --t: -3.9s; --k: 0.71"></i
-        ><i class="petal" style="--x: 1076px; --v: 14.4s; --t: -9s; --k: 0.69"></i
-        ><i class="petal" style="--x: 1058px; --v: 9.3s; --t: -4.5s; --k: 0.74"></i
-        ><i class="petal" style="--x: 610px; --v: 8.1s; --t: -0.7s; --k: 1.05"></i
-        ><i class="petal" style="--x: 678px; --v: 10s; --t: -12.6s; --k: 0.84"></i
-        ><i class="petal" style="--x: 1052px; --v: 8.4s; --t: -1.3s; --k: 0.64"></i
-        ><i class="petal" style="--x: 473px; --v: 10.4s; --t: -13.7s; --k: 0.63"></i
-        ><i class="petal" style="--x: 135px; --v: 13.7s; --t: -13s; --k: 0.96"></i>
+        
       </div>
       <div class="seal">
         <i
@@ -2295,7 +2085,7 @@
           "
         ></i>
       </div>
-      <div class="paper"></div>
+      
     </main>
   </body>
 </html>

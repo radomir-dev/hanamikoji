@@ -1,4 +1,5 @@
 import { ActionTileArt } from "@/components/artwork/card-art.tsx";
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { ACTIONS, ACTION_ORDER, CardFace } from "../components/cards.tsx";
@@ -19,21 +20,25 @@ interface TileProps {
   onPick: (name: ActionName) => void;
 }
 
-const Tile = ({ name, selected, disabled, starter, onPick }: TileProps) => (
-  <button
-    type="button"
-    className={tileClass(selected)}
-    disabled={disabled}
-    aria-pressed={selected}
-    aria-label={ACTIONS[name].label}
-    title={ACTIONS[name].label}
-    onClick={() => {
-      onPick(name);
-    }}
-  >
-    <ActionTileArt action={name} starter={starter} used={disabled} label={ACTIONS[name].label} />
-  </button>
-);
+const Tile = ({ name, selected, disabled, starter, onPick }: TileProps) => {
+  const t = useT();
+  const label = t(ACTIONS[name].labelKey);
+  return (
+    <button
+      type="button"
+      className={tileClass(selected)}
+      disabled={disabled}
+      aria-pressed={selected}
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        onPick(name);
+      }}
+    >
+      <ActionTileArt action={name} starter={starter} used={disabled} label={label} />
+    </button>
+  );
+};
 
 export const ActionTiles = ({
   snapshot,
@@ -58,19 +63,22 @@ export const ActionTiles = ({
   </div>
 );
 
-const SelectedSlot = ({ card, onRemove }: { card: number; onRemove: () => void }) => (
-  <button
-    type="button"
-    className="relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0 hover:border-ink-red"
-    title="Usuń kartę"
-    onClick={onRemove}
-  >
-    <CardFace card={card} size="sm" />
-    <span className="absolute -top-1.5 -right-1.5 grid size-[18px] place-items-center rounded-full bg-foreground text-xs leading-none text-surface">
-      ×
-    </span>
-  </button>
-);
+const SelectedSlot = ({ card, onRemove }: { card: number; onRemove: () => void }) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className="relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0 hover:border-ink-red"
+      title={t("play.action.removeCard")}
+      onClick={onRemove}
+    >
+      <CardFace card={card} size="sm" />
+      <span className="absolute -top-1.5 -right-1.5 grid size-[18px] place-items-center rounded-full bg-foreground text-xs leading-none text-surface">
+        ×
+      </span>
+    </button>
+  );
+};
 
 const GroupSlot = ({
   card,
@@ -125,15 +133,47 @@ export const Selection = ({
   action: ActionName;
   cards: number[];
   onRemove: (index: number) => void;
-}) =>
-  action === "competition" ? (
+}) => {
+  const t = useT();
+  return action === "competition" ? (
     <div className="flex items-start gap-3">
-      <SelectedGroup title="Grupa A" cards={cards.slice(0, 2)} slots={2} offset={0} onRemove={onRemove} />
-      <SelectedGroup title="Grupa B" cards={cards.slice(2, 4)} slots={2} offset={2} onRemove={onRemove} />
+      <SelectedGroup title={t("game.group.a")} cards={cards.slice(0, 2)} slots={2} offset={0} onRemove={onRemove} />
+      <SelectedGroup title={t("game.group.b")} cards={cards.slice(2, 4)} slots={2} offset={2} onRemove={onRemove} />
     </div>
   ) : (
     <SelectedGroup cards={cards} slots={ACTIONS[action].needs} offset={0} onRemove={onRemove} />
   );
+};
+
+const HandPick = ({
+  card,
+  index,
+  selected,
+  onToggle,
+}: {
+  card: number;
+  index: number;
+  selected: boolean;
+  onToggle: (index: number) => void;
+}) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={cn(
+        "pick-card rounded-lg p-0 transition-transform hover:-translate-y-1",
+        selected && "-translate-y-1 outline outline-[3px] outline-offset-2 outline-primary"
+      )}
+      title={t("play.action.pickCard")}
+      aria-pressed={selected}
+      onClick={() => {
+        onToggle(index);
+      }}
+    >
+      <CardFace card={card} size="lg" />
+    </button>
+  );
+};
 
 export const HandRow = ({
   hand,
@@ -146,21 +186,13 @@ export const HandRow = ({
 }) => (
   <div className="flex flex-wrap items-end gap-1.5">
     {hand.map((card, index) => (
-      <button
+      <HandPick
         key={`${index}-${card}`}
-        type="button"
-        className={cn(
-          "pick-card rounded-lg p-0 transition-transform hover:-translate-y-1",
-          selected.includes(index) && "-translate-y-1 outline outline-[3px] outline-offset-2 outline-primary"
-        )}
-        title="Wybierz kartę"
-        aria-pressed={selected.includes(index)}
-        onClick={() => {
-          onToggle(index);
-        }}
-      >
-        <CardFace card={card} size="lg" />
-      </button>
+        card={card}
+        index={index}
+        selected={selected.includes(index)}
+        onToggle={onToggle}
+      />
     ))}
   </div>
 );

@@ -1,3 +1,6 @@
+import type { MessageKey } from "@/lib/i18n/messages-en.ts";
+import { useT } from "@/lib/i18n/use-t.ts";
+
 import { CardFace } from "../components/cards.tsx";
 import type { ActionPayload, Card, HistoryEntry, LogSummaryEntry, Offer } from "./types.ts";
 
@@ -11,43 +14,52 @@ const InlineCards = ({ cards }: { cards: (Card | null)[] }) => (
   </span>
 );
 
-const SecretNode = ({ card }: { card: Card | null }) => (
-  <>
-    <strong>Sekret</strong> <CardFace card={card} size="sm" />
-  </>
-);
+const SecretNode = ({ card }: { card: Card | null }) => {
+  const t = useT();
+  return (
+    <>
+      <strong>{t("game.action.secret")}</strong> <CardFace card={card} size="sm" />
+    </>
+  );
+};
 
-const ClusterNode = ({ label, cards }: { label: string; cards: (Card | null)[] }) => (
-  <>
-    <strong>{label}</strong> <InlineCards cards={cards} />
-  </>
-);
+const ClusterNode = ({ labelKey, cards }: { labelKey: MessageKey; cards: (Card | null)[] }) => {
+  const t = useT();
+  return (
+    <>
+      <strong>{t(labelKey)}</strong> <InlineCards cards={cards} />
+    </>
+  );
+};
 
-const CompetitionNode = ({ groups }: { groups: (Card | null)[][] }) => (
-  <>
-    <strong>Podwójny Podarunek</strong>{" "}
-    {groups.map((group, index) => (
-      <span key={index} className="whitespace-nowrap">
-        {index > 0 ? " / " : null}
-        <span className="mx-0.5 inline-flex gap-[3px] align-middle">
-          {group.map((card, i) => (
-            <CardFace key={i} card={card} size="sm" />
-          ))}
+const CompetitionNode = ({ groups }: { groups: (Card | null)[][] }) => {
+  const t = useT();
+  return (
+    <>
+      <strong>{t("game.action.competition")}</strong>{" "}
+      {groups.map((group, index) => (
+        <span key={index} className="whitespace-nowrap">
+          {index > 0 ? " / " : null}
+          <span className="mx-0.5 inline-flex gap-[3px] align-middle">
+            {group.map((card, i) => (
+              <CardFace key={i} card={card} size="sm" />
+            ))}
+          </span>
         </span>
-      </span>
-    ))}
-  </>
-);
+      ))}
+    </>
+  );
+};
 
 const actionBody = (name: string | undefined, action: ActionPayload) => {
   if (name === "secret") {
     return <SecretNode card={action.card ?? null} />;
   }
   if (name === "trade_off") {
-    return <ClusterNode label="Eliminacja" cards={action.cards ?? []} />;
+    return <ClusterNode labelKey="game.action.trade_off" cards={action.cards ?? []} />;
   }
   if (name === "gift") {
-    return <ClusterNode label="Kompromis" cards={action.cards ?? []} />;
+    return <ClusterNode labelKey="game.action.gift" cards={action.cards ?? []} />;
   }
   if (name === "competition") {
     return <CompetitionNode groups={action.groups ?? []} />;
@@ -56,25 +68,32 @@ const actionBody = (name: string | undefined, action: ActionPayload) => {
 };
 
 export const ActionNode = ({ action }: { action: ActionPayload | number | null | undefined }) => {
+  const t = useT();
   if (action === null || action === undefined || typeof action !== "object") {
-    return <BadText>nieprawidłowa akcja</BadText>;
+    return <BadText>{t("debugger.log.node.badAction")}</BadText>;
   }
   return actionBody(action.action, action);
 };
 
 export const OfferChoiceNode = ({ offer, choice }: { offer?: Offer | null; choice?: number | null }) => {
+  const t = useT();
   if (offer === null || offer === undefined || typeof choice !== "number" || !Number.isInteger(choice)) {
-    return <BadText>nieprawidłowy wybór</BadText>;
+    return <BadText>{t("debugger.log.node.badChoice")}</BadText>;
   }
   if (offer.kind === "gift") {
     const card = offer.cards[choice];
-    return card === undefined ? <BadText>wybór poza zakresem</BadText> : <CardFace card={card} size="sm" />;
+    return card === undefined ? (
+      <BadText>{t("debugger.log.node.outOfRange")}</BadText>
+    ) : (
+      <CardFace card={card} size="sm" />
+    );
   }
   const group = offer.groups[choice];
-  return group === undefined ? <BadText>wybór poza zakresem</BadText> : <InlineCards cards={group} />;
+  return group === undefined ? <BadText>{t("debugger.log.node.outOfRange")}</BadText> : <InlineCards cards={group} />;
 };
 
 export const LogSummaryNode = ({ entry }: { entry: LogSummaryEntry }) => {
+  const t = useT();
   if (typeof entry.error === "string" && entry.error !== "") {
     return <BadText>{entry.error}</BadText>;
   }
@@ -84,7 +103,7 @@ export const LogSummaryNode = ({ entry }: { entry: LogSummaryEntry }) => {
   const isGift = entry.offer?.kind === "gift";
   return (
     <>
-      <strong>{isGift ? "Przyjął" : "Wybrał grupę"}</strong>{" "}
+      <strong>{isGift ? t("debugger.log.node.accepted") : t("debugger.log.node.pickedGroup")}</strong>{" "}
       <OfferChoiceNode offer={entry.offer} choice={entry.result} />
     </>
   );

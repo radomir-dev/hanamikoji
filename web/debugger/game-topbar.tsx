@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { NAV_SLOT_ID } from "@/components/app-nav.tsx";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { isActivePhase } from "./debugger-helpers.ts";
@@ -18,6 +19,7 @@ const STATUS_TONE: Partial<Record<Phase, string>> = {
 };
 
 const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => {
+  const t = useT();
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       onCancel();
@@ -27,13 +29,13 @@ const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfi
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent showCloseButton={false} aria-modal="true" className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>Porzucić trwającą partię i ustawić nową?</DialogTitle>
+          <DialogTitle>{t("common.abandonConfirm")}</DialogTitle>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={onCancel}>
-            Anuluj
+            {t("common.cancel")}
           </Button>
-          <Button onClick={onConfirm}>Nowa gra</Button>
+          <Button onClick={onConfirm}>{t("common.newGame")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -67,12 +69,19 @@ interface GameTopbarProps {
   handlers: DebuggerHandlers;
 }
 
-const RoundInfo = ({ session }: { session: SessionSnapshot }) => (
-  <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">
-    Runda {session.round} · {session.bot.name}
-    {session.bot.version ? ` v${session.bot.version}` : ""} · limit {session.timeout_s} s
-  </span>
-);
+const RoundInfo = ({ session }: { session: SessionSnapshot }) => {
+  const t = useT();
+  return (
+    <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">
+      {t("debugger.roundInfo", {
+        round: session.round,
+        bot: session.bot.name,
+        version: session.bot.version ? ` v${session.bot.version}` : "",
+        timeout: session.timeout_s,
+      })}
+    </span>
+  );
+};
 
 const StatusPill = ({ phase, status }: { phase: Phase; status: string }) => (
   <span
@@ -99,18 +108,21 @@ const TopbarSlot = ({
   busy: boolean;
   handlers: DebuggerHandlers;
   onClick: () => void;
-}) => (
-  <>
-    <RoundInfo session={session} />
-    <StatusPill phase={phase} status={status} />
-    <Button variant="outline" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
-      Cofnij
-    </Button>
-    <Button variant="outline" disabled={busy} onClick={onClick}>
-      Nowa gra
-    </Button>
-  </>
-);
+}) => {
+  const t = useT();
+  return (
+    <>
+      <RoundInfo session={session} />
+      <StatusPill phase={phase} status={status} />
+      <Button variant="outline" disabled={!session.can_undo || busy} onClick={handlers.handleUndo}>
+        {t("common.undo")}
+      </Button>
+      <Button variant="outline" disabled={busy} onClick={onClick}>
+        {t("common.newGame")}
+      </Button>
+    </>
+  );
+};
 
 export const GameTopbar = ({ session, phase, status, busy, handlers }: GameTopbarProps) => {
   const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(phase, handlers.handleNewGame);

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useT } from "@/lib/i18n/use-t.ts";
 
 import type { DebuggerContext } from "./debugger-context.ts";
 import { TableScene } from "./game-table.tsx";
@@ -10,20 +11,25 @@ import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
 import type { DebuggerActions, DebuggerHandlers, SessionSnapshot, UiState } from "./types.ts";
 import { FormError, Panel, PromptActions, SectionTitle, SetupShell } from "./ui.tsx";
 
-export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string; onNewGame: () => void }) => (
-  <SetupShell>
-    <Panel className="p-6 shadow-card sm:p-7">
-      <p className="mb-2 text-[11px] font-bold tracking-[0.16em] text-primary uppercase">Głęboki link</p>
-      <h1 className="mb-2.5 font-serif text-[26px] leading-tight font-semibold sm:text-[32px]">
-        Nie udało się odtworzyć stanu
-      </h1>
-      <FormError message={fatalError} />
-      <PromptActions>
-        <Button onClick={onNewGame}>Nowa gra</Button>
-      </PromptActions>
-    </Panel>
-  </SetupShell>
-);
+export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string; onNewGame: () => void }) => {
+  const t = useT();
+  return (
+    <SetupShell>
+      <Panel className="p-6 shadow-card sm:p-7">
+        <p className="mb-2 text-[11px] font-bold tracking-[0.16em] text-primary uppercase">
+          {t("debugger.fatal.eyebrow")}
+        </p>
+        <h1 className="mb-2.5 font-serif text-[26px] leading-tight font-semibold sm:text-[32px]">
+          {t("debugger.fatal.title")}
+        </h1>
+        <FormError message={fatalError} />
+        <PromptActions>
+          <Button onClick={onNewGame}>{t("common.newGame")}</Button>
+        </PromptActions>
+      </Panel>
+    </SetupShell>
+  );
+};
 
 export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: DebuggerActions }) => (
   <SetupShell>
@@ -92,21 +98,25 @@ const TableColumn = ({
   </main>
 );
 
-const SideColumn = ({ session }: { session: SessionSnapshot }) => (
-  <aside className="flex flex-col gap-4 pr-0.5 min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
-    <BoxPanel session={session} />
-    <HiddenPanel session={session} />
-    <Panel className="p-4">
-      <SectionTitle
-        title={`Log rundy ${session.round}`}
-        hint={`${session.first_player === 0 ? "Przeciwnik" : "Bot"} zaczyna`}
-      />
-      <div className="max-h-[340px] overflow-y-scroll overscroll-contain pr-0.5">
-        <RoundLog session={session} />
-      </div>
-    </Panel>
-  </aside>
-);
+const SideColumn = ({ session }: { session: SessionSnapshot }) => {
+  const t = useT();
+  const starter = session.first_player === 0 ? t("common.opponent") : t("common.bot");
+  return (
+    <aside className="flex flex-col gap-4 pr-0.5 min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
+      <BoxPanel session={session} />
+      <HiddenPanel session={session} />
+      <Panel className="p-4">
+        <SectionTitle
+          title={t("game.log.roundTitle", { round: session.round })}
+          hint={t("debugger.log.hintStarts", { starter })}
+        />
+        <div className="max-h-[340px] overflow-y-scroll overscroll-contain pr-0.5">
+          <RoundLog session={session} />
+        </div>
+      </Panel>
+    </aside>
+  );
+};
 
 export const GameScreen = ({
   ctx,

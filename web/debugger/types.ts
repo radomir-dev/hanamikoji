@@ -14,13 +14,6 @@ export type Phase =
   | "error";
 export type HistoryMode = "push" | "replace";
 
-export interface CardInfo {
-  value: number;
-  color: string;
-  item: string;
-  flag?: string;
-}
-
 export interface BotOption {
   name: string;
   language: string;

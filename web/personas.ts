@@ -1,75 +1,77 @@
+import type { MessageKey } from "@/lib/i18n/messages-en.ts";
+
 export interface Persona {
   id: string;
-  title: string;
-  bio: string;
+  titleKey: MessageKey;
+  bioKey: MessageKey;
   level: number;
   avatar: string;
 }
 
-const TITLES_PL: Record<string, string> = {
-  "01": "Dworzanin",
-  "02": "Szogun",
-  "03": "Książę",
-  "04": "Mistrz miecza",
-  "05": "Opat",
-  "06": "Nadworny poeta",
-  "07": "Strateg",
-  "08": "Samuraj",
-  "09": "Kapitan",
-  "10": "Łucznik",
-  "11": "Aktor kabuki",
-  "12": "Ronin",
-  "13": "Mistrz herbaty",
-  "14": "Lekarz",
-  "15": "Kupiec",
-  "16": "Flecista",
-  "17": "Malarz",
-  "18": "Mnich",
-  "19": "Wędrowiec",
-  "20": "Rybak",
-  "21": "Kowal",
-  "22": "Ogrodnik",
-  "23": "Drwal",
-  "24": "Posłaniec",
-  "25": "Uczeń",
-  "26": "Nowicjusz",
-  "27": "Tragarz",
-  "28": "Latarnik",
-  "29": "Marzyciel",
-  "30": "Przybysz",
+const TITLE_KEYS: Record<string, MessageKey> = {
+  "01": "persona.title.01",
+  "02": "persona.title.02",
+  "03": "persona.title.03",
+  "04": "persona.title.04",
+  "05": "persona.title.05",
+  "06": "persona.title.06",
+  "07": "persona.title.07",
+  "08": "persona.title.08",
+  "09": "persona.title.09",
+  "10": "persona.title.10",
+  "11": "persona.title.11",
+  "12": "persona.title.12",
+  "13": "persona.title.13",
+  "14": "persona.title.14",
+  "15": "persona.title.15",
+  "16": "persona.title.16",
+  "17": "persona.title.17",
+  "18": "persona.title.18",
+  "19": "persona.title.19",
+  "20": "persona.title.20",
+  "21": "persona.title.21",
+  "22": "persona.title.22",
+  "23": "persona.title.23",
+  "24": "persona.title.24",
+  "25": "persona.title.25",
+  "26": "persona.title.26",
+  "27": "persona.title.27",
+  "28": "persona.title.28",
+  "29": "persona.title.29",
+  "30": "persona.title.30",
 };
 
-const BIOS_PL: Record<string, string> = {
-  "01": "Gra spokojnie i nigdy nie zdradza, co ma na ręku.",
-  "02": "Przywykł wygrywać, więc rzadko widzi powód, by się śpieszyć.",
-  "03": "Wychowany w pałacu, liczy każdy ruch z dworską precyzją.",
-  "04": "Tnie jednym ruchem i tak samo wybiera karty.",
-  "05": "Cierpliwy do bólu, czeka, aż rywal sam się pomyli.",
-  "06": "Układa kolejne akcje jak wersy: wszystko ma swój sens.",
-  "07": "Planuje całą rundę, zanim zagra pierwszą kartę.",
-  "08": "Honorowy i bezpośredni, nie blefuje bez potrzeby.",
-  "09": "Dowodzi stołem pewnie, choć czasem za bardzo ryzykuje.",
-  "10": "Celuje w jedną gejszę i trzyma się jej do końca.",
-  "11": "Lubi efektowne zagrania, nawet gdy nie są najlepsze.",
-  "12": "Samotnik bez planu, ale z dobrym instynktem.",
-  "13": "Gra powoli i uważnie, jakby nalewał herbatę.",
-  "14": "Dokładnie bada sytuację, zanim zdecyduje się na ruch.",
-  "15": "Liczy zyski i straty, ale nie zawsze trafnie.",
-  "16": "Gra z wyczuciem, choć czasem fałszuje.",
-  "17": "Widzi na stole obraz, nie zawsze zgodny z zasadami.",
-  "18": "Zaleca spokój, ale bywa nieprzewidywalny.",
-  "19": "Idzie dalej, nie oglądając się na karty.",
-  "20": "Rzuca przynętę i liczy na szczęście.",
-  "21": "Gra mocno i prosto, bez subtelności.",
-  "22": "Pielęgnuje jedną gejszę, resztą się nie przejmuje.",
-  "23": "Rąbie karty tak, jak drewno: na ślepo.",
-  "24": "Śpieszy się z każdą decyzją, bo ktoś na niego czeka.",
-  "25": "Dopiero się uczy i gra tak, jak mu się wydaje.",
-  "26": "Pierwszy raz widzi te karty i nie wstydzi się pytać.",
-  "27": "Niesie cudze ciężary, a swoje karty trzyma z boku.",
-  "28": "Świeci innym, a sam gra po omacku.",
-  "29": "Gra tak, jak sobie wyobraża, że powinno być.",
-  "30": "Wpadł przypadkiem, ale został na partię.",
+const BIO_KEYS: Record<string, MessageKey> = {
+  "01": "persona.bio.01",
+  "02": "persona.bio.02",
+  "03": "persona.bio.03",
+  "04": "persona.bio.04",
+  "05": "persona.bio.05",
+  "06": "persona.bio.06",
+  "07": "persona.bio.07",
+  "08": "persona.bio.08",
+  "09": "persona.bio.09",
+  "10": "persona.bio.10",
+  "11": "persona.bio.11",
+  "12": "persona.bio.12",
+  "13": "persona.bio.13",
+  "14": "persona.bio.14",
+  "15": "persona.bio.15",
+  "16": "persona.bio.16",
+  "17": "persona.bio.17",
+  "18": "persona.bio.18",
+  "19": "persona.bio.19",
+  "20": "persona.bio.20",
+  "21": "persona.bio.21",
+  "22": "persona.bio.22",
+  "23": "persona.bio.23",
+  "24": "persona.bio.24",
+  "25": "persona.bio.25",
+  "26": "persona.bio.26",
+  "27": "persona.bio.27",
+  "28": "persona.bio.28",
+  "29": "persona.bio.29",
+  "30": "persona.bio.30",
 };
 
 const LEVELS: Record<string, number> = {};
@@ -112,10 +114,15 @@ export const avatarPersona = (id: string): Persona | undefined => {
   if (!AVATAR_IDS.includes(id)) {
     return undefined;
   }
+  const titleKey = TITLE_KEYS[id];
+  const bioKey = BIO_KEYS[id];
+  if (titleKey === undefined || bioKey === undefined) {
+    return undefined;
+  }
   return {
     id,
-    title: TITLES_PL[id] ?? id,
-    bio: BIOS_PL[id] ?? "",
+    titleKey,
+    bioKey,
     level: LEVELS[id] ?? 1,
     avatar: `${import.meta.env.BASE_URL}avatars/${id}.webp`,
   };

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/use-t.ts";
 
 import { ACTIONS, ACTION_ORDER } from "../components/cards.tsx";
 import { ActionTiles, HandRow, Selection } from "./play-action-parts.tsx";
@@ -51,16 +52,19 @@ const useActionSelection = (snapshot: PlaySnapshot) => {
   return { actionName, selected, needs, cards, handleToggle, handleRemove, handlePick, handleClear };
 };
 
-const PromptHead = ({ needs, count }: { needs: number; count: number }) => (
-  <div className="flex min-h-[26px] items-center justify-between gap-3">
-    <h2 className="font-serif text-xl leading-tight font-semibold">Twoja tura</h2>
-    {needs > 0 ? (
-      <span className="inline-flex items-center justify-center rounded-full bg-raised px-2.5 py-[3px] font-mono text-xs leading-none text-foreground">
-        {count} / {needs} kart
-      </span>
-    ) : null}
-  </div>
-);
+const PromptHead = ({ needs, count }: { needs: number; count: number }) => {
+  const t = useT();
+  return (
+    <div className="flex min-h-[26px] items-center justify-between gap-3">
+      <h2 className="font-serif text-xl leading-tight font-semibold">{t("play.action.turn")}</h2>
+      {needs > 0 ? (
+        <span className="inline-flex items-center justify-center rounded-full bg-raised px-2.5 py-[3px] font-mono text-xs leading-none text-foreground">
+          {t("play.action.count", { count, needs })}
+        </span>
+      ) : null}
+    </div>
+  );
+};
 
 const PromptActions = ({
   actionName,
@@ -74,16 +78,19 @@ const PromptActions = ({
   hasSelected: boolean;
   onClear: () => void;
   onSubmit: () => void;
-}) => (
-  <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">
-    <Button variant="outline" disabled={!hasSelected} onClick={onClear}>
-      Wyczyść
-    </Button>
-    <Button disabled={!ready} onClick={onSubmit}>
-      Wykonaj: {actionName === null ? "" : ACTIONS[actionName].label}
-    </Button>
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">
+      <Button variant="outline" disabled={!hasSelected} onClick={onClear}>
+        {t("common.clear")}
+      </Button>
+      <Button disabled={!ready} onClick={onSubmit}>
+        {t("common.execute", { action: actionName === null ? "" : t(ACTIONS[actionName].labelKey) })}
+      </Button>
+    </div>
+  );
+};
 
 interface PlayActionPromptProps {
   snapshot: PlaySnapshot;

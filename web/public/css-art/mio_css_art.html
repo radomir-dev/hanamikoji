@@ -144,7 +144,7 @@
         border-radius: 50%;
         overflow: hidden;
         background: linear-gradient(#fff3d2, #f3cf94);
-        filter: drop-shadow(0 0 40px #fff0c599);
+        
       }
       .moon .l1 {
         filter: brightness(1.04);
@@ -175,10 +175,10 @@
         clip-path: inset(700px 0 0);
       }
       .glint {
-        animation: shimmer 5s ease-in-out infinite alternate;
+        
       }
       .late {
-        animation-delay: -5s;
+        
       }
       .moonlit {
         background: linear-gradient(#fbe9bd 700px, #f7e2b2b0 950px, #f7e2b233 1250px);
@@ -186,16 +186,6 @@
       .red {
         background: #a9def2;
         opacity: 0.4;
-      }
-      @keyframes shimmer {
-        from {
-          transform: translateX(-9px);
-          opacity: 0.25;
-        }
-        to {
-          transform: translateX(9px);
-          opacity: 0.62;
-        }
       }
       .stage .ripple {
         inset: auto;
@@ -209,47 +199,26 @@
         clip-path: path(
           "M193.8 35.5A96 25.9 0 0 1 101.5 55.9L106.1 54.1A92.6 24.2 0 0 0 189.3 36.3zM187.7 36.5A91.2 23.5 0 0 1 103.8 53.5L108 51.3A87.8 21.4 0 0 0 183.1 36.9zM86.5 55.7A96 25.9 0 0 1 10.3 39.3L14.1 39.8A93.9 24.2 0 0 0 82.1 53.8zM91.5 53.4A91.2 23.5 0 0 1 13.4 37.4L17.4 37.8A88.6 21.5 0 0 0 87.3 51.3zM5.7 25.2A96 25.9 0 0 1 81.9 4.5L77.8 6.9A93.6 23.8 0 0 0 9 24.4zM9.8 26.6A91.2 23.5 0 0 1 73.6 7.5L70.5 9.6A87.7 21.6 0 0 0 14 25.8zM122.4 4.8A96 25.9 0 0 1 190.2 21.1L185.5 20.7A92.8 23.9 0 0 0 126.1 7zM120.7 7.1A91.2 23.5 0 0 1 189.2 25.1L185.5 24.3A88.5 22 0 0 0 124.3 8.9zM162.8 35.5A66 17.8 0 0 1 113.2 47.5L115.9 45.1A63.9 15.6 0 0 0 159.8 35.6zM158.2 34.8A61.2 15.4 0 0 1 116.1 44.9L118.1 42.8A58.2 13.5 0 0 0 154.4 34.8zM90.8 47.6A66 17.8 0 0 1 34.7 32.6L38.5 33A62.7 15.4 0 0 0 88.2 45.2zM87 45.1A61.2 15.4 0 0 1 39.8 32.7L42.6 33.2A59 14 0 0 0 84.6 43.5zM36.6 25.1A66 17.8 0 0 1 86.3 12.6L83.8 14.4A63.1 16.2 0 0 0 40.3 24.8zM40.7 26.2A61.2 15.4 0 0 1 86.1 15L83.9 16.5A58.5 14 0 0 0 44 25.9zM122.2 13.2A66 17.8 0 0 1 162.6 24.3L159.3 24.2A63.8 16 0 0 0 124.5 15.2zM115 15A61.2 15.4 0 0 1 157.5 24.7L153.5 24.7A58.1 13.5 0 0 0 117 17.1zM134.1 33.1A36 9.7 0 0 1 107.7 39.5L108.5 37.9A32.6 8.2 0 0 0 130.3 33zM129.9 32.1A31.2 7.3 0 0 1 105 37.2L106.1 35.1A28.9 5.2 0 0 0 127.3 31.7zM94.5 39.6A36 9.7 0 0 1 64.6 31.7L67.9 31.7A33 7.6 0 0 0 93.4 37.4zM92.7 37.1A31.2 7.3 0 0 1 69.6 31.7L72.8 31.4A28.3 5.2 0 0 0 92 35zM66.6 26.3A36 9.7 0 0 1 89.3 20.7L88.6 23.1A33 7.4 0 0 0 70.1 26.9zM70.3 27.7A31.2 7.3 0 0 1 93.8 22.8L92.9 25.1A28.8 5 0 0 0 73 28.2zM102.6 20.3A36 9.7 0 0 1 136 29.7L132.3 29.4A32.4 7.8 0 0 0 104 22.3zM104 22.7A31.2 7.3 0 0 1 131.2 29.8L127.7 29.6A27.8 5.5 0 0 0 104.9 24.6z"
         );
-        animation: ripple 7s ease-out var(--t) infinite;
-      }
-      @keyframes ripple {
-        0% {
-          transform: scale(calc(var(--k) * 0.15));
-          opacity: 0;
-        }
-        15% {
-          opacity: 0.85;
-        }
-        100% {
-          transform: scale(calc(var(--k) * 1.25));
-          opacity: 0;
-        }
+        
       }
       .hemring {
         background: #fbf0cf;
         transform-origin: 505px 1386px;
-        animation: hem 6s ease-in-out infinite alternate;
+        
       }
       .r1 {
         opacity: 0.85;
       }
       .r2 {
         opacity: 0.6;
-        animation-delay: -2s;
+        
       }
       .r3 {
         opacity: 0.4;
-        animation-delay: -4s;
-      }
-      @keyframes hem {
-        from {
-          transform: scale(0.985);
-        }
-        to {
-          transform: scale(1.025);
-        }
+        
       }
       .reflection {
-        filter: blur(4px);
+        
         opacity: 0.55;
         -webkit-mask: linear-gradient(#000 1390px, #0000 1500px);
         mask: linear-gradient(#000 1390px, #0000 1500px);
@@ -337,19 +306,11 @@
         margin-left: -3px;
         transform-origin: 50% 0;
         rotate: 28deg;
-        animation: dangle 3s ease-in-out var(--t) infinite alternate;
+        
         background:
           radial-gradient(circle at 50% 50%, #fff0cf 3px, #0000 3.4px) 0 0/7px 18px,
           radial-gradient(circle at 50% 50%, var(--coral) 3px, #0000 3.4px) 0 9px/7px 18px,
           linear-gradient(90deg, #0000 2.6px, #f0c05c 2.6px 4.4px, #0000 4.4px);
-      }
-      @keyframes dangle {
-        from {
-          rotate: 22deg;
-        }
-        to {
-          rotate: 32deg;
-        }
       }
       .flower i {
         inset: auto;
@@ -400,15 +361,7 @@
       /* --- parasol --- */
       .sway {
         transform-origin: 660px 860px;
-        animation: sway 7s ease-in-out infinite alternate;
-      }
-      @keyframes sway {
-        from {
-          transform: rotate(-0.5deg);
-        }
-        to {
-          transform: rotate(0.7deg);
-        }
+        
       }
       .shaft {
         left: 601px;
@@ -443,15 +396,7 @@
 
       /* --- wierzba, deszcz, pieczęć --- */
       .branch {
-        animation: willow 6s ease-in-out var(--t) infinite alternate;
-      }
-      @keyframes willow {
-        from {
-          transform: rotate(-1.4deg);
-        }
-        to {
-          transform: rotate(1.8deg);
-        }
+        
       }
       .twig {
         background: #1c3a36;
@@ -471,22 +416,6 @@
       .leaf5 {
         background: #d3c274;
       }
-      .stage .rain i {
-        inset: auto;
-        left: var(--x);
-        top: -100px;
-        width: 1.5px;
-        height: var(--l);
-        background: linear-gradient(#fff6db00, #fff6db);
-        opacity: var(--o);
-        rotate: 7deg;
-        animation: rain var(--v) linear var(--t) infinite;
-      }
-      @keyframes rain {
-        to {
-          translate: -200px 1640px;
-        }
-      }
       .seal {
         left: 55px !important;
         top: 985px !important;
@@ -495,26 +424,6 @@
       }
       .seal i {
         background: var(--seal);
-      }
-
-      /* --- faktura papieru: dwa gradienty o mikroskopijnym okresie dają szum --- */
-      .paper {
-        mix-blend-mode: soft-light;
-        opacity: 0.1;
-        background:
-          repeating-radial-gradient(#000 0 0.0001%, #fff 0 0.0002%) 50% 0/2500px 2500px,
-          repeating-conic-gradient(#000 0 0.0001%, #fff 0 0.0002%) 60% 60%/2500px 2500px;
-        background-blend-mode: difference;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          animation: none !important;
-        }
-        .stage .rain i {
-          top: calc(var(--x) * 1.3);
-        }
       }
     </style>
   </head>
@@ -2089,78 +1998,7 @@
           ></i>
         </div>
       </div>
-      <div class="rain">
-        <i style="--x: 814px; --l: 72px; --o: 0.49; --v: 1.03s; --t: -1.96s"></i
-        ><i style="--x: 180px; --l: 32px; --o: 0.26; --v: 1.61s; --t: -1.51s"></i
-        ><i style="--x: 409px; --l: 43px; --o: 0.44; --v: 0.92s; --t: -1.24s"></i
-        ><i style="--x: 949px; --l: 56px; --o: 0.4; --v: 1.33s; --t: -0.15s"></i
-        ><i style="--x: 604px; --l: 90px; --o: 0.26; --v: 1.35s; --t: -0.21s"></i
-        ><i style="--x: 30px; --l: 44px; --o: 0.22; --v: 1.22s; --t: -0.17s"></i
-        ><i style="--x: 655px; --l: 32px; --o: 0.49; --v: 1.55s; --t: -1.07s"></i
-        ><i style="--x: 206px; --l: 84px; --o: 0.32; --v: 1.31s; --t: -0.4s"></i
-        ><i style="--x: 930px; --l: 71px; --o: 0.47; --v: 1.33s; --t: -0.48s"></i
-        ><i style="--x: 479px; --l: 43px; --o: 0.33; --v: 1s; --t: -1.9s"></i
-        ><i style="--x: 41px; --l: 89px; --o: 0.48; --v: 1.17s; --t: -1s"></i
-        ><i style="--x: 781px; --l: 70px; --o: 0.31; --v: 0.93s; --t: -0s"></i
-        ><i style="--x: 520px; --l: 67px; --o: 0.18; --v: 1.69s; --t: -0.66s"></i
-        ><i style="--x: 7px; --l: 61px; --o: 0.27; --v: 1.52s; --t: -1.37s"></i
-        ><i style="--x: 142px; --l: 43px; --o: 0.46; --v: 1.35s; --t: -0.32s"></i
-        ><i style="--x: 658px; --l: 48px; --o: 0.32; --v: 1.5s; --t: -0.99s"></i
-        ><i style="--x: 863px; --l: 62px; --o: 0.42; --v: 1.3s; --t: -0.57s"></i
-        ><i style="--x: 415px; --l: 69px; --o: 0.41; --v: 1.7s; --t: -1.07s"></i
-        ><i style="--x: 471px; --l: 71px; --o: 0.38; --v: 1.29s; --t: -0.11s"></i
-        ><i style="--x: 1035px; --l: 40px; --o: 0.29; --v: 0.91s; --t: -0.83s"></i
-        ><i style="--x: 775px; --l: 54px; --o: 0.47; --v: 1.53s; --t: -0.15s"></i
-        ><i style="--x: 979px; --l: 74px; --o: 0.37; --v: 1.6s; --t: -0.67s"></i
-        ><i style="--x: 390px; --l: 77px; --o: 0.38; --v: 1.18s; --t: -1.03s"></i
-        ><i style="--x: 298px; --l: 71px; --o: 0.22; --v: 1.56s; --t: -1.32s"></i
-        ><i style="--x: 656px; --l: 70px; --o: 0.45; --v: 1.15s; --t: -0.72s"></i
-        ><i style="--x: 218px; --l: 44px; --o: 0.45; --v: 0.97s; --t: -1s"></i
-        ><i style="--x: 591px; --l: 53px; --o: 0.2; --v: 1.58s; --t: -1.91s"></i
-        ><i style="--x: 354px; --l: 67px; --o: 0.37; --v: 0.91s; --t: -0.7s"></i
-        ><i style="--x: 33px; --l: 60px; --o: 0.4; --v: 1.66s; --t: -0.48s"></i
-        ><i style="--x: 829px; --l: 82px; --o: 0.36; --v: 1.57s; --t: -0.27s"></i
-        ><i style="--x: 784px; --l: 37px; --o: 0.48; --v: 1.4s; --t: -1.69s"></i
-        ><i style="--x: 109px; --l: 64px; --o: 0.25; --v: 1.26s; --t: -1.84s"></i
-        ><i style="--x: 724px; --l: 32px; --o: 0.22; --v: 1.63s; --t: -0.3s"></i
-        ><i style="--x: 775px; --l: 86px; --o: 0.42; --v: 1.65s; --t: -1.74s"></i
-        ><i style="--x: 432px; --l: 30px; --o: 0.36; --v: 1.17s; --t: -1.45s"></i
-        ><i style="--x: 460px; --l: 37px; --o: 0.47; --v: 1.37s; --t: -1.92s"></i
-        ><i style="--x: 771px; --l: 48px; --o: 0.27; --v: 0.95s; --t: -1.87s"></i
-        ><i style="--x: 259px; --l: 54px; --o: 0.16; --v: 1.24s; --t: -1.61s"></i
-        ><i style="--x: 197px; --l: 55px; --o: 0.48; --v: 1.36s; --t: -1.47s"></i
-        ><i style="--x: 790px; --l: 88px; --o: 0.42; --v: 1.62s; --t: -1.17s"></i
-        ><i style="--x: 1060px; --l: 77px; --o: 0.21; --v: 0.98s; --t: -1.55s"></i
-        ><i style="--x: 50px; --l: 40px; --o: 0.19; --v: 1.67s; --t: -1.68s"></i
-        ><i style="--x: 186px; --l: 59px; --o: 0.22; --v: 1.65s; --t: -1.43s"></i
-        ><i style="--x: 897px; --l: 78px; --o: 0.21; --v: 1.26s; --t: -1.5s"></i
-        ><i style="--x: 1021px; --l: 46px; --o: 0.44; --v: 1.56s; --t: -0.13s"></i
-        ><i style="--x: 1098px; --l: 83px; --o: 0.43; --v: 1.21s; --t: -1.42s"></i
-        ><i style="--x: 721px; --l: 79px; --o: 0.36; --v: 1.46s; --t: -0.95s"></i
-        ><i style="--x: 147px; --l: 69px; --o: 0.19; --v: 1.62s; --t: -1.87s"></i
-        ><i style="--x: 967px; --l: 68px; --o: 0.37; --v: 1.2s; --t: -1.86s"></i
-        ><i style="--x: 594px; --l: 36px; --o: 0.35; --v: 1.69s; --t: -0.26s"></i
-        ><i style="--x: 97px; --l: 58px; --o: 0.17; --v: 1.05s; --t: -0.68s"></i
-        ><i style="--x: 173px; --l: 58px; --o: 0.48; --v: 1.17s; --t: -1.59s"></i
-        ><i style="--x: 255px; --l: 32px; --o: 0.32; --v: 1.15s; --t: -0.07s"></i
-        ><i style="--x: 536px; --l: 67px; --o: 0.21; --v: 1.08s; --t: -1.98s"></i
-        ><i style="--x: 1035px; --l: 44px; --o: 0.35; --v: 1.3s; --t: -1.51s"></i
-        ><i style="--x: 601px; --l: 56px; --o: 0.21; --v: 1.4s; --t: -0.58s"></i
-        ><i style="--x: 810px; --l: 81px; --o: 0.34; --v: 1.21s; --t: -1.87s"></i
-        ><i style="--x: 502px; --l: 33px; --o: 0.3; --v: 1.49s; --t: -1.12s"></i
-        ><i style="--x: 730px; --l: 42px; --o: 0.4; --v: 1.54s; --t: -0.44s"></i
-        ><i style="--x: 153px; --l: 59px; --o: 0.48; --v: 1.39s; --t: -0.15s"></i
-        ><i style="--x: 814px; --l: 36px; --o: 0.22; --v: 1.33s; --t: -0.02s"></i
-        ><i style="--x: 171px; --l: 31px; --o: 0.19; --v: 1.31s; --t: -0.24s"></i
-        ><i style="--x: 65px; --l: 79px; --o: 0.34; --v: 1.19s; --t: -0.09s"></i
-        ><i style="--x: 609px; --l: 70px; --o: 0.16; --v: 1.23s; --t: -0s"></i
-        ><i style="--x: 373px; --l: 41px; --o: 0.38; --v: 1.35s; --t: -1.65s"></i
-        ><i style="--x: 63px; --l: 30px; --o: 0.42; --v: 1.43s; --t: -1.31s"></i
-        ><i style="--x: 366px; --l: 36px; --o: 0.29; --v: 1.67s; --t: -1.74s"></i
-        ><i style="--x: 945px; --l: 42px; --o: 0.37; --v: 1.21s; --t: -0.48s"></i
-        ><i style="--x: 451px; --l: 77px; --o: 0.36; --v: 1.28s; --t: -1.45s"></i
-        ><i style="--x: 762px; --l: 43px; --o: 0.21; --v: 1.67s; --t: -0.15s"></i>
-      </div>
+      
       <div class="seal">
         <i
           style="
@@ -2177,7 +2015,7 @@
           "
         ></i>
       </div>
-      <div class="paper"></div>
+      
     </main>
   </body>
 </html>

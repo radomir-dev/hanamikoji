@@ -1,4 +1,6 @@
 import { useAvatarParam } from "@/components/use-opponent-avatar.ts";
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 
 import { TableScene } from "../components/game-table/table.tsx";
 import type { PileContent, TableSeat } from "../components/game-table/types.ts";
@@ -48,10 +50,10 @@ const spectatorPiles = (snapshot: PlaySnapshot): TableSeat["piles"] => ({
   hand: unknownPile(snapshot.hand_counts.human),
 });
 
-const bottomSeat = (snapshot: PlaySnapshot, avatarId: string): TableSeat => ({
+const bottomSeat = (snapshot: PlaySnapshot, avatarId: string, t: Translate): TableSeat => ({
   seat: 1,
   starter: snapshot.match_first_player === 0,
-  name: snapshot.mode === "bots" ? (snapshot.opponent?.name ?? "Bot") : "Ty",
+  name: snapshot.mode === "bots" ? (snapshot.opponent?.name ?? t("common.bot")) : t("common.you"),
   botName: snapshot.mode === "bots" ? snapshot.opponent?.name : undefined,
   avatarId,
   score: snapshot.score.human,
@@ -62,11 +64,12 @@ const bottomSeat = (snapshot: PlaySnapshot, avatarId: string): TableSeat => ({
 });
 
 export const PlayTable = ({ snapshot }: { snapshot: PlaySnapshot }) => {
+  const t = useT();
   const [avatar] = useAvatarParam();
   return (
     <TableScene
       top={topSeat(snapshot)}
-      bottom={bottomSeat(snapshot, avatar)}
+      bottom={bottomSeat(snapshot, avatar, t)}
       marks={snapshot.marks}
       publicTop={snapshot.public.bot}
       publicBottom={snapshot.public.human}

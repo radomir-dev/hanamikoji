@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { errorMessage, fetchLatestLog, postLog } from "./review-api.ts";
 import type { ReviewData } from "./types.ts";
 import type { ReviewQuery } from "./use-review-query.ts";
@@ -35,7 +37,7 @@ const loadLinkedLog = async (ctx: LogContext, logParam: string, heroParam: strin
       return;
     }
     ctx.setData(null);
-    ctx.setLoadError(`Nie udało się odtworzyć logu z linku: ${errorMessage(error)}`);
+    ctx.setLoadError(translateCurrent("review.load.linkedError", { error: errorMessage(error) }));
     ctx.setLoading(false);
   }
 };
@@ -58,7 +60,7 @@ const loadLatestLog = async (ctx: LogContext): Promise<void> => {
       return;
     }
     ctx.setData(null);
-    ctx.setLoadError(`Nie udało się pobrać logu: ${errorMessage(error)}`);
+    ctx.setLoadError(translateCurrent("review.load.latestError", { error: errorMessage(error) }));
     ctx.setLoading(false);
   }
 };

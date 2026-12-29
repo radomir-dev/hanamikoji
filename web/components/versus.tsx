@@ -1,21 +1,25 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
-const StarterMedallion = ({ first, onToggle }: { first: number; onToggle: () => void }) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label={first === 0 ? "Zaczyna lewa strona, kliknij aby zmienić" : "Zaczyna prawa strona, kliknij aby zmienić"}
-    className="mx-auto flex size-20 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-primary bg-surface text-primary hover:bg-raised"
-  >
-    <span className="font-serif text-xl leading-none font-bold tracking-widest">VS</span>
-    <span className="my-0.5 md:hidden">{first === 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</span>
-    <span className="my-0.5 max-md:hidden">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
-    <span className="text-[9px] font-bold tracking-[0.1em] uppercase">Zaczyna</span>
-  </button>
-);
+const StarterMedallion = ({ first, onToggle }: { first: number; onToggle: () => void }) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={first === 0 ? t("game.versus.startsLeft") : t("game.versus.startsRight")}
+      className="mx-auto flex size-20 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-primary bg-surface text-primary hover:bg-raised"
+    >
+      <span className="font-serif text-xl leading-none font-bold tracking-widest">VS</span>
+      <span className="my-0.5 md:hidden">{first === 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</span>
+      <span className="my-0.5 max-md:hidden">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
+      <span className="text-[9px] font-bold tracking-[0.1em] uppercase">{t("game.versus.starts")}</span>
+    </button>
+  );
+};
 
 const FighterBox = ({ starts, footer, children }: { starts: boolean; footer?: ReactNode; children: ReactNode }) => (
   <div

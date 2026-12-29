@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/use-t.ts";
 
 import { ACTIONS, CardFace } from "../components/cards.tsx";
 import { isActionName } from "./debugger-helpers.ts";
@@ -26,11 +27,12 @@ const actionCards = (action: ActionPayload): (Card | null)[][] => {
 };
 
 const ActionDecision = ({ action }: { action: ActionPayload }) => {
+  const t = useT();
   const name = action.action ?? null;
-  const label = isActionName(name) ? ACTIONS[name].label : name;
+  const label = isActionName(name) ? t(ACTIONS[name].labelKey) : name;
   return (
     <>
-      <h2>Bot wybrał: {label}</h2>
+      <h2>{t("debugger.prompt.botPicked", { action: label ?? "" })}</h2>
       <div className="offer-row flex flex-wrap items-stretch gap-4">
         {actionCards(action).map((cards, index) => (
           <CardRow key={index} cards={cards} />
@@ -50,12 +52,13 @@ const ChoiceDecision = ({
   decision: Extract<BotDecision, { kind: "choice" }>;
   offer: Offer | null;
 }) => {
+  const t = useT();
   const options = offer === null ? [] : offerOptions(offer);
   const picked = options[decision.choice] ?? [];
   return (
     <>
-      <h2>Bot wybrał:</h2>
-      {decision.forced ? <PromptLead>Wszystkie opcje są równoważne, więc wybór jest oczywisty.</PromptLead> : null}
+      <h2>{t("debugger.prompt.botPickedColon")}</h2>
+      {decision.forced ? <PromptLead>{t("debugger.prompt.allEquivalent")}</PromptLead> : null}
       <div className="offer-row flex flex-wrap items-stretch gap-4">
         <CardRow cards={picked} />
       </div>
@@ -64,14 +67,15 @@ const ChoiceDecision = ({
 };
 
 const AutoOfferDecision = ({ offer }: { offer: Offer | null }) => {
+  const t = useT();
   if (offer === null) {
     return null;
   }
-  const title = offer.kind === "gift" ? "Kompromis z takich samych kart" : "Podwójny Podarunek z identycznych grup";
+  const title = offer.kind === "gift" ? t("debugger.prompt.autoOfferGift") : t("debugger.prompt.autoOfferCompetition");
   return (
     <>
-      <h2>Bot wybrał {title}</h2>
-      <PromptLead>Wszystkie opcje są takie same, więc przeciwnik wybrał automatycznie.</PromptLead>
+      <h2>{t("debugger.prompt.autoPicked", { title })}</h2>
+      <PromptLead>{t("debugger.prompt.autoLead")}</PromptLead>
       <div className="offer-row flex flex-wrap items-stretch gap-4">
         {offerOptions(offer).map((cards, index) => (
           <CardRow key={index} cards={cards} />
@@ -94,6 +98,7 @@ const DecisionBody = ({ decision, offer }: { decision: BotDecision; offer: Offer
 const COUNTDOWN_SECONDS = 5;
 
 const ContinueButton = ({ onContinue }: { onContinue: () => void }) => {
+  const t = useT();
   const [left, setLeft] = useState(COUNTDOWN_SECONDS);
   useEffect(() => {
     if (left === 0) {
@@ -106,7 +111,7 @@ const ContinueButton = ({ onContinue }: { onContinue: () => void }) => {
       clearTimeout(timer);
     };
   }, [left]);
-  return <Button onClick={onContinue}>Dalej ({left})</Button>;
+  return <Button onClick={onContinue}>{t("debugger.prompt.continue", { left })}</Button>;
 };
 
 export const BotDecisionPrompt = ({ session, handlers }: PromptBodyProps) => {

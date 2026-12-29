@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import type { ReviewData, ReviewRound, SavedLog } from "./types.ts";
 
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -5,12 +7,12 @@ export const errorMessage = (error: unknown): string => (error instanceof Error 
 export const parseLog = (text: string): unknown => {
   const trimmed = text.trim();
   if (!trimmed) {
-    throw new Error("Pusta treść — wybierz plik albo wklej JSON.");
+    throw new Error(translateCurrent("review.api.emptyContent"));
   }
   try {
     return JSON.parse(trimmed);
   } catch (error) {
-    throw new Error(`Nieprawidłowy JSON: ${errorMessage(error)}`, { cause: error });
+    throw new Error(translateCurrent("review.api.invalidJson", { error: errorMessage(error) }), { cause: error });
   }
 };
 
@@ -53,17 +55,17 @@ export const postLog = async (payload: unknown): Promise<ReviewData> => {
   try {
     data = await response.json();
   } catch (error) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }), { cause: error });
   }
   if (!response.ok) {
     const message = serverError(data);
     if (message !== undefined && message !== "") {
       throw new Error(message);
     }
-    throw new Error(`Błąd serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.serverError", { status: response.status }));
   }
   if (!isReviewData(data)) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
   }
   return data;
 };
@@ -82,7 +84,7 @@ export const fetchSavedLogs = async (): Promise<SavedLog[]> => {
   }
   const data: unknown = await response.json();
   if (!isRecord(data) || !Array.isArray(data.logs) || !data.logs.every(isSavedLog)) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
   }
   return data.logs;
 };
@@ -97,7 +99,7 @@ export const fetchLatestLog = async (): Promise<ReviewData | null> => {
   }
   const data: unknown = await response.json();
   if (!isReviewData(data)) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
   }
   return data;
 };

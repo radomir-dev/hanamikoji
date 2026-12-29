@@ -1,23 +1,31 @@
+import { translateCurrent, useT } from "@/lib/i18n/use-t.ts";
+
 import { CARD_INFO, CardFace } from "../components/cards.tsx";
-import type { Card, CardInfo } from "./types.ts";
+import type { CardInfo } from "../components/cards.tsx";
+import type { Card } from "./types.ts";
 import { SlotX } from "./ui.tsx";
 
 const infoFor = (card: Card): CardInfo => {
   const info = CARD_INFO[card];
   if (!info) {
-    throw new Error(`Nieznana karta: ${card}`);
+    throw new Error(translateCurrent("debugger.card.unknown", { card }));
   }
   return info;
 };
 
 const HandSlot = ({ card, onRemove }: { card: Card; onRemove: () => void }) => {
+  const t = useT();
   const info = infoFor(card);
   return (
     <button
       type="button"
       className="relative inline-flex h-[56px] w-[44px] max-w-full items-center justify-center rounded-lg p-0 hover:ring-2 hover:ring-ink-red"
-      title="Usuń kartę z ręki bota"
-      aria-label={`Usuń: ${info.color} gejsza, ${info.item}, ${info.value} pkt`}
+      title={t("debugger.hand.removeTitle")}
+      aria-label={t("debugger.hand.removeAria", {
+        color: t(info.colorKey),
+        item: t(info.itemKey),
+        value: info.value,
+      })}
       onClick={onRemove}
     >
       <CardFace card={card} />

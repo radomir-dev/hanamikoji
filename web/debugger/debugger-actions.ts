@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { ACTIONS, CARD_COUNTS } from "../components/cards.tsx";
 import { parseCards, parseHand } from "./debugger-api.ts";
 import { newGame, runCommand, startGame } from "./debugger-commands.ts";
@@ -95,7 +97,7 @@ export const submitAction = (ctx: DebuggerContext) => {
   void runCommand(ctx, {
     name: "action",
     body: { action },
-    message: direct ? "Wykonuję akcję…" : "Bot odpowiada na ofertę…",
+    message: direct ? translateCurrent("debugger.busy.action") : translateCurrent("debugger.busy.respond"),
   });
 };
 
@@ -106,12 +108,12 @@ const clearCardSelection = (ctx: DebuggerContext) => {
 
 const pickDrawCard = (ctx: DebuggerContext, card: Card) => {
   if (ctx.session !== null && ctx.session.hands.human.includes(card)) {
-    void runCommand(ctx, { name: "draw", body: { card }, message: "Dobieram kartę…" });
+    void runCommand(ctx, { name: "draw", body: { card }, message: translateCurrent("debugger.busy.draw") });
   }
 };
 
 const pickOffer = (ctx: DebuggerContext, index: number) => {
-  void runCommand(ctx, { name: "choice", body: { choice: index }, message: "Przetwarzam ofertę…" });
+  void runCommand(ctx, { name: "choice", body: { choice: index }, message: translateCurrent("debugger.busy.offer") });
 };
 
 const buildPrimaryHandlers = (ctx: DebuggerContext) => ({
@@ -137,19 +139,24 @@ const buildPrimaryHandlers = (ctx: DebuggerContext) => ({
 
 const buildSecondaryHandlers = (ctx: DebuggerContext) => ({
   handleCalculateBot: () => {
-    void runCommand(ctx, { name: "calculate", body: {}, message: "Bot liczy ruch…" });
+    void runCommand(ctx, { name: "calculate", body: {}, message: translateCurrent("debugger.busy.calculate") });
   },
   handleConfirmBotDecision: () => {
-    void runCommand(ctx, { name: "confirm", body: {}, message: "Wykonuję decyzję bota…" });
+    void runCommand(ctx, { name: "confirm", body: {}, message: translateCurrent("debugger.busy.confirm") });
   },
   handlePickOffer: (index: number) => {
     pickOffer(ctx, index);
   },
   handleRevealCard: (card: Card) => {
-    void runCommand(ctx, { name: "reveal", body: { card }, message: "Rozliczam rundę…" });
+    void runCommand(ctx, { name: "reveal", body: { card }, message: translateCurrent("debugger.busy.reveal") });
   },
   handleUndo: () => {
-    void runCommand(ctx, { name: "undo", body: {}, message: "Cofam ostatni krok…", clearSelection: true });
+    void runCommand(ctx, {
+      name: "undo",
+      body: {},
+      message: translateCurrent("debugger.busy.undo"),
+      clearSelection: true,
+    });
   },
   handleNewGame: () => {
     void newGame(ctx);

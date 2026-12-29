@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CardFace } from "../components/cards.tsx";
@@ -34,19 +35,22 @@ export const PoolCard = ({
 const SLOT_CLASS =
   "relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0";
 
-const FilledSlot = ({ card, index, onRemove }: { card: Card; index: number; onRemove: (index: number) => void }) => (
-  <button
-    type="button"
-    className={cn(SLOT_CLASS, "hover:border-ink-red")}
-    title="Usuń kartę"
-    onClick={() => {
-      onRemove(index);
-    }}
-  >
-    <CardFace card={card} size="sm" />
-    <SlotX />
-  </button>
-);
+const FilledSlot = ({ card, index, onRemove }: { card: Card; index: number; onRemove: (index: number) => void }) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      className={cn(SLOT_CLASS, "hover:border-ink-red")}
+      title={t("play.action.removeCard")}
+      onClick={() => {
+        onRemove(index);
+      }}
+    >
+      <CardFace card={card} size="sm" />
+      <SlotX />
+    </button>
+  );
+};
 
 export const RemoveSlots = ({
   cards,

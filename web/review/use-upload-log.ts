@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { errorMessage, fetchSavedLogs, parseLog, postLog } from "./review-api.ts";
 import type { ReviewData, SavedLog } from "./types.ts";
 import type { LogSource } from "./use-log-source.ts";
@@ -70,7 +72,7 @@ const uploadPayload = async (ctx: UploadContext, payload: unknown): Promise<void
     const result = await postLog(payload);
     applyUpload(ctx.query, ctx.log, result);
     if (result.stored?.duplicate === true) {
-      ctx.setNotice("Ten log był już zapisany — otwarto istniejący wpis.");
+      ctx.setNotice(translateCurrent("review.upload.duplicate"));
     }
     ctx.setFile(null);
     ctx.setText("");

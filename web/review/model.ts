@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import type {
   Mode,
   PlayerView,
@@ -69,7 +71,7 @@ const viewProjection = (view: PlayerView, selectedSeat: number): ViewProjection 
 const viewFor = (snapshot: Snapshot, selection: Selection): PlayerView => {
   const view = snapshot.views[selection];
   if (!view) {
-    throw new Error(`Brak widoku gracza ${selection}.`);
+    throw new Error(translateCurrent("review.context.noView", { selection }));
   }
   return view;
 };

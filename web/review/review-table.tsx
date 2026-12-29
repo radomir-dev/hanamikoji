@@ -1,3 +1,6 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
+
 import { TableScene } from "../components/game-table/table.tsx";
 import type { PileContent, TableSeat } from "../components/game-table/types.ts";
 import type { Projection, ReviewData, SeatProjection } from "./types.ts";
@@ -34,13 +37,21 @@ const handPile = (own: SeatProjection): PileContent => {
 const starterSeat = (data: ReviewData): number =>
   data.players.findIndex((player) => player.id === data.rounds[0]?.first_player);
 
-const seatView = (data: ReviewData, projected: Projection, seatIndex: number, activeSeat: number): TableSeat => {
+interface SeatViewArgs {
+  data: ReviewData;
+  projected: Projection;
+  seatIndex: number;
+  activeSeat: number;
+  t: Translate;
+}
+
+const seatView = ({ data, projected, seatIndex, activeSeat, t }: SeatViewArgs): TableSeat => {
   const player = data.players[seatIndex];
   const own = projected.seat(seatIndex);
   return {
     seat: seatIndex,
     starter: seatIndex === starterSeat(data),
-    name: player ? player.name : `Gracz ${seatIndex + 1}`,
+    name: player ? player.name : t("review.table.playerFallback", { n: seatIndex + 1 }),
     botName: player?.name,
     score: projected.score[seatIndex] ?? 0,
     geishas: projected.geishas[seatIndex] ?? 0,
@@ -66,12 +77,15 @@ export const ReviewTable = ({
   heroSeat: number;
   opponentSeat: number;
   activeSeat: number;
-}) => (
-  <TableScene
-    top={seatView(data, projected, opponentSeat, activeSeat)}
-    bottom={seatView(data, projected, heroSeat, activeSeat)}
-    marks={projected.marks}
-    publicTop={projected.public[opponentSeat] ?? []}
-    publicBottom={projected.public[heroSeat] ?? []}
-  />
-);
+}) => {
+  const t = useT();
+  return (
+    <TableScene
+      top={seatView({ data, projected, seatIndex: opponentSeat, activeSeat, t })}
+      bottom={seatView({ data, projected, seatIndex: heroSeat, activeSeat, t })}
+      marks={projected.marks}
+      publicTop={projected.public[opponentSeat] ?? []}
+      publicBottom={projected.public[heroSeat] ?? []}
+    />
+  );
+};

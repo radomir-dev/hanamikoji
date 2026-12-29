@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import type { ActionName, BotsResponse, PlayBotOption, PlayResponse, PlaySnapshot } from "./types.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -90,14 +92,14 @@ const request = async <T>(path: string, guard: (data: unknown) => data is T, ini
   try {
     data = await response.json();
   } catch (error) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`, { cause: error });
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }), { cause: error });
   }
   if (!response.ok) {
     const message = payloadError(data);
-    throw new Error(message ?? `Błąd serwera (${response.status})`);
+    throw new Error(message ?? translateCurrent("common.error.serverError", { status: response.status }));
   }
   if (!guard(data)) {
-    throw new Error(`Nieprawidłowa odpowiedź serwera (${response.status})`);
+    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
   }
   return data;
 };
@@ -117,7 +119,7 @@ export const fetchPlaySession = async (): Promise<PlaySnapshot | null> => {
 
 const requiredSession = (data: PlayResponse): PlaySnapshot => {
   if (data.session === null) {
-    throw new Error("Serwer nie zwrócił stanu gry.");
+    throw new Error(translateCurrent("play.api.noSession"));
   }
   return data.session;
 };
@@ -133,7 +135,7 @@ export const stepPlay = async (): Promise<PlaySnapshot> =>
 const command = async (name: string, body: unknown): Promise<PlaySnapshot> => {
   const data = await post(`/api/play/${name}`, body, isPlayResponse);
   if (data.session === null) {
-    throw new Error("Serwer nie zwrócił stanu gry.");
+    throw new Error(translateCurrent("play.api.noSession"));
   }
   return data.session;
 };

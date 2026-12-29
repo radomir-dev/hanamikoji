@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { BotDecisionPrompt } from "./prompt-bot-decision.tsx";
@@ -12,24 +13,33 @@ import { FormError, PromptLead } from "./ui.tsx";
 const PROMPT_CLASS =
   "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card [&_h2]:font-serif [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold";
 
-const BusyPrompt = ({ text }: { text: string }) => (
-  <section className={cn(PROMPT_CLASS, "busy items-center justify-center gap-3.5 text-center text-text-2")}>
-    <span
-      className="size-[30px] animate-spin rounded-full border-[3px] border-raised border-t-primary"
-      aria-hidden="true"
-    />
-    <p className="font-serif text-lg text-foreground">{text || "Bot myśli…"}</p>
-  </section>
-);
+const BusyPrompt = ({ text }: { text: string }) => {
+  const t = useT();
+  return (
+    <section className={cn(PROMPT_CLASS, "busy items-center justify-center gap-3.5 text-center text-text-2")}>
+      <span
+        className="size-[30px] animate-spin rounded-full border-[3px] border-raised border-t-primary"
+        aria-hidden="true"
+      />
+      <p className="font-serif text-lg text-foreground">{text || t("common.botThinkingDots")}</p>
+    </section>
+  );
+};
 
-const BotThinking = () => <h2>Bot myśli…</h2>;
+const BotThinking = () => {
+  const t = useT();
+  return <h2>{t("common.botThinkingDots")}</h2>;
+};
 
-const NewRoundPrompt = () => (
-  <>
-    <h2>Nowa runda</h2>
-    <PromptLead>Wybierz rękę bota, aby kontynuować.</PromptLead>
-  </>
-);
+const NewRoundPrompt = () => {
+  const t = useT();
+  return (
+    <>
+      <h2>{t("debugger.prompt.newRoundTitle")}</h2>
+      <PromptLead>{t("debugger.prompt.newRoundLead")}</PromptLead>
+    </>
+  );
+};
 
 interface PhaseView {
   extraClass: string;

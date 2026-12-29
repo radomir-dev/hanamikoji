@@ -1,3 +1,4 @@
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CONTAINER, PANEL } from "./classes.ts";
@@ -20,7 +21,7 @@ const decisionFor = (data: ReviewData, stepIndex: number): Decision | undefined 
 
 const ReviewInsights = ({ review, data }: { review: ReviewContext; data: ReviewData }) => (
   <>
-    <Evaluation decision={decisionFor(data, review.step.index)} data={data} />
+    <Evaluation decision={decisionFor(data, review.step.index)} />
     {review.selection === OPEN_VIEW ? null : (
       <Knowledge projected={review.projected} selection={review.selection} data={data} names={review.names} />
     )}
@@ -49,23 +50,26 @@ const ReviewMain = ({ review, data, query }: { review: ReviewContext; data: Revi
         activeSeat={review.activeSeat}
       />
       <div className="min-h-[72px]">
-        <PendingOffer pending={review.projected.pending} data={data} names={review.names} choice={choice} />
+        <PendingOffer pending={review.projected.pending} names={review.names} choice={choice} />
       </div>
       <ReviewInsights review={review} data={data} />
     </main>
   );
 };
 
-const SidePanel = ({ review, data }: { review: ReviewContext; data: ReviewData }) => (
-  <aside className="flex flex-col gap-4 pr-0.5 max-[1120px]:static max-[1120px]:max-h-none max-[1120px]:overflow-visible min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
-    <section className={cn(PANEL, "px-4 py-[15px]")}>
-      <div className="mb-3 flex items-center justify-between gap-2.5">
-        <h2 className="font-serif text-lg font-semibold">Kroki</h2>
-      </div>
-      <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
-    </section>
-  </aside>
-);
+const SidePanel = ({ review, data }: { review: ReviewContext; data: ReviewData }) => {
+  const t = useT();
+  return (
+    <aside className="flex flex-col gap-4 pr-0.5 max-[1120px]:static max-[1120px]:max-h-none max-[1120px]:overflow-visible min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
+      <section className={cn(PANEL, "px-4 py-[15px]")}>
+        <div className="mb-3 flex items-center justify-between gap-2.5">
+          <h2 className="font-serif text-lg font-semibold">{t("review.steps.title")}</h2>
+        </div>
+        <StepList data={data} names={review.names} index={review.index} onStep={review.handleGo} />
+      </section>
+    </aside>
+  );
+};
 
 export const ReviewBoard = ({ data, query, upload }: { data: ReviewData; query: ReviewQuery; upload: UploadLog }) => {
   const review = useReviewContext(data, query);

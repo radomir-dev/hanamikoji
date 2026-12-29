@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { api, errorMessage, isSessionResponse } from "./debugger-api.ts";
 import type { CommandOptions, DebuggerContext } from "./debugger-context.ts";
 import type { HistoryMode, SessionResponse, SessionSnapshot } from "./types.ts";
@@ -70,11 +72,13 @@ export const startGame = async (ctx: DebuggerContext) => {
     return;
   }
   if (setupHand.length !== 6 || !effectiveBot) {
-    ctx.setFormError("Wybierz bota i dokładnie 6 kart.");
+    ctx.setFormError(translateCurrent("debugger.setup.errorPick"));
     return;
   }
   ctx.setBusy(true);
-  ctx.setBusyText(session ? "Zaczynam rundę…" : "Uruchamiam bota…");
+  ctx.setBusyText(
+    session ? translateCurrent("debugger.setup.startingRound") : translateCurrent("debugger.setup.startingBot")
+  );
   ctx.setFormError("");
   await runStart(ctx, session);
 };

@@ -1,5 +1,7 @@
 import { ActionTileArt } from "@/components/artwork/card-art.tsx";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { ACTIONS, ACTION_ORDER } from "../components/cards.tsx";
@@ -20,31 +22,37 @@ interface ActionTileData {
 
 const isHidden = (actionName: ActionName) => actionName === "secret" || actionName === "trade_off";
 
-const NoActionsLeft = () => (
-  <>
-    <h2>Tura przeciwnika</h2>
-    <PromptLead>Wszystkie akcje w tej rundzie są już użyte.</PromptLead>
-  </>
-);
+const NoActionsLeft = () => {
+  const t = useT();
+  return (
+    <>
+      <h2>{t("debugger.prompt.turnTitle")}</h2>
+      <PromptLead>{t("debugger.prompt.noActionsLead")}</PromptLead>
+    </>
+  );
+};
 
-const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: number }) => (
-  <div className="flex min-h-[26px] items-center justify-between gap-3">
-    <h2>Tura przeciwnika</h2>
-    {needs > 0 ? (
-      <span className="rounded-full bg-raised px-2.5 py-0.5 font-mono text-xs text-foreground">
-        {selectedCount} / {needs} kart
-      </span>
-    ) : null}
-  </div>
-);
+const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: number }) => {
+  const t = useT();
+  return (
+    <div className="flex min-h-[26px] items-center justify-between gap-3">
+      <h2>{t("debugger.prompt.turnTitle")}</h2>
+      {needs > 0 ? (
+        <span className="rounded-full bg-raised px-2.5 py-0.5 font-mono text-xs text-foreground">
+          {t("debugger.prompt.count", { selected: selectedCount, needs })}
+        </span>
+      ) : null}
+    </div>
+  );
+};
 
-const actionTiles = (session: SessionSnapshot, actionName: ActionName | null): ActionTileData[] => {
+const actionTiles = (session: SessionSnapshot, actionName: ActionName | null, t: Translate): ActionTileData[] => {
   const used = new Set(session.used.human);
   const starter = session.match_first_player === 0;
   return ACTION_ORDER.filter(isActionName).map((name, index) => ({
     name,
     index,
-    label: ACTIONS[name].label,
+    label: t(ACTIONS[name].labelKey),
     disabled: used.has(name) || !session.available_actions.includes(name),
     selected: name === actionName,
     starter,
@@ -79,13 +87,16 @@ const ActionTabs = ({
   session: SessionSnapshot;
   actionName: ActionName | null;
   onPickAction: (name: ActionName) => void;
-}) => (
-  <div className="action-tabs flex flex-wrap gap-2.5">
-    {actionTiles(session, actionName).map((tile) => (
-      <ActionTile key={tile.name} tile={tile} onPick={onPickAction} />
-    ))}
-  </div>
-);
+}) => {
+  const t = useT();
+  return (
+    <div className="action-tabs flex flex-wrap gap-2.5">
+      {actionTiles(session, actionName, t).map((tile) => (
+        <ActionTile key={tile.name} tile={tile} onPick={onPickAction} />
+      ))}
+    </div>
+  );
+};
 
 const ActionButtons = ({
   actionName,
@@ -97,16 +108,19 @@ const ActionButtons = ({
   ready: boolean;
   selectedCount: number;
   handlers: DebuggerHandlers;
-}) => (
-  <PromptActions>
-    <Button variant="outline" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
-      Wyczyść
-    </Button>
-    <Button disabled={!ready} onClick={handlers.handleSubmitAction}>
-      Wykonaj: {ACTIONS[actionName].label}
-    </Button>
-  </PromptActions>
-);
+}) => {
+  const t = useT();
+  return (
+    <PromptActions>
+      <Button variant="outline" disabled={!selectedCount} onClick={handlers.handleClearSelection}>
+        {t("common.clear")}
+      </Button>
+      <Button disabled={!ready} onClick={handlers.handleSubmitAction}>
+        {t("common.execute", { action: t(ACTIONS[actionName].labelKey) })}
+      </Button>
+    </PromptActions>
+  );
+};
 
 const ActionBody = ({ session, ui, handlers, actionName }: PromptProps & { actionName: ActionName }) => {
   const selected = ui.selectedCards;

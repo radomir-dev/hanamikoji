@@ -1,5 +1,6 @@
 import { PersonaPicker } from "@/components/persona-picker.tsx";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/lib/i18n/use-t.ts";
 
 import type { PlayBotOption, PlayMode } from "./types.ts";
 
@@ -77,16 +78,19 @@ const SegmentedField = ({
   </div>
 );
 
-export const ModeField = ({ mode, onChange }: { mode: PlayMode; onChange: (mode: PlayMode) => void }) => (
-  <SegmentedField
-    name="play-mode"
-    options={[
-      { value: "human", label: "Człowiek vs bot" },
-      { value: "bots", label: "Bot vs bot" },
-    ]}
-    value={mode}
-    onChange={(value) => {
-      onChange(value === "bots" ? "bots" : "human");
-    }}
-  />
-);
+export const ModeField = ({ mode, onChange }: { mode: PlayMode; onChange: (mode: PlayMode) => void }) => {
+  const t = useT();
+  return (
+    <SegmentedField
+      name="play-mode"
+      options={[
+        { value: "human", label: t("play.setup.mode.human") },
+        { value: "bots", label: t("play.setup.mode.bots") },
+      ]}
+      value={mode}
+      onChange={(value) => {
+        onChange(value === "bots" ? "bots" : "human");
+      }}
+    />
+  );
+};

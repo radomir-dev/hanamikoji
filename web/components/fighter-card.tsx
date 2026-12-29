@@ -1,4 +1,5 @@
 import { LevelPips, PersonaAvatar } from "@/components/persona.tsx";
+import { useT } from "@/lib/i18n/use-t.ts";
 import type { Persona } from "@/personas.ts";
 
 interface FighterCardProps {
@@ -20,6 +21,16 @@ const FighterAvatar = ({ persona }: { persona: Persona | undefined }) =>
     <PersonaAvatar persona={persona} className="size-20 ring-2 ring-primary sm:size-24" />
   );
 
+const FighterTech = ({ tech }: { tech?: readonly string[] }) => (
+  <span className="flex h-9 max-w-full flex-col font-mono text-[11px] leading-snug text-text-2">
+    {tech?.map((line) => (
+      <span key={line} className="truncate">
+        {line}
+      </span>
+    ))}
+  </span>
+);
+
 export const FighterCard = ({
   label,
   persona,
@@ -28,25 +39,22 @@ export const FighterCard = ({
   tech,
   showLevel = true,
   onClick,
-}: FighterCardProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-1 rounded-2xl p-3 text-center hover:bg-surface"
-  >
-    <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{label}</span>
-    <FighterAvatar persona={persona} />
-    <strong className="font-serif text-lg leading-tight">{persona?.title ?? fallbackTitle}</strong>
-    <span className="flex h-3 items-center">
-      {persona === undefined || !showLevel ? null : <LevelPips level={persona.level} />}
-    </span>
-    <span className="h-10 text-[12px] leading-snug text-text-2">{bio}</span>
-    <span className="flex h-9 max-w-full flex-col font-mono text-[11px] leading-snug text-text-2">
-      {tech?.map((line) => (
-        <span key={line} className="truncate">
-          {line}
-        </span>
-      ))}
-    </span>
-  </button>
-);
+}: FighterCardProps) => {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-1 rounded-2xl p-3 text-center hover:bg-surface"
+    >
+      <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{label}</span>
+      <FighterAvatar persona={persona} />
+      <strong className="font-serif text-lg leading-tight">{persona ? t(persona.titleKey) : fallbackTitle}</strong>
+      <span className="flex h-3 items-center">
+        {persona === undefined || !showLevel ? null : <LevelPips level={persona.level} />}
+      </span>
+      <span className="h-10 text-[12px] leading-snug text-text-2">{bio}</span>
+      <FighterTech tech={tech} />
+    </button>
+  );
+};

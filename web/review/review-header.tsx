@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 
 import { NAV_SLOT_ID } from "@/components/app-nav.tsx";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/use-t.ts";
 
 import { UploadPanel } from "./review-upload.tsx";
 import type { ReviewContext } from "./use-review-context.ts";
@@ -30,22 +31,25 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
   );
 };
 
-const HeaderControls = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => (
-  <>
-    <span className="topbar-info rounded-[9px] bg-accent-soft px-[11px] py-[7px] font-mono text-xs text-primary">
-      Runda {review.step.round} · krok {review.index + 1} / {review.total}
-    </span>
-    <Button variant="outline" onClick={upload.handleToggle}>
-      {upload.open ? "Ukryj wczytywanie" : "Wczytaj log"}
-    </Button>
-    <Button variant="outline" disabled={review.index === 0} onClick={review.handlePrevious}>
-      ← Poprzedni
-    </Button>
-    <Button variant="outline" disabled={review.index === review.total - 1} onClick={review.handleNext}>
-      Następny →
-    </Button>
-  </>
-);
+const HeaderControls = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => {
+  const t = useT();
+  return (
+    <>
+      <span className="topbar-info rounded-[9px] bg-accent-soft px-[11px] py-[7px] font-mono text-xs text-primary">
+        {t("review.header.roundStep", { round: review.step.round, step: review.index + 1, total: review.total })}
+      </span>
+      <Button variant="outline" onClick={upload.handleToggle}>
+        {upload.open ? t("review.header.hideUpload") : t("review.header.showUpload")}
+      </Button>
+      <Button variant="outline" disabled={review.index === 0} onClick={review.handlePrevious}>
+        {t("review.header.previous")}
+      </Button>
+      <Button variant="outline" disabled={review.index === review.total - 1} onClick={review.handleNext}>
+        {t("review.header.next")}
+      </Button>
+    </>
+  );
+};
 
 export const ReviewHeader = ({ review, upload }: { review: ReviewContext; upload: UploadLog }) => {
   const slot = document.querySelector(`#${NAV_SLOT_ID}`);

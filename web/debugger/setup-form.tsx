@@ -1,23 +1,26 @@
 import { Button } from "@/components/ui/button";
+import { translateCurrent, useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CARD_COUNTS, CARD_INFO } from "../components/cards.tsx";
+import type { CardInfo } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import { CardStack } from "./card-stack.tsx";
 import { HandSlots } from "./hand-slots.tsx";
 import { Fields, RoundNote } from "./setup-fields.tsx";
-import type { BotOption, Card, CardInfo } from "./types.ts";
+import type { BotOption, Card } from "./types.ts";
 import { FormError } from "./ui.tsx";
 
 const infoFor = (card: Card): CardInfo => {
   const info = CARD_INFO[card];
   if (!info) {
-    throw new Error(`Nieznana karta: ${card}`);
+    throw new Error(translateCurrent("debugger.card.unknown", { card }));
   }
   return info;
 };
 
 const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) => {
+  const t = useT();
   const counts = countCards(hand);
   return (
     <div className="card-picker mb-3.5 grid grid-cols-7 gap-2 max-sm:grid-cols-4">
@@ -25,14 +28,16 @@ const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) 
         const left = total - (counts[card] ?? 0);
         const disabled = left <= 0 || hand.length >= 6;
         const info = infoFor(card);
+        const color = t(info.colorKey);
+        const item = t(info.itemKey);
         return (
           <button
             key={card}
             type="button"
             className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38]"
             disabled={disabled}
-            aria-label={`${info.color} gejsza, ${info.item}: ${left} szt.`}
-            title={left > 0 ? `Dodaj: ${info.color} gejsza, ${info.item}` : "Brak dostępnych kopii"}
+            aria-label={t("game.card.ariaCopies", { color, item, count: left })}
+            title={left > 0 ? t("game.card.add", { color, item }) : t("debugger.setup.noCopies")}
             onClick={() => {
               onAdd(card);
             }}
@@ -75,9 +80,10 @@ const SetupFooter = ({
   nextRound: boolean;
   onStart: () => void;
 }) => {
-  let buttonText = nextRound ? "Zacznij rundę" : "Rozpocznij grę";
+  const t = useT();
+  let buttonText = nextRound ? t("debugger.setup.startRound") : t("debugger.setup.start");
   if (busy) {
-    buttonText = "Przetwarzam…";
+    buttonText = t("debugger.setup.processing");
   }
   return (
     <>
@@ -107,16 +113,21 @@ type SetupFormProps =
   | (SetupFormBase & { nextRound: false })
   | (SetupFormBase & { nextRound: true; round: number; firstPlayer: number });
 
-const SetupHeading = ({ nextRound, round }: { nextRound: boolean; round?: number }) => (
-  <>
-    <p className="mb-2 block text-[11px] font-bold tracking-[0.16em] text-primary uppercase">
-      {nextRound ? "Nowa runda" : "Nowa gra"}
-    </p>
-    {nextRound ? (
-      <h1 className="mb-2.5 font-serif text-[26px] font-semibold sm:text-[32px]">Ustaw rękę bota na rundę {round}</h1>
-    ) : null}
-  </>
-);
+const SetupHeading = ({ nextRound, round }: { nextRound: boolean; round?: number }) => {
+  const t = useT();
+  return (
+    <>
+      <p className="mb-2 block text-[11px] font-bold tracking-[0.16em] text-primary uppercase">
+        {nextRound ? t("game.phase.setup") : t("common.newGame")}
+      </p>
+      {nextRound ? (
+        <h1 className="mb-2.5 font-serif text-[26px] font-semibold sm:text-[32px]">
+          {t("debugger.setup.nextRoundHead", { round: round ?? 0 })}
+        </h1>
+      ) : null}
+    </>
+  );
+};
 
 const SetupIntro = ({ props }: { props: SetupFormProps }) =>
   props.nextRound ? (

@@ -1,3 +1,5 @@
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CARD_INFO, CardFace, cardName } from "../cards.tsx";
@@ -46,7 +48,8 @@ interface OwnerInfo {
 
 const ownerInfo = (
   owner: number,
-  board: Pick<BoardProps, "topSeat" | "bottomSeat" | "topName" | "bottomName">
+  board: Pick<BoardProps, "topSeat" | "bottomSeat" | "topName" | "bottomName">,
+  t: Translate
 ): OwnerInfo => {
   if (owner === board.topSeat) {
     return { favor: "opp", label: board.topName };
@@ -54,18 +57,24 @@ const ownerInfo = (
   if (owner === board.bottomSeat) {
     return { favor: "me", label: board.bottomName };
   }
-  return { favor: "none", label: "wolna gejsza" };
+  return { favor: "none", label: t("game.table.freeGeisha") };
 };
 
 const GeishaColumn = ({ g, board }: { g: number; board: BoardProps }) => {
-  const { favor, label } = ownerInfo(board.marks[g] ?? -1, board);
-  const favorLabel = `Żeton przychylności: ${label}`;
+  const t = useT();
+  const { favor, label } = ownerInfo(board.marks[g] ?? -1, board, t);
+  const favorLabel = t("game.table.favorLabel", { name: label });
   return (
     <article className="[container-type:inline-size] flex min-w-0 flex-col gap-1.5">
       <div className="flex h-[66px] w-full items-end justify-center gap-[3px] py-0.5">
         <Stack card={g} count={board.publicTop[g] ?? 0} />
       </div>
-      <GeishaCard card={g} favor={favor} label={`${cardName(g)}, ${label}`} favorLabel={favorLabel} />
+      <GeishaCard
+        card={g}
+        favor={favor}
+        label={t("game.table.cardLabel", { card: cardName(t, g), owner: label })}
+        favorLabel={favorLabel}
+      />
       <div className="flex h-[66px] w-full items-start justify-center gap-[3px] py-0.5">
         <Stack card={g} count={board.publicBottom[g] ?? 0} />
       </div>

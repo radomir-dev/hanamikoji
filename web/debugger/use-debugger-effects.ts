@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { translateCurrent } from "@/lib/i18n/use-t.ts";
+
 import { api, errorMessage, isBotsResponse, isSessionResponse } from "./debugger-api.ts";
 import { runCommand } from "./debugger-commands.ts";
 import type { DebuggerContext } from "./debugger-context.ts";
@@ -84,7 +86,7 @@ const restoreSessionToken = async (token: string, opts: DebuggerContext) => {
   const { restoringRef } = opts;
   restoringRef.current = token;
   opts.setBusy(true);
-  opts.setBusyText("Odtwarzam stan…");
+  opts.setBusyText(translateCurrent("debugger.busy.restore"));
   try {
     const data = await api("/api/session/restore", isSessionResponse, { method: "POST", body: { state: token } });
     opts.setSession(data.session);
@@ -137,7 +139,7 @@ export const useAutoCalculateEffect = (ctx: DebuggerContext) => {
   const waiting = session?.phase === "bot_action";
   useEffect(() => {
     if (waiting && !busy) {
-      void runCommand(ctx, { name: "calculate", body: {}, message: "Bot liczy ruch…" });
+      void runCommand(ctx, { name: "calculate", body: {}, message: translateCurrent("debugger.busy.calculate") });
     }
   }, [waiting, busy, session?.state]);
 };

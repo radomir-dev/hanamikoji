@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,7 +19,24 @@
     />
   </head>
   <body>
-    <div id="root"><div class="px-6 py-16 text-center text-text-2">Ładowanie…</div></div>
+    <div id="root"><div id="loading" class="px-6 py-16 text-center text-text-2">Loading…</div></div>
+    <script>
+      try {
+        var loadingParams = new URLSearchParams(location.search);
+        var loadingLang = loadingParams.get("lang");
+        var loadingStored = localStorage.getItem("hanamikoji-lang");
+        var loadingLocale =
+          loadingLang === "en" || loadingLang === "pl"
+            ? loadingLang
+            : loadingStored === "en" || loadingStored === "pl"
+              ? loadingStored
+              : (navigator.language || "").toLowerCase().startsWith("pl")
+                ? "pl"
+                : "en";
+        var loadingNode = document.getElementById("loading");
+        if (loadingNode) loadingNode.textContent = loadingLocale === "pl" ? "Ładowanie…" : "Loading…";
+      } catch (e) {}
+    </script>
     <script type="module" src="/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import { FighterCard } from "@/components/fighter-card.tsx";
 import { PersonaAvatar } from "@/components/persona.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NO_AVATAR, useOpponentAvatar } from "@/components/use-opponent-avatar.ts";
+import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 import type { Persona } from "@/personas.ts";
 import { AVATAR_IDS, avatarPersona, personaFor } from "@/personas.ts";
@@ -28,6 +29,7 @@ const AvatarTile = ({
   taken: boolean;
   onPick: () => void;
 }) => {
+  const t = useT();
   const persona = avatarPersona(id);
   return (
     <button
@@ -38,7 +40,9 @@ const AvatarTile = ({
       className={cn(TILE, checked ? "bg-raised ring-2 ring-primary" : "hover:bg-raised")}
     >
       <TileImage persona={persona} />
-      <span className="w-full truncate text-xs font-semibold">{persona?.title ?? "Bez awatara"}</span>
+      <span className="w-full truncate text-xs font-semibold">
+        {persona ? t(persona.titleKey) : t("game.persona.noAvatar")}
+      </span>
     </button>
   );
 };
@@ -75,19 +79,38 @@ const AvatarDialog = ({ label, open, param, taken, onOpenChange, onPick }: Avata
   </Dialog>
 );
 
+const CurrentAvatar = ({
+  label,
+  current,
+  onOpen,
+}: {
+  label: string;
+  current: Persona | undefined;
+  onOpen: () => void;
+}) => {
+  const t = useT();
+  return (
+    <FighterCard
+      label={label}
+      persona={current}
+      fallbackTitle={t("game.persona.noAvatar")}
+      showLevel={false}
+      bio={current ? t(current.bioKey) : undefined}
+      onClick={onOpen}
+    />
+  );
+};
+
 export const AvatarField = ({ label, botName }: { label: string; botName: string }) => {
   const [open, setOpen] = useState(false);
   const [param, setParam] = useOpponentAvatar(botName);
   const current = avatarPersona(param);
   return (
     <>
-      <FighterCard
+      <CurrentAvatar
         label={label}
-        persona={current}
-        fallbackTitle="Bez awatara"
-        showLevel={false}
-        bio={current?.bio}
-        onClick={() => {
+        current={current}
+        onOpen={() => {
           setOpen(true);
         }}
       />

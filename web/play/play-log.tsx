@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 
+import { useT } from "@/lib/i18n/use-t.ts";
+import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CardFace, ACTIONS } from "../components/cards.tsx";
 import type { PlayHistoryEntry, PlaySnapshot } from "./types.ts";
 
-const seatName = (snapshot: PlaySnapshot, seat: number): string => {
+const seatName = (t: Translate, snapshot: PlaySnapshot, seat: number): string => {
   if (seat === 0) {
     return snapshot.bot.name;
   }
-  return snapshot.mode === "bots" ? (snapshot.opponent?.name ?? "Bot") : "Ty";
+  return snapshot.mode === "bots" ? (snapshot.opponent?.name ?? t("common.bot")) : t("common.you");
 };
 
 const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
@@ -57,31 +59,44 @@ const chosenCards = (entry: PlayHistoryEntry): PlayHistoryEntry => {
   return { ...entry, cards: [entry.cards?.[choice] ?? null] };
 };
 
-const toItems = (history: PlayHistoryEntry[]): LogItem[] =>
+const toItems = (history: PlayHistoryEntry[], t: Translate): LogItem[] =>
   history.flatMap((entry, index) => {
-    const offer = { key: `${index}`, seat: entry.seat, label: ACTIONS[entry.action].label, cards: entry };
+    const offer = {
+      key: `${index}`,
+      seat: entry.seat,
+      label: t(ACTIONS[entry.action].labelKey),
+      cards: entry,
+    };
     if (entry.choice === undefined || entry.choice === null) {
       return [offer];
     }
-    const reply = { key: `${index}-reply`, seat: 1 - entry.seat, label: "Wybór", cards: chosenCards(entry) };
+    const reply = {
+      key: `${index}-reply`,
+      seat: 1 - entry.seat,
+      label: t("play.log.choice"),
+      cards: chosenCards(entry),
+    };
     return [offer, reply];
   });
 
-const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) => (
-  <div
-    className={cn(
-      "flex max-w-[92%] min-w-[80%] flex-col gap-1 px-2.5 py-2 text-xs",
-      item.seat === 0
-        ? "self-start rounded-[12px_12px_12px_3px] bg-raised"
-        : "items-end self-end rounded-[12px_12px_3px_12px] bg-primary/15 text-right"
-    )}
-  >
-    <span>
-      <strong>{seatName(snapshot, item.seat)}</strong> · {item.label}
-    </span>
-    <EntryCards entry={item.cards} />
-  </div>
-);
+const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) => {
+  const t = useT();
+  return (
+    <div
+      className={cn(
+        "flex max-w-[92%] min-w-[80%] flex-col gap-1 px-2.5 py-2 text-xs",
+        item.seat === 0
+          ? "self-start rounded-[12px_12px_12px_3px] bg-raised"
+          : "items-end self-end rounded-[12px_12px_3px_12px] bg-primary/15 text-right"
+      )}
+    >
+      <span>
+        <strong>{seatName(t, snapshot, item.seat)}</strong> · {item.label}
+      </span>
+      <EntryCards entry={item.cards} />
+    </div>
+  );
+};
 
 const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) => {
   const [open, setOpen] = useState(false);
@@ -109,17 +124,20 @@ const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   );
 };
 
-export const PlayLog = ({ snapshot }: { snapshot: PlaySnapshot }) => (
-  <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-    <h2 className="mb-3 font-serif text-lg font-semibold">Log rundy {snapshot.round}</h2>
-    {snapshot.history.length === 0 ? (
-      <p className="m-0 text-xs text-text-2">Brak ruchów w tej rundzie.</p>
-    ) : (
-      <ol className="m-0 flex list-none flex-col p-0">
-        {toItems(snapshot.history)
-          .map((item) => <LogRow key={item.key} snapshot={snapshot} item={item} />)
-          .toReversed()}
-      </ol>
-    )}
-  </aside>
-);
+export const PlayLog = ({ snapshot }: { snapshot: PlaySnapshot }) => {
+  const t = useT();
+  return (
+    <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <h2 className="mb-3 font-serif text-lg font-semibold">{t("game.log.roundTitle", { round: snapshot.round })}</h2>
+      {snapshot.history.length === 0 ? (
+        <p className="m-0 text-xs text-text-2">{t("game.log.empty")}</p>
+      ) : (
+        <ol className="m-0 flex list-none flex-col p-0">
+          {toItems(snapshot.history, t)
+            .map((item) => <LogRow key={item.key} snapshot={snapshot} item={item} />)
+            .toReversed()}
+        </ol>
+      )}
+    </aside>
+  );
+};
