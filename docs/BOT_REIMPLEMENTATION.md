@@ -40,13 +40,13 @@ Each row is one core algorithm. Registry entries that differ only by a parameter
 | Core | Variants (parameter) | Upstream | Licence | Vendored | S | R | T | D |
 |---|---|---|---|---|---|---|---|---|
 | `buaa_montecarlo` | none | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☑ | ☑ | ☑ |
-| `will_heuristic` | `max`, `min`, `clever`, `random` (`will_max`, `will_min`, `will_clever`, `will_random`) | WillDinauer/Hanamikoji-Game | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_keri` | `smarter_react` off/on (`felix_keri`, `felix_smarter_keri`) | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_robert` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `felix_pink5` | none | felixbauckholt/hanamikoji | none | no | ☐ | ☐ | ☐ | ☐ |
-| `triw_normal` | none | Triw-12/hanamikoji_solve | none | no | ☐ | ☐ | ☐ | ☐ |
-| `claude_ai` | none | probablynotmagic/HanamikojiClaude | none | no | ☐ | ☐ | ☐ | ☐ |
-| `pyhanamikoji` | none | peter-seres/pyhanamikoji | MIT | no | ☐ | ☐ | ☐ | ☐ |
+| `will_heuristic` | `max`, `min`, `clever`, `random` (`will_max`, `will_min`, `will_clever`, `will_random`) | WillDinauer/Hanamikoji-Game | none | no | ☑ | ☑ | ☑ | ☐ |
+| `felix_keri` | `smarter_react` off/on (`felix_keri`, `felix_smarter_keri`) | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☐ |
+| `felix_robert` | none | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☐ |
+| `felix_pink5` | none | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☐ |
+| `triw_normal` | none | Triw-12/hanamikoji_solve | none | no | ☑ | ☑ | ☑ | ☐ |
+| `claude_ai` | none | probablynotmagic/HanamikojiClaude | none | no | ☑ | ☑ | ☑ | ☐ |
+| `pyhanamikoji` | none | peter-seres/pyhanamikoji | MIT | no | ☑ | ☑ | ☑ | ☐ |
 
 Dropped, not reimplemented:
 
@@ -77,6 +77,7 @@ Notes:
 | started | 2026-12-29T03:12:00Z | buaa_montecarlo D (upstream removed) | |
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo D (upstream removed) | deleted bots/buaa_bot.py, bots/setup_buaa.sh, buaa_montecarlo rows in bots.json and UPSTREAM.md; fixed PROTOCOL.md and tests/test_buaa.py / tests/test_match.py; local ignored bots/vendor kept, persona keeps buaa_montecarlo name for web/bots/buaa-montecarlo.ts |
 | finished | 2026-12-29T17:20:00Z | replan | 24 registry bots reduced to 8 cores plus parameters; `buaa_classmate` spec start dropped from scope; see "Scope: cores, not variants" |
+| finished | 2026-12-29T19:00:00Z | S, R, T for will_heuristic (4 modes), felix_keri (2 variants), felix_robert, felix_pink5, triw_normal, claude_ai, pyhanamikoji | 200 games each vs Python original, all within noise (0.450-0.545 +/- 0.069), 0 forfeits; D (upstream removal) pending |
 
 ## Blockers
 
