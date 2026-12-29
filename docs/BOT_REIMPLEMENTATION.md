@@ -21,7 +21,9 @@ Completed before any bot stage, in this order:
 |---|---|
 | TypeScript rules engine (`web/engine/`): rules, player views, legal moves, sampling, Python-compatible seeded PRNG and parity tests against Python fixtures | ☑ |
 | Bot interface and Web Worker protocol (`web/bots/`): action and offer types, message contract, timeout/forfeit match runner | ☑ |
-| Tournament bridge so TypeScript bots can play 200-game matches against the Python originals | ☐ |
+| Tournament bridge so TypeScript bots can play 200-game matches against the Python originals | ☑ |
+
+Tournament bridge usage: `node web/bots/tournament-cli.ts --ts-bot <module> --python-bot <name> [--games 200] [--seed 1] [--jobs 1] [--timeout 2] [--out summary.json]`. A TypeScript bot module exports a named `bot` implementing `Bot` from `web/bots/types.ts`; the series prints the score rate with its 95% noise margin and passes only when within noise with zero forfeits.
 
 ## Own bots (nothing to do)
 
@@ -70,7 +72,7 @@ Notes:
 |---|---|---|---|
 | finished | 2026-12-28T23:53:30Z | prerequisites: TypeScript rules engine | 18 engine tests pass against Python parity fixtures; typecheck, lint, ultracite check and build pass |
 | finished | 2026-12-29T00:52:25Z | prerequisites: bot interface and Web Worker protocol | 12 bot tests plus 18 engine tests pass; typecheck, lint, ultracite check and build pass |
-| started | 2026-12-29T01:04:44Z | prerequisites: tournament bridge | |
+| finished | 2026-12-29T01:15:49Z | prerequisites: tournament bridge | 26 bot tests plus 18 engine tests pass; CLI plays TS bots against Python originals with alternating seats, noise gate and summary output; typecheck, lint, ultracite check and build pass |
 
 ## Blockers
 
