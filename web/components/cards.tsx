@@ -1,6 +1,4 @@
-import { Coffee, Fan, Flower, Guitar, Music, ScrollText, Umbrella } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-
+import { GiftArt } from "@/components/artwork/card-art.tsx";
 import { cn } from "@/lib/utils";
 
 export interface CardInfo {
@@ -88,13 +86,6 @@ const SIZE_CLASS: Record<CardSize, string> = {
   fill: "w-full rounded-lg",
 };
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
-const SM_DIGIT_NUDGE: Record<number, string> = {
-  2: "pr-[6px]",
-  3: "pr-[4px]",
-  4: "pr-[8px]",
-  5: "pr-[8px]",
-};
-const CARD_ICONS: readonly LucideIcon[] = [Music, Fan, ScrollText, Guitar, Umbrella, Coffee, Flower];
 const FACE_BASE =
   "relative inline-flex aspect-[2/3] max-w-full shrink-0 items-stretch align-middle font-serif font-bold leading-none text-[#1E1517] shadow-[0_0_0_1px_#1e151766,0_2px_5px_#0004]";
 
@@ -113,41 +104,21 @@ const UnknownFace = ({ size, className }: { size: CardSize; className?: string }
   </span>
 );
 
-const SmFace = ({ classes, value, title }: { classes: string; value: number; title: string }) => (
-  <span
-    className={cn(
-      classes,
-      "items-center justify-center overflow-hidden pb-[2px] font-digit font-normal",
-      SM_DIGIT_NUDGE[value] ?? "pr-[6px]"
-    )}
-    aria-label={title}
-    title={title}
-  >
-    {value}
+const MINI = ["flet", "wachlarz", "zwoj", "shamisen", "parasol", "herbata", "spinka"];
+
+const MiniFace = ({ classes, card, title }: { classes: string; card: number; title: string }) => (
+  <span className={classes} aria-label={title} title={title}>
+    <img
+      src={`${import.meta.env.BASE_URL}mini/${MINI[card] ?? MINI[0]}.svg`}
+      alt=""
+      className="size-full rounded-[inherit]"
+    />
   </span>
 );
 
-const FullFace = ({
-  classes,
-  value,
-  Icon,
-  title,
-}: {
-  classes: string;
-  value: number;
-  Icon: LucideIcon;
-  title: string;
-}) => (
-  <span className={cn(classes, "@container")} aria-label={title} title={title}>
-    <Icon
-      className="pointer-events-none absolute top-1/2 left-1/2 size-[112cqw] -translate-x-1/2 -translate-y-1/2 text-white"
-      strokeWidth={1.4}
-      aria-hidden="true"
-    />
-    <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
-      <Corner value={value} className="top-0 left-0" />
-      <Corner value={value} className="right-0 bottom-0 rotate-180" />
-    </span>
+const FullFace = ({ classes, card, title }: { classes: string; card: number; title: string }) => (
+  <span className={classes} aria-label={title} title={title}>
+    <GiftArt card={card} label={title} />
   </span>
 );
 
@@ -156,26 +127,13 @@ export const CardFace = ({ card, cards, size = "md", muted = false, className }:
   if (!info || card === null || card === undefined) {
     return <UnknownFace size={size} className={className} />;
   }
-  const Icon = CARD_ICONS[card] ?? Flower;
   const title = cardName(card, cards);
   const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
-  if (size === "sm") {
-    return <SmFace classes={classes} value={info.value} title={title} />;
+  if (size === "sm" || size === "md") {
+    return <MiniFace classes={classes} card={card} title={title} />;
   }
-  return <FullFace classes={classes} value={info.value} Icon={Icon} title={title} />;
+  return <FullFace classes={classes} card={card} title={title} />;
 };
-
-const Corner = ({ value, className }: { value: number; className: string }) => (
-  <span
-    className={cn(
-      "absolute flex h-[36cqw] w-[26cqw] flex-col items-center bg-black pt-[5cqw] text-white [clip-path:polygon(0_0,100%_0,100%_100%,0_78%)]",
-      className
-    )}
-    aria-hidden="true"
-  >
-    <span className="font-digit text-[19cqw] leading-none font-normal">{value}</span>
-  </span>
-);
 
 export const CardStack = ({ cards, size = "sm", nowrap = false }: CardStackProps) => {
   if (!cards || cards.length === 0) {

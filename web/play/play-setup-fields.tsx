@@ -1,55 +1,19 @@
+import { PersonaPicker } from "@/components/persona-picker.tsx";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import type { PlayBotOption, PlayMode } from "./types.ts";
 
 export const FIELD_LABEL = "mb-2 block text-[11px] font-bold tracking-[0.09em] text-text-2 uppercase";
 
-const botLabel = (bot: PlayBotOption): string => {
-  const parts = [bot.name];
-  if (bot.wins !== null && bot.games !== null && bot.games > 0) {
-    parts.push(`${bot.wins}/${bot.games} (${Math.round((bot.wins / bot.games) * 100)}%)`);
-  }
-  if (bot.language) {
-    parts.push(bot.language);
-  }
-  return parts.join(" — ");
-};
-
 interface BotFieldProps {
-  id: string;
   label: string;
   botName: string;
   bots: PlayBotOption[];
   onBotChange: (value: string) => void;
 }
 
-export const BotField = ({ id, label, botName, bots, onBotChange }: BotFieldProps) => (
-  <div>
-    <Label className={FIELD_LABEL} htmlFor={id}>
-      {label}
-    </Label>
-    <Select
-      items={bots.map((bot) => ({ label: botLabel(bot), value: bot.name }))}
-      value={botName}
-      onValueChange={(next: string | null) => {
-        if (next !== null) {
-          onBotChange(next);
-        }
-      }}
-    >
-      <SelectTrigger id={id} className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {bots.map((bot) => (
-          <SelectItem key={bot.name} value={bot.name}>
-            {botLabel(bot)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  </div>
+export const BotField = ({ label, botName, bots, onBotChange }: BotFieldProps) => (
+  <PersonaPicker label={label} botName={botName} bots={bots} onBotChange={onBotChange} />
 );
 
 const SEGMENT_SPAN =
@@ -123,31 +87,6 @@ export const ModeField = ({ mode, onChange }: { mode: PlayMode; onChange: (mode:
     value={mode}
     onChange={(value) => {
       onChange(value === "bots" ? "bots" : "human");
-    }}
-  />
-);
-
-export const FirstPlayerField = ({
-  first,
-  zeroLabel,
-  oneLabel,
-  onChange,
-}: {
-  first: number;
-  zeroLabel: string;
-  oneLabel: string;
-  onChange: (value: number) => void;
-}) => (
-  <SegmentedField
-    name="play-first"
-    title="Pierwszy gracz"
-    options={[
-      { value: "0", label: zeroLabel },
-      { value: "1", label: oneLabel },
-    ]}
-    value={String(first)}
-    onChange={(value) => {
-      onChange(value === "1" ? 1 : 0);
     }}
   />
 );

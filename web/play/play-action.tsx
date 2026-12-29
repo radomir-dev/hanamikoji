@@ -11,6 +11,9 @@ const toggleIndex = (current: number[], index: number, needs: number): number[] 
   if (current.includes(index)) {
     return current.filter((item) => item !== index);
   }
+  if (needs === 1) {
+    return [index];
+  }
   if (current.length >= needs) {
     return current;
   }
@@ -20,9 +23,16 @@ const toggleIndex = (current: number[], index: number, needs: number): number[] 
 const firstAvailable = (snapshot: PlaySnapshot): ActionName | null =>
   ACTION_ORDER.find((name) => snapshot.available_actions.includes(name)) ?? null;
 
+const preselected = (snapshot: PlaySnapshot, name: ActionName | null): number[] => {
+  if (name === null || name === "competition" || snapshot.hand.length !== ACTIONS[name].needs) {
+    return [];
+  }
+  return snapshot.hand.map((_, index) => index);
+};
+
 const useActionSelection = (snapshot: PlaySnapshot) => {
   const [actionName, setActionName] = useState<ActionName | null>(firstAvailable(snapshot));
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number[]>(() => preselected(snapshot, firstAvailable(snapshot)));
   const needs = actionName === null ? 0 : ACTIONS[actionName].needs;
   const cards = selected.map((index) => snapshot.hand[index]).filter((card): card is number => card !== undefined);
   const handleToggle = (index: number) => {
@@ -33,7 +43,7 @@ const useActionSelection = (snapshot: PlaySnapshot) => {
   };
   const handlePick = (name: ActionName) => {
     setActionName(name);
-    setSelected([]);
+    setSelected(preselected(snapshot, name));
   };
   const handleClear = () => {
     setSelected([]);
@@ -65,7 +75,7 @@ const PromptActions = ({
   onClear: () => void;
   onSubmit: () => void;
 }) => (
-  <div className="flex min-h-10 items-center justify-end gap-2.5 pt-1">
+  <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">
     <Button variant="outline" disabled={!hasSelected} onClick={onClear}>
       Wyczyść
     </Button>
@@ -89,7 +99,7 @@ export const PlayActionPrompt = ({ snapshot, onSubmit }: PlayActionPromptProps) 
     }
   };
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-1 flex-col gap-2.5">
       <PromptHead needs={sel.needs} count={sel.selected.length} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
         <ActionTiles snapshot={snapshot} selected={sel.actionName} onPick={sel.handlePick} />

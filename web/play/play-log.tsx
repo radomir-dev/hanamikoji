@@ -1,0 +1,125 @@
+import { useEffect, useState } from "react";
+
+import { cn } from "@/lib/utils";
+
+import { CardFace, ACTIONS } from "../components/cards.tsx";
+import type { PlayHistoryEntry, PlaySnapshot } from "./types.ts";
+
+const seatName = (snapshot: PlaySnapshot, seat: number): string => {
+  if (seat === 0) {
+    return snapshot.bot.name;
+  }
+  return snapshot.mode === "bots" ? (snapshot.opponent?.name ?? "Bot") : "Ty";
+};
+
+const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
+  <span className="inline-flex gap-1">
+    {cards.map((card, index) =>
+      card === null ? (
+        <span
+          key={index}
+          className="grid h-7 w-5 place-items-center rounded border border-dashed border-line text-[10px] text-text-2"
+        >
+          ?
+        </span>
+      ) : (
+        <CardFace key={index} card={card} size="sm" />
+      )
+    )}
+  </span>
+);
+
+const EntryCards = ({ entry }: { entry: PlayHistoryEntry }) => {
+  if (entry.groups !== undefined) {
+    return (
+      <span className="inline-flex flex-wrap gap-2">
+        {entry.groups.map((group, index) => (
+          <KnownCards key={index} cards={group} />
+        ))}
+      </span>
+    );
+  }
+  return entry.cards === undefined ? null : <KnownCards cards={entry.cards} />;
+};
+
+interface LogItem {
+  key: string;
+  seat: number;
+  label: string;
+  cards: PlayHistoryEntry;
+}
+
+const chosenCards = (entry: PlayHistoryEntry): PlayHistoryEntry => {
+  const choice = entry.choice ?? 0;
+  if (entry.groups !== undefined) {
+    return { ...entry, groups: undefined, cards: entry.groups[choice] };
+  }
+  return { ...entry, cards: [entry.cards?.[choice] ?? null] };
+};
+
+const toItems = (history: PlayHistoryEntry[]): LogItem[] =>
+  history.flatMap((entry, index) => {
+    const offer = { key: `${index}`, seat: entry.seat, label: ACTIONS[entry.action].label, cards: entry };
+    if (entry.choice === undefined || entry.choice === null) {
+      return [offer];
+    }
+    const reply = { key: `${index}-reply`, seat: 1 - entry.seat, label: "Wybór", cards: chosenCards(entry) };
+    return [offer, reply];
+  });
+
+const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) => (
+  <div
+    className={cn(
+      "flex max-w-[92%] min-w-[80%] flex-col gap-1 px-2.5 py-2 text-xs",
+      item.seat === 0
+        ? "self-start rounded-[12px_12px_12px_3px] bg-raised"
+        : "items-end self-end rounded-[12px_12px_3px_12px] bg-primary/15 text-right"
+    )}
+  >
+    <span>
+      <strong>{seatName(snapshot, item.seat)}</strong> · {item.label}
+    </span>
+    <EntryCards entry={item.cards} />
+  </div>
+);
+
+const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setOpen(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <li
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div className="flex flex-col pb-2">
+          <Bubble snapshot={snapshot} item={item} />
+        </div>
+      </div>
+    </li>
+  );
+};
+
+export const PlayLog = ({ snapshot }: { snapshot: PlaySnapshot }) => (
+  <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+    <h2 className="mb-3 font-serif text-lg font-semibold">Log rundy {snapshot.round}</h2>
+    {snapshot.history.length === 0 ? (
+      <p className="m-0 text-xs text-text-2">Brak ruchów w tej rundzie.</p>
+    ) : (
+      <ol className="m-0 flex list-none flex-col p-0">
+        {toItems(snapshot.history)
+          .map((item) => <LogRow key={item.key} snapshot={snapshot} item={item} />)
+          .toReversed()}
+      </ol>
+    )}
+  </aside>
+);

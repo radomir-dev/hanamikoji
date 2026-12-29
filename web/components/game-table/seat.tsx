@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
+import { ActionTileArt } from "@/components/artwork/card-art.tsx";
+import { PersonaBadge } from "@/components/persona.tsx";
 import { cn } from "@/lib/utils";
+import { avatarPersona, personaFor } from "@/personas.ts";
 
 import { ACTION_ORDER, ACTIONS, CardStack } from "../cards.tsx";
 import type { PileContent, SeatPiles as SeatPilesModel, TableSeat } from "./types.ts";
@@ -16,24 +19,9 @@ const PILE_WIDTH: Record<PileKind, string> = {
 const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;
 
 const UsedActions = ({ used, starter }: { used: readonly string[]; starter: boolean }) =>
-  ACTION_ORDER.map((name, index) => {
-    const done = used.includes(name);
-    const tileAction = name === "trade_off" ? "discard" : name;
-    const { label } = ACTIONS[name];
-    return (
-      <span
-        key={name}
-        className="tile"
-        data-action={tileAction}
-        data-starter={starter}
-        data-used={done}
-        aria-label={label}
-        title={label}
-      >
-        <b>{index + 1}</b>
-      </span>
-    );
-  });
+  ACTION_ORDER.map((name) => (
+    <ActionTileArt key={name} action={name} starter={starter} used={used.includes(name)} label={ACTIONS[name].label} />
+  ));
 
 const Unknown = ({ count }: { count: number }) => (
   <CardStack cards={Array.from({ length: count }, () => null)} size="sm" nowrap />
@@ -100,6 +88,14 @@ const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => (
   </div>
 );
 
+const seatPersona = (seat: TableSeat) =>
+  seat.botName === undefined ? avatarPersona(seat.avatarId ?? "") : personaFor(seat.botName);
+
+const SeatPersona = ({ seat }: { seat: TableSeat }) => {
+  const persona = seatPersona(seat);
+  return persona === undefined ? null : <PersonaBadge persona={persona} />;
+};
+
 const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
   <div className="flex min-w-0 flex-none flex-col items-start gap-1 max-sm:basis-full">
     <span
@@ -110,6 +106,7 @@ const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "
     >
       {seat.name}
     </span>
+    <SeatPersona seat={seat} />
     <div className="flex min-w-0 items-center gap-2.5 max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-1">
       <div className="flex flex-nowrap items-baseline gap-x-1.5 gap-y-0.5">
         <strong className="font-serif text-3xl leading-none">{seat.score}</strong>

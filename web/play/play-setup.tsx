@@ -1,6 +1,8 @@
+import { AvatarField } from "@/components/avatar-field.tsx";
 import { Button } from "@/components/ui/button";
+import { Versus } from "@/components/versus.tsx";
 
-import { BotField, FirstPlayerField, ModeField } from "./play-setup-fields.tsx";
+import { BotField, ModeField } from "./play-setup-fields.tsx";
 import type { PlayBotOption, PlayMode } from "./types.ts";
 
 interface PlaySetupProps {
@@ -18,39 +20,22 @@ interface PlaySetupProps {
   onStart: () => void;
 }
 
-const BotFields = (props: PlaySetupProps) => (
-  <div className="flex flex-col gap-5">
-    <BotField
-      id="play-bot-select"
-      label="Bot"
-      botName={props.botName}
-      bots={props.bots}
-      onBotChange={props.onBotChange}
-    />
-    {props.mode === "bots" ? (
-      <BotField
-        id="play-opponent-select"
-        label="Drugi bot"
-        botName={props.opponentName}
-        bots={props.bots}
-        onBotChange={props.onOpponentChange}
-      />
-    ) : null}
-  </div>
-);
+const OpponentSide = (props: PlaySetupProps) =>
+  props.mode === "bots" ? (
+    <BotField label="Bot" botName={props.opponentName} bots={props.bots} onBotChange={props.onOpponentChange} />
+  ) : (
+    <AvatarField label="Ty" botName={props.botName} />
+  );
 
 const SetupFields = (props: PlaySetupProps) => (
   <div className="mb-5 flex flex-col gap-5">
     <ModeField mode={props.mode} onChange={props.onModeChange} />
-    <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-5 max-sm:grid-cols-1 max-sm:gap-4">
-      <BotFields {...props} />
-      <FirstPlayerField
-        first={props.first}
-        zeroLabel={props.mode === "bots" ? "Drugi bot" : "Ty"}
-        oneLabel="Bot"
-        onChange={props.onFirstChange}
-      />
-    </div>
+    <Versus
+      left={<OpponentSide {...props} />}
+      right={<BotField label="Bot" botName={props.botName} bots={props.bots} onBotChange={props.onBotChange} />}
+      first={props.first}
+      onFirstChange={props.onFirstChange}
+    />
   </div>
 );
 
