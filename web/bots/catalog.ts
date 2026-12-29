@@ -14,7 +14,6 @@ type BotFactory = () => Bot;
 const FACTORIES: Record<string, BotFactory> = {
   buaa_montecarlo: () => buaaMontecarlo,
   claude_ai: () => claudeAi,
-  felix_keri: () => createFelixKeriBot(false),
   felix_pink5: () => felixPink5,
   felix_smarter_keri: () => createFelixKeriBot(true),
   greedy: () => greedy,

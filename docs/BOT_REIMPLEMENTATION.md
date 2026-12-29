@@ -41,7 +41,7 @@ Each row is one core algorithm. Registry entries that differ only by a parameter
 |---|---|---|---|---|---|---|---|---|
 | `buaa_montecarlo` | none | Rosalind-savona/BUAA-2026-SE-PairProgramming-public | none | yes | ☑ | ☑ | ☑ | ☑ |
 | `will_heuristic` | `max`, `min`, `clever`, `random` (`will_max`, `will_min`, `will_clever`, `will_random`) | WillDinauer/Hanamikoji-Game | none | no | ☑ | ☑ | ☑ | ☑ |
-| `felix_keri` | `smarter_react` off/on (`felix_keri`, `felix_smarter_keri`) | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☑ |
+| `felix_keri` | `smarter_react` (only `felix_smarter_keri` kept; the off variant was dropped) | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☑ |
 | `felix_pink5` | none | felixbauckholt/hanamikoji | none | no | ☑ | ☑ | ☑ | ☑ |
 | `triw_normal` | none | Triw-12/hanamikoji_solve | none | no | ☑ | ☑ | ☑ | ☑ |
 | `claude_ai` | none | probablynotmagic/HanamikojiClaude | none | no | ☑ | ☑ | ☑ | ☑ |
@@ -55,7 +55,8 @@ Dropped, not reimplemented:
 5. `cl0udtide_buaa`: shallow 2-ply minimax with a hand-written board evaluator; same heuristic family as bots we already own, no new behaviour.
 6. `east_fuzzy`: not real fuzzy logic, a fixed score table with threshold gates; same heuristic family as `will_heuristic`.
 7. `lazyfish_buaa`: weak (17 points in the round robin) and no distinct strategy worth keeping.
-8. `felix_robert`, `pyhanamikoji`: same uniform random algorithm as `random` (only the random-number technique differs); replaced by `random`.
+8. `felix_keri` (plain): `felix_smarter_keri` is the same bot with a better gift response; the plain variant is dropped.
+9. `felix_robert`, `pyhanamikoji`: same uniform random algorithm as `random` (only the random-number technique differs); replaced by `random`.
 
 Notes:
 

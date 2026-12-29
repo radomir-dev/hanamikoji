@@ -13,12 +13,6 @@
     "source": "clean-room TypeScript implementation in web/bots/claude-ai.ts"
   },
   {
-    "name": "felix_keri",
-    "command": ["node", "web/bots/serve-bot.ts", "felix_keri"],
-    "language": "TypeScript",
-    "source": "clean-room TypeScript implementation in web/bots/felix-keri.ts"
-  },
-  {
     "name": "felix_pink5",
     "command": ["node", "web/bots/serve-bot.ts", "felix_pink5"],
     "language": "TypeScript",

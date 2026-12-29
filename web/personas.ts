@@ -87,7 +87,6 @@ const BOTS_BY_ELO = [
   "claude_ai",
   "greedy",
   "will_clever",
-  "felix_keri",
   "will_max",
   "felix_smarter_keri",
   "random",
