@@ -79,6 +79,7 @@ Notes:
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo T (tournament check) | 200 games alternating seats vs Python original: 102-98, score 0.510 +/- 0.069, 0 forfeits, within noise PASS; tuning iteration 1 sped up rollout sampling (fast 32-bit rollout LCG, count-pruned multiset enumeration), 0.430 -> 0.510 on the same seeds; context: vs greedy 170-30 (0.850 +/- 0.069), vs value_pimc 119-81 (0.595 +/- 0.069), all 0 forfeits |
 | started | 2026-12-29T03:12:00Z | buaa_montecarlo D (upstream removed) | |
 | finished | 2026-12-29T03:16:00Z | buaa_montecarlo D (upstream removed) | deleted bots/buaa_bot.py, bots/setup_buaa.sh, buaa_montecarlo rows in bots.json and UPSTREAM.md; fixed PROTOCOL.md and tests/test_buaa.py / tests/test_match.py; local ignored bots/vendor kept, persona keeps buaa_montecarlo name for web/bots/buaa-montecarlo.ts |
+| started | 2026-12-29T16:14:00Z | buaa_classmate S (behaviour spec) | |
 
 ## Blockers
 
