@@ -28,6 +28,7 @@ const UploadScreen = ({ loadError, upload }: { loadError: string; upload: Upload
         onSendFile={upload.handleSendFile}
         onSendText={upload.handleSendText}
         onOpen={upload.handleOpenSaved}
+        onDelete={upload.handleDeleteSaved}
       />
     </main>
   </div>

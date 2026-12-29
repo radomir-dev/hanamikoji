@@ -26,8 +26,6 @@ def _command(args: Namespace) -> list[str]:
         command += ["--player", args.player]
     if args.eval_path is not None:
         command += ["--eval", str(args.eval_path)]
-    if args.logs_dir is not None:
-        command += ["--logs-dir", str(args.logs_dir)]
     return command
 
 

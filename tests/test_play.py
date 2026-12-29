@@ -1,6 +1,5 @@
 import json
 import sys
-import tempfile
 import threading
 import unittest
 import urllib.error
@@ -60,21 +59,16 @@ def play_as_human(session: PlaySession) -> dict:
 
 
 class PlaySessionTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.store = Path(self.tmp.name)
-
-    def test_human_win_is_saved_and_opens_as_review_log(self):
-        session = PlaySession(dumb_bot(), str(ROOT), first_player=0, timeout=5.0, seed=3, store_dir=self.store)
+    def test_human_win_keeps_reviewable_log_in_memory(self):
+        session = PlaySession(dumb_bot(), str(ROOT), first_player=0, timeout=5.0, seed=3)
         snapshot = play_as_human(session)
         self.assertEqual(snapshot["phase"], "game_over")
         self.assertEqual(snapshot["winner"], "human")
         self.assertIsNotNone(snapshot["log"])
         self.assertTrue(snapshot["log"]["human_won"])
-        log_id = snapshot["log"]["id"]
-        self.assertTrue(log_id.startswith("play-"))
-        self.assertTrue((self.store / f"{log_id}.json").is_file())
+        self.assertTrue(snapshot["log"]["id"].startswith("play-"))
+        self.assertEqual(snapshot["log"]["download_url"], "/api/play/log")
+        self.assertIn("log=", snapshot["log"]["review_url"])
         review_log = log_from_raw(session.raw_log)
         self.assertEqual(review_log["players"], [{"id": "bot", "name": "dumb"}, {"id": "human", "name": "Ty"}])
         self.assertGreater(len(review_log["rounds"]), 1)
@@ -85,7 +79,7 @@ class PlaySessionTest(unittest.TestCase):
 
     def test_snapshot_hides_opponent_secret_and_discards_before_reveal(self):
         session = PlaySession(
-            registry_by_name()["random"], str(ROOT), first_player=0, timeout=5.0, seed=1, store_dir=self.store
+            registry_by_name()["random"], str(ROOT), first_player=0, timeout=5.0, seed=1
         )
         snapshot = session.snapshot()
         for hidden_key in ("hands", "removed", "secrets"):
@@ -98,7 +92,7 @@ class PlaySessionTest(unittest.TestCase):
 
     def test_bot_starting_first_resolves_its_turn_before_human_action(self):
         session = PlaySession(
-            registry_by_name()["random"], str(ROOT), first_player=1, timeout=5.0, seed=1, store_dir=self.store
+            registry_by_name()["random"], str(ROOT), first_player=1, timeout=5.0, seed=1
         )
         snapshot = session.snapshot()
         self.assertIn(snapshot["phase"], ("human_action", "human_choice"))
@@ -108,9 +102,7 @@ class PlaySessionTest(unittest.TestCase):
 
 class PlayHttpTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.server = create_server(ROOT / "bots.json", timeout=5.0, port=0, logs_dir=Path(self.tmp.name))
+        self.server = create_server(ROOT / "bots.json", timeout=5.0, port=0)
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(self._stop)
@@ -152,25 +144,22 @@ class PlayHttpTest(unittest.TestCase):
         with urllib.request.urlopen(self.base + "/play", timeout=5) as response:
             self.assertIn("Hanamikoji", response.read().decode("utf-8"))
 
-    def test_saved_play_log_opens_in_reviewer(self):
+    def test_play_log_review_url_token_opens_in_reviewer(self):
         session = PlaySession(
-            registry_by_name()["random"], str(ROOT), first_player=0, timeout=5.0, seed=1, store_dir=Path(self.tmp.name)
+            registry_by_name()["random"], str(ROOT), first_player=0, timeout=5.0, seed=1
         )
         snapshot = play_as_human(session)
-        log_id = snapshot["log"]["id"]
-        status, listing = self.request("GET", "/api/logs")
-        self.assertEqual(status, 200)
-        entry = next(log for log in listing["logs"] if log["id"] == log_id)
-        self.assertEqual(entry["players"], ["random", "Ty"])
-        status, data = self.request("POST", "/api/log", {"id": log_id})
-        self.assertEqual(status, 200)
-        self.assertEqual(data["hero"], "bot")
-        self.assertGreater(len(data["steps"]), 0)
         query = urllib.parse.parse_qs(urllib.parse.urlparse(snapshot["log"]["review_url"]).query)
         token = query["log"][0]
         status, data = self.request("POST", "/api/log", {"token": token})
         self.assertEqual(status, 200)
         self.assertEqual(data["hero"], "bot")
+        self.assertGreater(len(data["steps"]), 0)
+
+    def test_play_log_endpoint_returns_404_without_game(self):
+        status, data = self.request("GET", "/api/play/log")
+        self.assertEqual(status, 404)
+        self.assertIn("error", data)
 
 
 if __name__ == "__main__":

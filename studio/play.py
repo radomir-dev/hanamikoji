@@ -7,11 +7,10 @@ from play.session import PlayError, PlaySession
 
 
 class PlayState:
-    def __init__(self, registry: list[dict], cwd: str, timeout: float, store_dir=None):
+    def __init__(self, registry: list[dict], cwd: str, timeout: float):
         self.registry = registry
         self.cwd = cwd
         self.timeout = timeout
-        self.store_dir = store_dir
         self.session: PlaySession | None = None
         self.lock = threading.Lock()
 
@@ -38,7 +37,6 @@ class PlayState:
                 first_player=first_player,
                 timeout=self.timeout,
                 seed=seed,
-                store_dir=self.store_dir,
                 opponent_spec=opponent_spec,
             )
             return self.session.snapshot()

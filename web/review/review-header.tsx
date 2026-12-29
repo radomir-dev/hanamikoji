@@ -26,6 +26,7 @@ const UploadDrawer = ({ upload }: { upload: UploadLog }) => {
         onSendFile={upload.handleSendFile}
         onSendText={upload.handleSendText}
         onOpen={upload.handleOpenSaved}
+        onDelete={upload.handleDeleteSaved}
       />
     </div>
   );

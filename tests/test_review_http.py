@@ -1,5 +1,4 @@
 import json
-import tempfile
 import threading
 import unittest
 import urllib.error
@@ -17,11 +16,8 @@ STASZEK = "84939614"
 class ReviewHttpTest(unittest.TestCase):
     def setUp(self):
         log = load_log(FIXTURE)
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
         self.server = create_server(
             ROOT / "bots.json", port=0, review=(log, STASZEK, None),
-            logs_dir=Path(self.tmp.name),
         )
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
@@ -109,32 +105,16 @@ class ReviewHttpTest(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("error", error)
 
-    def test_upload_saves_and_deduplicates_log(self):
+    def test_upload_does_not_persist_log(self):
         raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        status, first = self.post_json("/api/log", raw)
+        status, data = self.post_json("/api/log", raw)
         self.assertEqual(status, 200)
-        self.assertEqual(first["stored"], {"id": "table-968845101", "duplicate": False})
-        status, second = self.post_json("/api/log", raw)
-        self.assertEqual(status, 200)
-        self.assertEqual(second["stored"], {"id": "table-968845101", "duplicate": True})
-        status, listing = self.get_json("/api/logs")
-        self.assertEqual(status, 200)
-        self.assertEqual(listing["logs"], [{
-            "id": "table-968845101",
-            "table_id": "968845101",
-            "players": ["JasJones123", "staszek_alcatraz"],
-        }])
-
-    def test_opens_saved_log_by_id(self):
-        raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        self.post_json("/api/log", raw)
-        status, data = self.post_json("/api/log", {"id": "table-968845101"})
-        self.assertEqual(status, 200)
-        self.assertEqual(len(data["steps"]), 63)
-        self.assertEqual(data["hero"], data["players"][0]["id"])
-        status, error = self.post_json("/api/log", {"id": "table-0"})
+        self.assertNotIn("stored", data)
+        status, error = self.get_json("/api/logs")
+        self.assertEqual(status, 404)
+        status, error = self.post_json("/api/log", {"id": "table-968845101"})
         self.assertEqual(status, 400)
-        self.assertIn("unknown log", error["error"])
+        self.assertIn("error", error)
 
     def test_long_request_line_is_served(self):
         url = self.base + "/reviewer?log=" + ("x" * 70000)
