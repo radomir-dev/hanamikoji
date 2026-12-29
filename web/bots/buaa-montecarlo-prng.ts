@@ -13,6 +13,22 @@ const SHIFT_29 = 2n ** 29n;
 const SHIFT_30 = 2n ** 30n;
 const SHIFT_31 = 2n ** 31n;
 const SHIFT_33 = 2n ** 33n;
+const FAST_MODULUS = 2_147_483_647;
+const FAST_MULTIPLIER = 48_271;
+
+export interface FastRng {
+  state: number;
+}
+
+export const createFastRng = (seed: bigint): FastRng => {
+  const value = Number(seed % BigInt(FAST_MODULUS));
+  return { state: value === 0 ? 1 : value };
+};
+
+export const fastIndex = (rng: FastRng, bound: number): number => {
+  rng.state = (rng.state * FAST_MULTIPLIER) % FAST_MODULUS;
+  return rng.state % bound;
+};
 
 const xor64 = (left: bigint, right: bigint): bigint => {
   const leftHigh = Number((left / TWO_32) % TWO_32);

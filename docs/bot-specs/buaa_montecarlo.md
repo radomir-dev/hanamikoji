@@ -112,3 +112,7 @@ choose(view):
 1. Sampling builds the pool and shuffles once per iteration; each candidate clones the world and shares the rollout seed.
 2. The exact solver is only entered with at most two action slots left, which keeps the branching small; no memoisation is required.
 3. Keep the hot loop allocation-light: fixed-size seven-element arrays for card counts, typed arrays optional.
+
+## Own implementation decisions
+
+1. The 64-bit splitmix-style generator drives the world shuffle and iteration seeds; the rollout continuation uses a faster 32-bit Park-Miller generator seeded from the shared rollout seed, and multiset enumeration prunes directly by hand counts. Both keep rollouts deterministic and comparable across candidates while raising samples per budget.

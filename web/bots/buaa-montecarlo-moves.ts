@@ -52,34 +52,30 @@ export const moveKey = (code: number): string => {
   return `${kind + 1}${cardsToLetters(cards)}`;
 };
 
-const allowsMultiset = (hand: readonly number[], cards: readonly number[]): boolean => {
-  let index = 0;
-  while (index < cards.length) {
-    const card = cards[index] ?? 0;
-    let needed = 0;
-    while (index < cards.length && cards[index] === card) {
-      needed += 1;
-      index += 1;
-    }
-    if ((hand[card] ?? 0) < needed) {
-      return false;
+const copyCard = (chosen: number[], card: number, count: number, grow: boolean): void => {
+  for (let copy = 0; copy < count; copy += 1) {
+    if (grow) {
+      chosen.push(card);
+    } else {
+      chosen.pop();
     }
   }
-  return true;
 };
 
 const collectMultisets = (hand: readonly number[], size: number, visit: (cards: number[]) => void): void => {
-  const walk = (start: number, remaining: number, chosen: number[]): void => {
+  const walk = (card: number, remaining: number, chosen: number[]): void => {
     if (remaining === 0) {
-      if (allowsMultiset(hand, chosen)) {
-        visit(chosen);
-      }
+      visit(chosen);
       return;
     }
-    for (let card = start; card < CARD_TYPES; card += 1) {
-      chosen.push(card);
-      walk(card, remaining - 1, chosen);
-      chosen.pop();
+    if (card >= CARD_TYPES) {
+      return;
+    }
+    const max = Math.min(hand[card] ?? 0, remaining);
+    for (let take = 0; take <= max; take += 1) {
+      copyCard(chosen, card, take, true);
+      walk(card + 1, remaining - take, chosen);
+      copyCard(chosen, card, take, false);
     }
   };
   walk(0, size, []);

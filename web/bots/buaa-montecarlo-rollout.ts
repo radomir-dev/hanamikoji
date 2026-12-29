@@ -1,7 +1,8 @@
 import type { Seat } from "../engine/types.ts";
 import { addCardInto } from "./buaa-montecarlo-counts.ts";
 import { collectMoves, responseMoves } from "./buaa-montecarlo-moves.ts";
-import { Rng } from "./buaa-montecarlo-prng.ts";
+import type { FastRng } from "./buaa-montecarlo-prng.ts";
+import { createFastRng, fastIndex } from "./buaa-montecarlo-prng.ts";
 import { scoreWorld } from "./buaa-montecarlo-score.ts";
 import type { PendingOffer, World } from "./buaa-montecarlo-types.ts";
 import { applyNormal, applyResponse, cloneWorld } from "./buaa-montecarlo-world.ts";
@@ -31,12 +32,12 @@ const drawIfNeeded = (world: World): void => {
   }
 };
 
-const pickResponse = (pending: PendingOffer, rng: Rng): number | null => {
+const pickResponse = (pending: PendingOffer, rng: FastRng): number | null => {
   const moves = responseMoves(pending);
   if (moves.length === 0) {
     return null;
   }
-  return moves[rng.nextIndex(moves.length)] ?? null;
+  return moves[fastIndex(rng, moves.length)] ?? null;
 };
 
 const solvePending = (world: World, me: Seat): number => {
@@ -86,7 +87,7 @@ export const solveExact = (world: World, me: Seat): number => {
   return solveNormal(world, me);
 };
 
-const takeRolloutStep = (world: World, rng: Rng): boolean => {
+const takeRolloutStep = (world: World, rng: FastRng): boolean => {
   if (world.pending) {
     const response = pickResponse(world.pending, rng);
     if (response === null) {
@@ -100,13 +101,13 @@ const takeRolloutStep = (world: World, rng: Rng): boolean => {
   if (moves.length === 0) {
     return false;
   }
-  const code = moves[rng.nextIndex(moves.length)] ?? 0;
+  const code = moves[fastIndex(rng, moves.length)] ?? 0;
   applyNormal(world, world.active, code);
   return true;
 };
 
 export const runRollout = (world: World, seed: bigint, me: Seat): number => {
-  const rng = new Rng(seed);
+  const rng = createFastRng(seed);
   for (;;) {
     if (isFinished(world)) {
       return scoreWorld(world, me);
