@@ -1,7 +1,0 @@
-name,points,wins,draws,losses,forfeits
-greedy,7.0,7,0,3,0
-will_max,6.0,6,0,4,0
-random,5.0,5,0,5,0
-will_clever,5.0,5,0,5,0
-will_min,5.0,5,0,5,0
-will_random,2.0,2,0,8,0

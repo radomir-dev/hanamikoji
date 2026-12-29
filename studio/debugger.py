@@ -9,7 +9,7 @@ from debugger.session import CommandError, DebugSession
 from hanamikoji.codec import CodecError, decode_json
 from hanamikoji.debug_game import validate_bot_hand
 
-STANDINGS_PATH = Path("tournament/results/final-round-robin/standings.csv")
+STANDINGS_PATH = Path("tournament/results/ts-round-robin/standings.csv")
 
 
 def load_standings(path: Path) -> dict[str, dict]:

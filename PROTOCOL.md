@@ -47,4 +47,4 @@ Scoring: after both players take four turns, each geisha won this round moves to
 
 ## Registry
 
-`bots.json` lists `name`, `command`, `language`, `source` and optional `timeout` (seconds, overrides CLI `--timeout` for that bot; used by slow bots such as `value_pimc`). The initial `hello` handshake has a minimum 15 s startup grace independent of the per-move timeout. The runner supports `--jobs N` to play matches in parallel; per-game seeds and replay filenames stay deterministic.
+`bots.json` lists `name`, `command`, `language`, `source` and optional `timeout` (seconds, overrides CLI `--timeout` for that bot; used by slow bots such as `buaa_montecarlo`). The initial `hello` handshake has a minimum 15 s startup grace independent of the per-move timeout. The runner supports `--jobs N` to play matches in parallel; per-game seeds and replay filenames stay deterministic.

@@ -82,30 +82,19 @@ for (let n = 1; n <= 30; n += 1) {
 
 const BOTS_BY_ELO = [
   "buaa_montecarlo",
-  "buaa_classmate",
   "triw_normal",
   "claude_ai",
-  "cl0udtide_buaa",
   "greedy",
-  "will_dqn2",
   "will_clever",
-  "lazyfish_buaa",
-  "east_fuzzy",
   "will_max",
   "felix_smarter_keri",
-  "prologin_champion",
-  "auto_bot",
-  "will_dqn_vs_rand",
   "felix_keri",
-  "will_dqn_baseline",
-  "will_dqn6",
   "will_random",
   "felix_robert",
   "random",
   "pyhanamikoji",
   "will_min",
   "felix_pink5",
-  "value_pimc",
 ];
 
 export const AVATAR_IDS = Array.from({ length: 30 }, (_, index) => String(index + 1).padStart(2, "0"));
