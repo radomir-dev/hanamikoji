@@ -24,12 +24,13 @@ const Reviewer = isPublic
       return { default: module.ReviewerApp };
     });
 
-const Artwork = import.meta.env.DEV
-  ? lazy(async () => {
-      const module = await import("../artwork/artwork-route.tsx");
-      return { default: module.ArtworkRoute };
-    })
-  : Hidden;
+const Artwork =
+  import.meta.env.DEV && !isPublic
+    ? lazy(async () => {
+        const module = await import("../artwork/artwork-route.tsx");
+        return { default: module.ArtworkRoute };
+      })
+    : Hidden;
 
 export const ROUTES: Record<RoutePath, RouteEntry> = {
   "/debugger": { view: "debugger", component: DebuggerApp },
@@ -48,7 +49,7 @@ export const isRoutePath = (value: string): value is RoutePath => {
     return false;
   }
   if (value === "/artwork") {
-    return import.meta.env.DEV;
+    return import.meta.env.DEV && !isPublic;
   }
   if (isPublic && (value === "/reviewer" || value === "/review")) {
     return false;
