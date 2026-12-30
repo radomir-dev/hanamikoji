@@ -40,8 +40,10 @@ const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
   if (!rect) {
     return null;
   }
-  const offset = Math.round(rect.w * 0.16) * (card.stackIndex ?? 0);
-  return { ...rect, x: rect.x + offset, y: rect.y + offset };
+  const step = card.stackIndex ?? 0;
+  const offsetX = Math.round(rect.w * 0.42) * step;
+  const offsetY = Math.round(rect.w * 0.06) * step;
+  return { ...rect, x: rect.x + offsetX, y: rect.y + offsetY };
 };
 
 const publicRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
