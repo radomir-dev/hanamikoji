@@ -8,63 +8,42 @@ import type { ActionName, PlayOffer, PlaySnapshot } from "./types.ts";
 export interface SelectionState {
   actionName: ActionName | null;
   selectedIds: string[];
-  lockedIds: string[];
 }
 
 export interface SelectionStatus {
   needs: number;
   ready: boolean;
-  canConfirm: boolean;
 }
 
 export const initialSelection = (snapshot: PlaySnapshot): SelectionState => ({
   actionName: snapshot.available_actions[0] ?? null,
   selectedIds: [],
-  lockedIds: [],
 });
 
 export const cleanSelection = (actionName: ActionName | null): SelectionState => ({
   actionName,
   selectedIds: [],
-  lockedIds: [],
 });
 
 export const chooseActionState = (hand: CardPiece[], name: ActionName): SelectionState => ({
   actionName: name,
   selectedIds: preselectedIds(hand, name),
-  lockedIds: [],
 });
 
-const limitFor = (actionName: ActionName | null): number => (actionName === "competition" ? 2 : needsFor(actionName));
-
 export const toggleSelectionState = (state: SelectionState, id: string): SelectionState => {
-  if (state.lockedIds.includes(id)) {
-    return state;
-  }
   if (state.selectedIds.includes(id)) {
     return { ...state, selectedIds: state.selectedIds.filter((item) => item !== id) };
   }
-  if (state.selectedIds.length >= limitFor(state.actionName)) {
+  if (state.selectedIds.length >= needsFor(state.actionName)) {
     return state;
   }
   return { ...state, selectedIds: [...state.selectedIds, id] };
 };
 
-export const confirmSelectionState = (state: SelectionState): SelectionState => {
-  if (state.actionName !== "competition" || state.lockedIds.length > 0 || state.selectedIds.length !== 2) {
-    return state;
-  }
-  return { ...state, lockedIds: [...state.selectedIds], selectedIds: [] };
-};
-
 export const selectionStatus = (snapshot: PlaySnapshot, state: SelectionState): SelectionStatus => {
-  const grouped = state.actionName === "competition";
   const active = snapshot.phase === "human_action" && state.actionName !== null;
-  const selected = state.selectedIds.length;
-  const locked = state.lockedIds.length;
-  const canConfirm = active && grouped && locked === 0 && selected === 2;
-  const ready = active && (grouped ? locked === 2 && selected === 2 : selected === needsFor(state.actionName));
-  return { needs: needsFor(state.actionName), ready, canConfirm };
+  const needs = needsFor(state.actionName);
+  return { needs, ready: active && state.selectedIds.length === needs };
 };
 
 const pickCards = (hand: CardPiece[], ids: string[]): number[] =>
@@ -123,8 +102,7 @@ export const submitSelection = (deps: SubmitDeps): void => {
   if (state.actionName === null || snapshot.phase !== "human_action") {
     return;
   }
-  const grouped = state.actionName === "competition";
-  const ids = grouped ? [...state.lockedIds, ...state.selectedIds] : state.selectedIds;
+  const ids = state.selectedIds;
   playSelectedAction(deps, state.actionName, ids, pickCards(hand, ids));
 };
 

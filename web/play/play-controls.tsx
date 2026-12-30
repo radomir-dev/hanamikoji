@@ -62,21 +62,13 @@ const CompactButton = ({
 
 interface ActionButtonsProps {
   cards: PlayCardsApi;
-  confirming: boolean;
   disabled: boolean;
   count: number;
   actionName: string;
 }
 
-const ActionButtons = ({ cards, confirming, disabled, count, actionName }: ActionButtonsProps) => {
+const ActionButtons = ({ cards, disabled, count, actionName }: ActionButtonsProps) => {
   const t = useT();
-  const primary = () => {
-    if (confirming) {
-      cards.confirmGroup();
-      return;
-    }
-    cards.submit();
-  };
   return (
     <div className="ml-auto flex shrink-0 items-center gap-1">
       <CompactButton
@@ -88,8 +80,14 @@ const ActionButtons = ({ cards, confirming, disabled, count, actionName }: Actio
       >
         {t("common.clear")}
       </CompactButton>
-      <CompactButton disabled={disabled} title={actionName} onClick={primary}>
-        {confirming ? t("play.action.confirmGroup") : t("play.action.execute")}
+      <CompactButton
+        disabled={disabled}
+        title={actionName}
+        onClick={() => {
+          cards.submit();
+        }}
+      >
+        {t("play.action.execute")}
       </CompactButton>
     </div>
   );
@@ -98,13 +96,11 @@ const ActionButtons = ({ cards, confirming, disabled, count, actionName }: Actio
 const ActionControls = ({ cards, actionError }: { cards: PlayCardsApi; actionError: string }) => {
   const t = useT();
   const actionName = cards.actionName === null ? "" : t(ACTIONS[cards.actionName].labelKey);
-  const count = cards.lockedIds.length + cards.selectedIds.length;
-  const confirming = cards.actionName === "competition" && cards.lockedIds.length === 0;
-  const disabled = confirming ? !cards.canConfirm : !cards.ready;
+  const count = cards.selectedIds.length;
   return (
     <div className="flex min-w-0 items-center gap-1.5">
       <CountText count={count} needs={cards.needs} error={actionError} />
-      <ActionButtons cards={cards} confirming={confirming} disabled={disabled} count={count} actionName={actionName} />
+      <ActionButtons cards={cards} disabled={!cards.ready} count={count} actionName={actionName} />
     </div>
   );
 };

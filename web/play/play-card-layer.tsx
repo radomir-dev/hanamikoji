@@ -1,14 +1,13 @@
-import { X } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { TILE_INDEX } from "@/components/artwork/card-art.tsx";
-import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CardFace } from "../components/cards.tsx";
 import { cardRect, createRectContext, tileRect } from "./play-card-rects.ts";
 import type { RectContext } from "./play-card-rects.ts";
 import type { CardPiece, TilePiece } from "./play-cards-model.ts";
+import { DiscardMarker } from "./play-discard-marker.tsx";
 import type { SlotRect } from "./play-slot-context.ts";
 import type { ActionName, PlaySnapshot } from "./types.ts";
 
@@ -31,7 +30,7 @@ const FRONT_STYLE = { backfaceVisibility: "hidden" as const };
 const BACK_STYLE = { backfaceVisibility: "hidden" as const, transform: "rotateY(180deg)" };
 const OUTLINE = "pointer-events-none absolute -inset-0.5 rounded-lg outline-[3px] outline-primary outline-offset-1";
 
-const CardView = ({ card, selected }: { card: CardPiece; selected: boolean }) => (
+const CardView = ({ card, selected, badge }: { card: CardPiece; selected: boolean; badge?: string }) => (
   <div className="relative size-full" style={{ perspective: "900px" }}>
     <div
       className="relative size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
@@ -45,6 +44,11 @@ const CardView = ({ card, selected }: { card: CardPiece; selected: boolean }) =>
       </div>
     </div>
     {selected ? <span className={OUTLINE} /> : null}
+    {badge === undefined ? null : (
+      <span className="absolute right-0.5 bottom-0.5 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-surface">
+        {badge}
+      </span>
+    )}
   </div>
 );
 
@@ -67,7 +71,17 @@ const TileView = ({ tile, starter, selected }: { tile: TilePiece; starter: boole
   </div>
 );
 
-const CardLayerItem = ({ card, ctx, selected }: { card: CardPiece; ctx: RectContext; selected: boolean }) => {
+const CardLayerItem = ({
+  card,
+  ctx,
+  selected,
+  badge,
+}: {
+  card: CardPiece;
+  ctx: RectContext;
+  selected: boolean;
+  badge?: string;
+}) => {
   const rect = cardRect(card, ctx);
   if (!rect) {
     return null;
@@ -77,7 +91,7 @@ const CardLayerItem = ({ card, ctx, selected }: { card: CardPiece; ctx: RectCont
       className="absolute transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none"
       style={positionStyle(rect, selected ? 30 : 20)}
     >
-      <CardView card={card} selected={selected} />
+      <CardView card={card} selected={selected} badge={badge} />
     </div>
   );
 };
@@ -112,47 +126,40 @@ const TileLayerItem = ({
   );
 };
 
-const discardMarkerStyle = (rect: SlotRect): CSSProperties => {
-  const size = Math.max(14, Math.round(rect.w * 0.46));
-  const offsetX = Math.round(rect.w * 0.42);
-  return {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    width: size,
-    height: size,
-    zIndex: 50,
-    transform: `translate(${rect.x + rect.w + offsetX - size}px, ${rect.y + 2}px)`,
-  };
+const groupBadgesFor = (action: ActionName | null, selectedIds: string[]): Map<string, string> => {
+  const badges = new Map<string, string>();
+  if (action !== "competition") {
+    return badges;
+  }
+  for (const [index, id] of selectedIds.entries()) {
+    badges.set(id, index < 2 ? "1" : "2");
+  }
+  return badges;
 };
 
-const DiscardMarker = ({
-  owner,
+const CardItems = ({
   pieces,
-  rects,
+  ctx,
+  selected,
+  badges,
 }: {
-  owner: "human" | "bot";
   pieces: CardPiece[];
-  rects: Record<string, SlotRect>;
-}) => {
-  const t = useT();
-  const hasDiscards = pieces.some((card) => card.zone === `${owner}-played` && card.action === "trade_off");
-  const rect = rects[`${owner}-discard`];
-  if (!hasDiscards || !rect) {
-    return null;
-  }
-  const style = discardMarkerStyle(rect);
-  return (
-    <div
-      className="pointer-events-none absolute grid place-items-center rounded-full border border-ink-red bg-surface text-ink-red shadow-card"
-      style={style}
-      title={t("game.table.discards")}
-      aria-label={t("game.table.discards")}
-    >
-      <X size={Math.round(Number(style.width) * 0.65)} strokeWidth={2.5} aria-hidden="true" />
-    </div>
-  );
-};
+  ctx: RectContext;
+  selected: Set<string>;
+  badges: Map<string, string>;
+}) => (
+  <>
+    {pieces.map((card) => (
+      <CardLayerItem
+        key={card.id}
+        card={card}
+        ctx={ctx}
+        selected={selected.has(card.id)}
+        badge={selected.has(card.id) ? badges.get(card.id) : undefined}
+      />
+    ))}
+  </>
+);
 
 export const PlayCardLayer = ({
   pieces,
@@ -168,19 +175,18 @@ export const PlayCardLayer = ({
   selectedIds: string[];
   selectedAction: ActionName | null;
   snapshot: PlaySnapshot;
-}) => {
-  const ctx: RectContext = createRectContext(pieces, rects, snapshot);
-  const selected = new Set(selectedIds);
-  return (
-    <div className="pointer-events-none absolute inset-0 z-20 overflow-visible">
-      {pieces.map((card) => (
-        <CardLayerItem key={card.id} card={card} ctx={ctx} selected={selected.has(card.id)} />
-      ))}
-      {tiles.map((tile) => (
-        <TileLayerItem key={tile.id} tile={tile} rects={rects} snapshot={snapshot} selectedAction={selectedAction} />
-      ))}
-      <DiscardMarker owner="human" pieces={pieces} rects={rects} />
-      <DiscardMarker owner="bot" pieces={pieces} rects={rects} />
-    </div>
-  );
-};
+}) => (
+  <div className="pointer-events-none absolute inset-0 z-20 overflow-visible">
+    <CardItems
+      pieces={pieces}
+      ctx={createRectContext(pieces, rects, snapshot)}
+      selected={new Set(selectedIds)}
+      badges={groupBadgesFor(selectedAction, selectedIds)}
+    />
+    {tiles.map((tile) => (
+      <TileLayerItem key={tile.id} tile={tile} rects={rects} snapshot={snapshot} selectedAction={selectedAction} />
+    ))}
+    <DiscardMarker owner="human" pieces={pieces} rects={rects} />
+    <DiscardMarker owner="bot" pieces={pieces} rects={rects} />
+  </div>
+);

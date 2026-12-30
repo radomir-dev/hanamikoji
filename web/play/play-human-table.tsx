@@ -36,7 +36,7 @@ export const PlayHumanTable = ({ snapshot, actionError, onAction, onChoice, onNe
           pieces={cards.pieces}
           tiles={cards.tiles}
           rects={layout.rects}
-          selectedIds={[...cards.lockedIds, ...cards.selectedIds]}
+          selectedIds={cards.selectedIds}
           selectedAction={cards.actionName}
           snapshot={snapshot}
         />

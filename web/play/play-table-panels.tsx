@@ -79,7 +79,7 @@ const BottomHandRow = ({ snapshot, cards }: { snapshot: PlaySnapshot; cards: Pla
       owner="human"
       hand={cards.hand}
       active={snapshot.phase === "human_action"}
-      selectedIds={[...cards.lockedIds, ...cards.selectedIds]}
+      selectedIds={cards.selectedIds}
       onToggle={(id) => {
         cards.toggleCard(id);
       }}

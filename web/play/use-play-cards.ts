@@ -9,7 +9,6 @@ import {
   chooseActionState,
   chooseOfferValue,
   cleanSelection,
-  confirmSelectionState,
   initialSelection,
   selectionStatus,
   submitSelection,
@@ -25,13 +24,10 @@ export interface PlayCardsApi {
   hand: CardPiece[];
   actionName: ActionName | null;
   selectedIds: string[];
-  lockedIds: string[];
   needs: number;
   ready: boolean;
-  canConfirm: boolean;
   pickAction: (name: ActionName) => void;
   toggleCard: (id: string) => void;
-  confirmGroup: () => void;
   clear: () => void;
   submit: () => void;
   chooseOffer: (index: number) => void;
@@ -72,7 +68,7 @@ interface SelectionApiDeps {
   pieces: ReturnType<typeof useCardPieces>;
   state: SelectionState;
   setState: (next: (current: SelectionState) => SelectionState) => void;
-  status: { needs: number; ready: boolean; canConfirm: boolean };
+  status: { needs: number; ready: boolean };
   onAction: (action: unknown) => void;
 }
 
@@ -96,16 +92,12 @@ const buildSelectionApi = (deps: SelectionApiDeps) => {
   return {
     actionName: state.actionName,
     selectedIds: state.selectedIds,
-    lockedIds: state.lockedIds,
     ...status,
     pickAction: (name: ActionName) => {
       setState(() => chooseActionState(pieces.hand, name));
     },
     toggleCard: (id: string) => {
       setState((current) => toggleSelectionState(current, id));
-    },
-    confirmGroup: () => {
-      setState((current) => confirmSelectionState(current));
     },
     clear: () => {
       setState((current) => cleanSelection(current.actionName));
