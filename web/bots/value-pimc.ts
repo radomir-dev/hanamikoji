@@ -49,7 +49,7 @@ export const chooseOffer = (state: PlayerView, offer: Offer, options: ChooseOpti
 };
 
 export const bot: Bot = {
-  name: "value_pimc",
+  name: "value_rollout",
   version: "1.0",
   chooseAction: (state) => chooseAction(state),
   respondOffer: (state, offer) => chooseOffer(state, offer),

@@ -50,6 +50,13 @@
     "source": "own determinized UCT tree search in web/bots/uct-mcts.ts"
   },
   {
+    "name": "value_rollout",
+    "command": ["node", "web/bots/serve-bot.ts", "value_rollout"],
+    "language": "TypeScript",
+    "timeout": 10.0,
+    "source": "own value-network PIMC in web/bots/value-pimc.ts"
+  },
+  {
     "name": "weighted_sum",
     "command": ["node", "web/bots/serve-bot.ts", "weighted_sum"],
     "language": "TypeScript",

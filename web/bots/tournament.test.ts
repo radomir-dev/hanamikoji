@@ -31,8 +31,8 @@ const firstLegalBot: Bot = {
 
 const botSpec = (bot: Bot): BotSpec => ({ name: bot.name, open: () => botTransport(bot) });
 
-const pythonRandom = (): BotSpec =>
-  pythonBotSpec({ name: "random", command: ["python3", "-m", "bots.random_bot"] }, ROOT, 5000);
+const subprocessRandom = (): BotSpec =>
+  pythonBotSpec({ name: "random", command: ["node", "web/bots/serve-bot.ts", "random"] }, ROOT, 5000);
 
 const syntheticOutcome = (tsWon: boolean, reason: "normal" | "forfeit" = "normal"): SeriesOutcome => {
   const result: MatchResult = {
@@ -57,7 +57,7 @@ const outcomes = (wins: number, normalLosses: number, forfeitLosses = 0): Series
 ];
 
 await test("a TypeScript bot plays a complete match against a Python bot", async () => {
-  const result = await playMatch([botSpec(firstLegalBot), pythonRandom()], { seed: 1, timeoutMs: 5000 });
+  const result = await playMatch([botSpec(firstLegalBot), subprocessRandom()], { seed: 1, timeoutMs: 5000 });
   assert.equal(result.reason, "normal", result.detail);
   assert.ok(result.moves.length > 0);
   assert.equal(result.bots[0], "ts-first");
@@ -113,7 +113,7 @@ await test("series summary applies the noise margin and forfeit gate", () => {
 });
 
 await test("a bot series runs alternating seats against a Python bot", async () => {
-  const summary = await runSeries(botSpec(firstLegalBot), pythonRandom(), {
+  const summary = await runSeries(botSpec(firstLegalBot), subprocessRandom(), {
     games: 4,
     seed: 20,
     timeoutMs: 5000,
@@ -141,7 +141,7 @@ export const bot = {
     await writeFile(modulePath, source);
     const spec = await loadBotSpec(modulePath);
     assert.equal(spec.name, "temp-bot");
-    const result = await playMatch([spec, pythonRandom()], { seed: 2, timeoutMs: 5000 });
+    const result = await playMatch([spec, subprocessRandom()], { seed: 2, timeoutMs: 5000 });
     assert.equal(result.reason, "normal", result.detail);
 
     const invalidPath = path.join(directory, "invalid.ts");

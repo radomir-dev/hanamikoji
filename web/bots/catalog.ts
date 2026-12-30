@@ -7,6 +7,7 @@ import { bot as randomBot } from "./random.ts";
 import { bot as triwNormal } from "./triw-normal.ts";
 import type { Bot } from "./types.ts";
 import { bot as uctMcts } from "./uct-mcts.ts";
+import { bot as valueRollout } from "./value-pimc.ts";
 import { createWillClever, createWillMax, createWillMin, createWillRandom } from "./will-heuristic.ts";
 
 type BotFactory = () => Bot;
@@ -20,6 +21,7 @@ const FACTORIES: Record<string, BotFactory> = {
   random: () => randomBot,
   possession_rules: () => triwNormal,
   uct_mcts: () => uctMcts,
+  value_rollout: () => valueRollout,
   weighted_sum: () => createWillClever(),
   high_sum: () => createWillMax(),
   low_sum: () => createWillMin(),

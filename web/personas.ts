@@ -83,6 +83,7 @@ for (let n = 1; n <= 30; n += 1) {
 const BOTS_BY_ELO = [
   "round_rollout",
   "uct_mcts",
+  "value_rollout",
   "possession_rules",
   "tanh_margin",
   "greedy",
