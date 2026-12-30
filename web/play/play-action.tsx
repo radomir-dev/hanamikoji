@@ -31,7 +31,7 @@ const preselected = (snapshot: PlaySnapshot, name: ActionName | null): number[] 
   return snapshot.hand.map((_, index) => index);
 };
 
-const useActionSelection = (snapshot: PlaySnapshot) => {
+export const useActionSelection = (snapshot: PlaySnapshot) => {
   const [actionName, setActionName] = useState<ActionName | null>(firstAvailable(snapshot));
   const [selected, setSelected] = useState<number[]>(() => preselected(snapshot, firstAvailable(snapshot)));
   const needs = actionName === null ? 0 : ACTIONS[actionName].needs;

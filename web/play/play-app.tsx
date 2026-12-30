@@ -29,7 +29,12 @@ const activeOpponent = (bots: PlayBotOption[], param: string, primary: string): 
   return others.includes("round_rollout") ? "round_rollout" : (others[0] ?? primary);
 };
 
-const modeValue = (param: string): PlayMode => (param === "bots" ? "bots" : "human");
+const modeValue = (param: string): PlayMode => {
+  if (import.meta.env.VITE_PUBLIC === "1") {
+    return "human";
+  }
+  return param === "bots" ? "bots" : "human";
+};
 
 interface ScreenProps {
   state: PlayUiState;

@@ -43,19 +43,21 @@ const Tile = ({ name, selected, disabled, starter, onPick }: TileProps) => {
 export const ActionTiles = ({
   snapshot,
   selected,
+  disabled = false,
   onPick,
 }: {
   snapshot: PlaySnapshot;
   selected: ActionName | null;
+  disabled?: boolean;
   onPick: (name: ActionName) => void;
 }) => (
-  <div className="action-tabs flex flex-wrap gap-2.5 max-md:gap-1.5">
+  <div className="action-tabs flex flex-nowrap gap-2.5 max-md:gap-1.5">
     {ACTION_ORDER.map((name) => (
       <Tile
         key={name}
         name={name}
         selected={selected === name}
-        disabled={!snapshot.available_actions.includes(name)}
+        disabled={disabled || !snapshot.available_actions.includes(name)}
         starter={snapshot.match_first_player === 0}
         onPick={onPick}
       />
