@@ -38,9 +38,11 @@ const LogActions = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame
           <a className={buttonVariants({ variant: "outline" })} href={log.download_url} download="hanamikoji-play.json">
             {t("play.log.download")}
           </a>
-          <a className={buttonVariants({ variant: "outline" })} href={log.review_url}>
-            {t("play.log.openReview")}
-          </a>
+          {import.meta.env.VITE_PUBLIC === "1" ? null : (
+            <a className={buttonVariants({ variant: "outline" })} href={log.review_url}>
+              {t("play.log.openReview")}
+            </a>
+          )}
         </>
       )}
       <Button onClick={onNewGame}>{t("common.newGame")}</Button>

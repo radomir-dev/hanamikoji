@@ -31,12 +31,8 @@ export const runCommand = async (setState: SetPlayState, command: () => Promise<
   }
 };
 
-export const resetGame = async (setState: SetPlayState): Promise<void> => {
+export const resetGame = (setState: SetPlayState): void => {
   setState((current) => ({ ...current, busy: true, actionError: "" }));
-  try {
-    await endPlay();
-  } catch {
-    // the game can still be reset locally when the server has no session
-  }
+  endPlay();
   setState((current) => ({ ...current, session: null, busy: false }));
 };

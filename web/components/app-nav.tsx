@@ -8,6 +8,7 @@ import type { MessageKey } from "@/lib/i18n/messages-en.ts";
 import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
+import { withBase } from "./base-path.ts";
 import type { RoutePath } from "./routing.ts";
 
 export const NAV_SLOT_ID = "app-nav-slot";
@@ -16,7 +17,15 @@ type Navigate = (path: RoutePath) => void;
 
 const TABS: { path: RoutePath; labelKey: MessageKey; views: RoutePath[] }[] = [
   { path: "/debugger", labelKey: "nav.debugger", views: ["/debugger"] },
-  { path: "/reviewer", labelKey: "nav.reviewer", views: ["/reviewer", "/review"] },
+  ...(import.meta.env.VITE_PUBLIC === "1"
+    ? []
+    : [
+        {
+          path: "/reviewer" as const,
+          labelKey: "nav.reviewer" as const,
+          views: ["/reviewer" as const, "/review" as const],
+        },
+      ]),
   { path: "/play", labelKey: "nav.play", views: ["/play"] },
   ...(import.meta.env.DEV
     ? [{ path: "/artwork" as const, labelKey: "nav.artwork" as const, views: ["/artwork" as const] }]
@@ -34,7 +43,7 @@ const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, 
 const BrandLink = ({ onNavigate }: { onNavigate: Navigate }) => (
   <a
     className="mr-auto flex items-center gap-2.5 text-foreground no-underline"
-    href="/debugger"
+    href={withBase("/debugger")}
     onClick={(event) => {
       handleLinkClick(event, "/debugger", onNavigate);
     }}
@@ -55,7 +64,7 @@ const RouteTabs = ({ pathname, onNavigate }: { pathname: RoutePath; onNavigate: 
         return (
           <a
             key={tab.path}
-            href={tab.path}
+            href={withBase(tab.path)}
             aria-current={active ? "page" : undefined}
             className={cn(
               "rounded-lg px-4 py-1.5 text-[13px] font-semibold no-underline max-sm:px-3 max-sm:text-xs",

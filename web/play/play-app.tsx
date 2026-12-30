@@ -86,7 +86,7 @@ const gameHandlers = (setState: SetPlayState) => ({
     void runCommand(setState, nextRound);
   },
   onNewGame: () => {
-    void resetGame(setState);
+    resetGame(setState);
   },
 });
 

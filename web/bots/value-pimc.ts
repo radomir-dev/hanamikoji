@@ -48,9 +48,11 @@ export const chooseOffer = (state: PlayerView, offer: Offer, options: ChooseOpti
   });
 };
 
-export const bot: Bot = {
+export const createValuePimcBot = (options: ChooseOptions = {}): Bot => ({
   name: "value_rollout",
   version: "1.0",
-  chooseAction: (state) => chooseAction(state),
-  respondOffer: (state, offer) => chooseOffer(state, offer),
-};
+  chooseAction: (state) => chooseAction(state, options),
+  respondOffer: (state, offer) => chooseOffer(state, offer, options),
+});
+
+export const bot: Bot = createValuePimcBot();
