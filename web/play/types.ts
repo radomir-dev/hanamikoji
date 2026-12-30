@@ -30,6 +30,7 @@ export interface PlayLogInfo {
   id: string;
   human_won: boolean;
   download_url: string;
+  file_name: string;
   review_url: string;
 }
 

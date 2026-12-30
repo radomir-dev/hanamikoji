@@ -35,7 +35,7 @@ const LogActions = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame
     <div className="mt-auto flex flex-wrap items-center justify-end gap-2.5 pt-1">
       {log === null ? null : (
         <>
-          <a className={buttonVariants({ variant: "outline" })} href={log.download_url} download="hanamikoji-play.json">
+          <a className={buttonVariants({ variant: "outline" })} href={log.download_url} download={log.file_name}>
             {t("play.log.download")}
           </a>
           {import.meta.env.VITE_PUBLIC === "1" ? null : (
