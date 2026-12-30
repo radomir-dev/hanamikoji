@@ -33,6 +33,13 @@ export interface PlayLogInfo {
   review_url: string;
 }
 
+export interface PlaySpectator {
+  hands: number[][];
+  secrets: (number | null)[];
+  discards: number[][];
+  history: PlayHistoryEntry[];
+}
+
 export type PlayPhase = "bot_turn" | "human_action" | "human_choice" | "round_end" | "game_over" | "error";
 export type PlayMode = "human" | "bots";
 
@@ -61,6 +68,7 @@ export interface PlaySnapshot {
   hand_counts: { human: number; bot: number };
   pending: PlayOffer | null;
   history: PlayHistoryEntry[];
+  spectator: PlaySpectator | null;
   winner: "human" | "bot" | "draw" | null;
   error: string | null;
   log: PlayLogInfo | null;

@@ -1,4 +1,4 @@
-import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { parseAsBoolean, parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useEffect, useRef } from "react";
 
 import { useT } from "@/lib/i18n/use-t.ts";
@@ -93,6 +93,7 @@ const gameHandlers = (setState: SetPlayState) => ({
 const PlayScreen = ({ state, setState }: ScreenProps) => {
   useBotsAutoStep(state, setState);
   useBotsAutoNextRound(state, setState);
+  const [revealParam, setRevealParam] = useQueryState("reveal", parseAsBoolean.withDefault(false));
   if (state.session === null) {
     return null;
   }
@@ -101,6 +102,10 @@ const PlayScreen = ({ state, setState }: ScreenProps) => {
       snapshot={state.session}
       busy={state.busy || state.starting}
       actionError={state.actionError}
+      revealed={state.session.mode === "bots" && revealParam}
+      onToggleReveal={() => {
+        void setRevealParam(!revealParam, { history: "replace" });
+      }}
       {...gameHandlers(setState)}
     />
   );

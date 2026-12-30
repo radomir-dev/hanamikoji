@@ -47,8 +47,25 @@ const isSnapshotTables = (value: Record<string, unknown>): boolean =>
   isRecord(value.used) &&
   isRecord(value.hand_counts);
 
+const isSpectator = (value: unknown): boolean => {
+  if (value === null) {
+    return true;
+  }
+  return (
+    isRecord(value) &&
+    Array.isArray(value.hands) &&
+    value.hands.every(isNumberArray) &&
+    Array.isArray(value.secrets) &&
+    value.secrets.every((card) => card === null || isNumber(card)) &&
+    Array.isArray(value.discards) &&
+    value.discards.every(isNumberArray) &&
+    Array.isArray(value.history)
+  );
+};
+
 const isSnapshotTail = (value: Record<string, unknown>): boolean =>
   isOffer(value.pending) &&
+  isSpectator(value.spectator) &&
   isLog(value.log) &&
   (value.error === null || isText(value.error)) &&
   (value.winner === null || isText(value.winner));

@@ -37,5 +37,7 @@ export const enPlay = {
   "play.log.winSaved": "Winning game log saved and ready for analysis.",
   "play.gameover.title": "Game over — {winner}",
   "play.log.choice": "Choice",
+  "play.reveal.show": "Reveal all cards",
+  "play.reveal.hide": "Hide hidden cards",
   "play.api.noSession": "Server did not return a game state.",
 } as const;

@@ -124,16 +124,17 @@ const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   );
 };
 
-export const PlayLog = ({ snapshot }: { snapshot: PlaySnapshot }) => {
+export const PlayLog = ({ snapshot, revealed }: { snapshot: PlaySnapshot; revealed: boolean }) => {
   const t = useT();
+  const history = revealed && snapshot.spectator !== null ? snapshot.spectator.history : snapshot.history;
   return (
     <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card">
       <h2 className="mb-3 font-serif text-lg font-semibold">{t("game.log.roundTitle", { round: snapshot.round })}</h2>
-      {snapshot.history.length === 0 ? (
+      {history.length === 0 ? (
         <p className="m-0 text-xs text-text-2">{t("game.log.empty")}</p>
       ) : (
         <ol className="m-0 flex list-none flex-col p-0">
-          {toItems(snapshot.history, t)
+          {toItems(history, t)
             .map((item) => <LogRow key={item.key} snapshot={snapshot} item={item} />)
             .toReversed()}
         </ol>

@@ -96,16 +96,42 @@ interface PlayGameProps {
   snapshot: PlaySnapshot;
   busy: boolean;
   actionError: string;
+  revealed: boolean;
+  onToggleReveal: () => void;
   onAction: (action: unknown) => void;
   onChoice: (choice: number) => void;
   onNextRound: () => void;
   onNewGame: () => void;
 }
 
+const PlayBoard = ({
+  snapshot,
+  busy,
+  actionError,
+  revealed,
+  handlers,
+}: {
+  snapshot: PlaySnapshot;
+  busy: boolean;
+  actionError: string;
+  revealed: boolean;
+  handlers: PromptHandlers;
+}) => (
+  <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
+    <main className="flex min-w-0 flex-col gap-4">
+      <PlayTable snapshot={snapshot} revealed={revealed} />
+      <PromptPanel snapshot={snapshot} busy={busy} actionError={actionError} handlers={handlers} />
+    </main>
+    <PlayLog snapshot={snapshot} revealed={revealed} />
+  </div>
+);
+
 export const PlayGame = ({
   snapshot,
   busy,
   actionError,
+  revealed,
+  onToggleReveal,
   onAction,
   onChoice,
   onNextRound,
@@ -119,14 +145,14 @@ export const PlayGame = ({
   };
   return (
     <div className="relative mx-auto max-w-[1460px] px-5 pt-4 pb-10">
-      <PlayTopbar snapshot={snapshot} busy={busy} onNewGame={onNewGame} />
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
-        <main className="flex min-w-0 flex-col gap-4">
-          <PlayTable snapshot={snapshot} />
-          <PromptPanel snapshot={snapshot} busy={busy} actionError={actionError} handlers={handlers} />
-        </main>
-        <PlayLog snapshot={snapshot} />
-      </div>
+      <PlayTopbar
+        snapshot={snapshot}
+        busy={busy}
+        onNewGame={onNewGame}
+        revealed={revealed}
+        onToggleReveal={onToggleReveal}
+      />
+      <PlayBoard snapshot={snapshot} busy={busy} actionError={actionError} revealed={revealed} handlers={handlers} />
     </div>
   );
 };

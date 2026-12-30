@@ -219,6 +219,15 @@ class PlaySession:
                 entry["cards"] = [None] * len(entry.get("cards", []))
         return entries
 
+    def _spectator_reveal(self) -> dict:
+        game = self.game
+        return {
+            "hands": [sorted(game.hands[BOT]), sorted(game.hands[HUMAN])],
+            "secrets": list(game.secrets),
+            "discards": [sorted(game.discards[BOT]), sorted(game.discards[HUMAN])],
+            "history": copy.deepcopy(game.history),
+        }
+
     def snapshot(self) -> dict:
         game = self.game
         phase = self.phase()
@@ -262,6 +271,7 @@ class PlaySession:
             "hand_counts": {"human": len(game.hands[HUMAN]), "bot": len(game.hands[BOT])},
             "pending": pending,
             "history": self._spectator_history() if hidden else copy.deepcopy(game.view(HUMAN)["round_history"]),
+            "spectator": self._spectator_reveal() if hidden else None,
             "winner": None
             if game.winner is None
             else ("human" if game.winner == HUMAN else "bot" if game.winner == BOT else "draw"),
