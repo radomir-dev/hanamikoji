@@ -128,7 +128,7 @@ export const PlayLog = ({ snapshot, revealed }: { snapshot: PlaySnapshot; reveal
   const t = useT();
   const history = revealed && snapshot.spectator !== null ? snapshot.spectator.history : snapshot.history;
   return (
-    <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+    <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card max-md:hidden">
       <h2 className="mb-3 font-serif text-lg font-semibold">{t("game.log.roundTitle", { round: snapshot.round })}</h2>
       {history.length === 0 ? (
         <p className="m-0 text-xs text-text-2">{t("game.log.empty")}</p>

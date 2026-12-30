@@ -11,7 +11,7 @@ import { PlayTopbar } from "./play-topbar.tsx";
 import type { PlaySnapshot } from "./types.ts";
 
 const PROMPT_CLASS =
-  "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card";
+  "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card max-md:min-h-0 max-md:flex-1 max-md:gap-2 max-md:rounded-xl max-md:p-2.5 max-md:shadow-none max-md:[&_h2]:text-base";
 
 const busyLabel = (snapshot: PlaySnapshot, t: Translate): string => {
   if (snapshot.mode !== "bots") {
@@ -63,7 +63,7 @@ const PromptBody = ({ snapshot, handlers }: { snapshot: PlaySnapshot; handlers: 
   return <PlayEndPrompt snapshot={snapshot} onNewGame={handlers.handleNewGame} />;
 };
 
-const isBotsTurn = (snapshot: PlaySnapshot): boolean => snapshot.mode === "bots" && snapshot.phase === "bot_turn";
+const isBotsTurn = (snapshot: PlaySnapshot): boolean => snapshot.phase === "bot_turn";
 
 const PromptPanel = ({
   snapshot,
@@ -117,8 +117,8 @@ const PlayBoard = ({
   revealed: boolean;
   handlers: PromptHandlers;
 }) => (
-  <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
-    <main className="flex min-w-0 flex-col gap-4">
+  <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:items-stretch max-md:gap-1.5">
+    <main className="flex min-w-0 flex-col gap-4 max-md:min-h-0 max-md:flex-1 max-md:gap-1.5">
       <PlayTable snapshot={snapshot} revealed={revealed} />
       <PromptPanel snapshot={snapshot} busy={busy} actionError={actionError} handlers={handlers} />
     </main>
@@ -144,7 +144,7 @@ export const PlayGame = ({
     handleNewGame: onNewGame,
   };
   return (
-    <div className="relative mx-auto max-w-[1460px] px-5 pt-4 pb-10">
+    <div className="relative mx-auto w-full max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-2 max-md:pt-2 max-md:pb-2">
       <PlayTopbar
         snapshot={snapshot}
         busy={busy}

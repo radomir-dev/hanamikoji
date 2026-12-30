@@ -20,7 +20,7 @@ export const chooseDrawCommand = (session: SessionHost, payload: unknown): void 
   } catch (error) {
     throw new CommandError(errorText(error));
   }
-  session.record("draw", card);
+  session.record("draw", { card });
 };
 
 const offerForResponse = (session: SessionHost): Offer => {
@@ -87,7 +87,7 @@ export const submitActionCommand = async (session: SessionHost, payload: unknown
   const name = typeof data.action === "string" ? data.action : null;
   const hidden = isHiddenAction(name, data);
   applyHumanAction(session, action, name, hidden);
-  session.record("action", hidden ? { action: name } : action);
+  session.record("action", { action: hidden ? { action: name } : action });
   if (!hidden && session.game.pending !== null) {
     await respondToOwnOffer(session);
     return;
@@ -123,7 +123,7 @@ export const submitChoiceCommand = (session: SessionHost, payload: unknown): voi
   } catch (error) {
     throw new CommandError(errorText(error));
   }
-  session.record("choice", choice);
+  session.record("choice", { choice });
   settleSession(session);
 };
 
@@ -137,7 +137,7 @@ export const submitRevealCommand = (session: SessionHost, payload: unknown): voi
   } catch (error) {
     throw new CommandError(errorText(error));
   }
-  session.record("reveal", card);
+  session.record("reveal", { card });
   settleSession(session);
 };
 
@@ -151,6 +151,6 @@ export const submitBotHandCommand = (session: SessionHost, payload: unknown): vo
   } catch (error) {
     throw new CommandError(errorText(error));
   }
-  session.record("hand", cards);
+  session.record("hand", { cards });
   settleSession(session);
 };

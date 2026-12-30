@@ -2,18 +2,17 @@ import { translateCurrent } from "@/lib/i18n/use-t.ts";
 
 import { api, errorMessage, isSessionResponse } from "./debugger-api.ts";
 import type { CommandOptions, DebuggerContext } from "./debugger-context.ts";
-import type { HistoryMode, SessionResponse, SessionSnapshot } from "./types.ts";
+import type { HistoryMode, SessionSnapshot } from "./types.ts";
 
 export const applySnapshot = (ctx: DebuggerContext, snap: SessionSnapshot, history: HistoryMode = "push") => {
-  const { setSession, setToken, setBotParam, setFirstParam, setActionError, setFormError } = ctx;
+  const { setSession, setToken, setBotParam, setFirstParam, setActionError } = ctx;
   setSession(snap);
   void setToken(snap.state, { history });
   if (snap.bot.name !== "") {
     void setBotParam(snap.bot.name, { history: "replace" });
   }
-  void setFirstParam(snap.first_player, { history: "replace" });
+  void setFirstParam(snap.match_first_player, { history: "replace" });
   setActionError("");
-  setFormError("");
 };
 
 const clearSelectionParams = (ctx: DebuggerContext) => {
@@ -21,10 +20,15 @@ const clearSelectionParams = (ctx: DebuggerContext) => {
   void ctx.setCardsParam("", { history: "replace" });
 };
 
-export const runCommand = async (ctx: DebuggerContext, options: CommandOptions) => {
+const releaseBusy = (ctx: DebuggerContext) => {
+  ctx.setBusy(false);
+  ctx.setBusyText("");
+};
+
+export const runCommand = async (ctx: DebuggerContext, options: CommandOptions): Promise<boolean> => {
   const { name, body, message, clearSelection = false, history = "push" } = options;
   if (ctx.busy || ctx.session === null) {
-    return;
+    return false;
   }
   ctx.setBusy(true);
   ctx.setBusyText(message);
@@ -35,68 +39,54 @@ export const runCommand = async (ctx: DebuggerContext, options: CommandOptions) 
       clearSelectionParams(ctx);
     }
     applySnapshot(ctx, data.session, history);
+    return true;
   } catch (error) {
     ctx.setActionError(errorMessage(error));
+    return false;
   } finally {
-    ctx.setBusy(false);
-    ctx.setBusyText("");
+    releaseBusy(ctx);
   }
 };
 
-const startRequest = async (ctx: DebuggerContext, session: SessionSnapshot | null): Promise<SessionResponse> => {
-  if (session !== null) {
-    return await api("/api/session/hand", isSessionResponse, { method: "POST", body: { cards: ctx.setupHand } });
-  }
-  return await api("/api/session", isSessionResponse, {
-    method: "POST",
-    body: { bot: ctx.effectiveBot, hand: ctx.setupHand, first_player: ctx.firstParam },
-  });
-};
+export interface SessionSetup {
+  bot: string;
+  first: number;
+  history?: HistoryMode;
+}
 
-const runStart = async (ctx: DebuggerContext, session: SessionSnapshot | null) => {
+export const startSession = async (ctx: DebuggerContext, setup: SessionSetup) => {
+  const { bot, first, history = "replace" } = setup;
+  if (bot === "") {
+    return;
+  }
   try {
-    const data = await startRequest(ctx, session);
-    void ctx.setSetupHandParam("", { history: "replace" });
-    applySnapshot(ctx, data.session);
+    const data = await api("/api/session", isSessionResponse, {
+      method: "POST",
+      body: { bot, first_player: first },
+    });
+    clearSelectionParams(ctx);
+    applySnapshot(ctx, data.session, history);
   } catch (error) {
-    ctx.setFormError(errorMessage(error));
-  } finally {
-    ctx.setBusy(false);
-    ctx.setBusyText("");
+    ctx.setFatalError(errorMessage(error));
   }
 };
 
-export const startGame = async (ctx: DebuggerContext) => {
-  const { busy, setupHand, effectiveBot, session } = ctx;
-  if (busy) {
+export const startRound = async (ctx: DebuggerContext) => {
+  if (ctx.setupHand.length !== 6) {
     return;
   }
-  if (setupHand.length !== 6 || !effectiveBot) {
-    ctx.setFormError(translateCurrent("debugger.setup.errorPick"));
-    return;
+  const started = await runCommand(ctx, {
+    name: "hand",
+    body: { cards: ctx.setupHand },
+    message: translateCurrent("debugger.setup.startingRound"),
+  });
+  if (started) {
+    void ctx.setSetupHandParam("", { history: "replace" });
   }
-  ctx.setBusy(true);
-  ctx.setBusyText(
-    session ? translateCurrent("debugger.setup.startingRound") : translateCurrent("debugger.setup.startingBot")
-  );
-  ctx.setFormError("");
-  await runStart(ctx, session);
 };
 
 export const newGame = async (ctx: DebuggerContext) => {
-  if (ctx.busy) {
-    return;
-  }
-  ctx.setBusy(true);
-  try {
-    await api("/api/session", isSessionResponse, { method: "DELETE" });
-  } catch {
-    /* ignore */
-  }
-  ctx.setBusy(false);
-  ctx.setSession(null);
   ctx.setFatalError("");
-  clearSelectionParams(ctx);
-  void ctx.setToken(null, { history: "push" });
   void ctx.setSetupHandParam("", { history: "replace" });
+  await startSession(ctx, { bot: ctx.effectiveBot, first: ctx.firstParam, history: "push" });
 };

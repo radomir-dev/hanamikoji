@@ -1,41 +1,12 @@
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
 
-import { ACTIONS, CARD_COUNTS } from "../components/cards.tsx";
-import { parseCards, parseHand } from "./debugger-api.ts";
-import { newGame, runCommand, startGame } from "./debugger-commands.ts";
+import { ACTIONS } from "../components/cards.tsx";
+import { parseCards } from "./debugger-api.ts";
+import { runCommand } from "./debugger-commands.ts";
 import type { DebuggerContext } from "./debugger-context.ts";
 import { actionPayload, resolveAction } from "./debugger-helpers.ts";
+import { buildSetupHandlers } from "./debugger-setup-actions.ts";
 import type { ActionName, Card, DebuggerActions, DebuggerHandlers } from "./types.ts";
-
-export { applySnapshot, newGame, runCommand, startGame } from "./debugger-commands.ts";
-
-const appendHandCard = (value: string, card: Card) => {
-  const hand = parseHand(value);
-  if (hand.length >= 6) {
-    return value;
-  }
-  const limit = CARD_COUNTS[card] ?? 0;
-  if (hand.filter((c) => c === card).length >= limit) {
-    return value;
-  }
-  return [...hand, card].join("");
-};
-
-export const addHandCard = (ctx: DebuggerContext, card: Card) => {
-  void ctx.setSetupHandParam((value) => appendHandCard(value, card), { history: "replace" });
-  ctx.setFormError("");
-};
-
-const dropHandCard = (value: string, index: number) => {
-  const next = parseHand(value);
-  next.splice(index, 1);
-  return next.join("");
-};
-
-export const removeHandCard = (ctx: DebuggerContext, index: number) => {
-  void ctx.setSetupHandParam((value) => dropHandCard(value, index), { history: "replace" });
-  ctx.setFormError("");
-};
 
 export const pickAction = (ctx: DebuggerContext, name: ActionName) => {
   const { session } = ctx;
@@ -158,34 +129,15 @@ const buildSecondaryHandlers = (ctx: DebuggerContext) => ({
       clearSelection: true,
     });
   },
-  handleNewGame: () => {
-    void newGame(ctx);
-  },
 });
 
 const buildHandlers = (ctx: DebuggerContext): DebuggerHandlers => ({
   ...buildPrimaryHandlers(ctx),
   ...buildSecondaryHandlers(ctx),
+  ...buildSetupHandlers(ctx),
 });
 
-export const createActions = (ctx: DebuggerContext): DebuggerActions => ({
-  handleAddHandCard: (card: Card) => {
-    addHandCard(ctx, card);
-  },
-  handleRemoveHandCard: (index: number) => {
-    removeHandCard(ctx, index);
-  },
-  handleStartGame: () => {
-    void startGame(ctx);
-  },
-  handleNewGame: () => {
-    void newGame(ctx);
-  },
-  handleBotChange: (value: string) => {
-    void ctx.setBotParam(value, { history: "replace" });
-  },
-  handleFirstChange: (value: number) => {
-    void ctx.setFirstParam(value, { history: "replace" });
-  },
-  handlers: buildHandlers(ctx),
-});
+export const createActions = (ctx: DebuggerContext): DebuggerActions => {
+  const handlers = buildHandlers(ctx);
+  return { handleNewGame: handlers.handleNewGame, handlers };
+};

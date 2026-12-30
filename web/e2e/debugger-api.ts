@@ -37,7 +37,7 @@ const startSetupRound = async (page: Page): Promise<void> => {
 };
 
 const tryPoolCards = async (page: Page, left: number): Promise<boolean> => {
-  const submit = page.locator(".prompt .mt-auto button:not([disabled])").last();
+  const submit = page.locator(".prompt button:not([disabled])").last();
   if ((await submit.count()) > 0) {
     await submit.click();
     await page.waitForTimeout(150);
@@ -84,7 +84,7 @@ const clickPromptButton = async (page: Page, selector: string, waitMs: number): 
 };
 
 const clickFooterButton = async (page: Page): Promise<boolean> => {
-  const button = page.locator(".prompt .mt-auto button:not([disabled])").last();
+  const button = page.locator(".prompt button:not([disabled])").last();
   if ((await button.count()) === 0) {
     return false;
   }
@@ -142,8 +142,8 @@ const driveUntil = async (page: Page, target: string, step: number): Promise<str
 
 const attemptAt = async (page: Page, target: string): Promise<string | null> => {
   await page.goto(`/debugger?bot=${BOT}&setupHand=${SETUP_HAND}&first=0&lang=pl`);
-  await page.getByRole("button", { name: /Rozpocznij grę|Start game/u }).click();
-  await page.waitForTimeout(200);
+  await expect(page.getByRole("button", { name: /Zacznij rundę|Start round/u })).toBeEnabled();
+  await startSetupRound(page);
   return await driveUntil(page, target, 0);
 };
 

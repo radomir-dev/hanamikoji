@@ -4,11 +4,12 @@ import type { Translate } from "@/lib/i18n/use-t.ts";
 import { createActions } from "./debugger-actions.ts";
 import type { DebuggerContext, DebuggerState } from "./debugger-context.ts";
 import { buildUi, phaseStatus } from "./debugger-helpers.ts";
-import { GameScreen, SetupScreen, FatalErrorScreen } from "./debugger-views.tsx";
+import { GameScreen, FatalErrorScreen } from "./debugger-views.tsx";
 import type { DebuggerActions } from "./types.ts";
 import {
   useInitialLoadEffect,
   useAutoCalculateEffect,
+  useEnsureSessionEffect,
   useParamSyncEffect,
   useTokenRestoreEffect,
 } from "./use-debugger-effects.ts";
@@ -23,7 +24,7 @@ const renderScreen = (state: DebuggerState, ctx: DebuggerContext, actions: Debug
     return <FatalErrorScreen fatalError={state.fatalError} onNewGame={actions.handleNewGame} />;
   }
   if (!state.session) {
-    return <SetupScreen ctx={ctx} actions={actions} />;
+    return <div className="px-6 py-16 text-center text-text-2">{t("common.loading")}</div>;
   }
   const ui = buildUi(ctx);
   const status = phaseStatus(state.session, state.busy, t);
@@ -40,5 +41,6 @@ export const DebuggerApp = () => {
   useTokenRestoreEffect(ctx);
   useParamSyncEffect(ctx);
   useAutoCalculateEffect(ctx);
+  useEnsureSessionEffect(ctx);
   return renderScreen(state, ctx, actions, t);
 };

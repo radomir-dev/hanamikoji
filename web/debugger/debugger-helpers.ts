@@ -16,19 +16,21 @@ const ACTIVE_PHASES = new Set<Phase>([
 export const isActionName = (value: string | null): value is ActionName =>
   typeof value === "string" && Object.hasOwn(ACTIONS, value);
 
-export const findFallbackBot = (list: BotOption[]): string => {
-  const names = list.map((bot) => bot.name);
-  return names.includes("round_rollout") ? "round_rollout" : (names[0] ?? "");
-};
+export const findFallbackBot = (list: BotOption[]): string => list[0]?.name ?? "";
 
 export const syncSetupFromSnapshot = (snap: SessionSnapshot, ctx: DebuggerContext) => {
   if (snap.bot.name !== "") {
     void ctx.setBotParam(snap.bot.name, { history: "replace" });
   }
-  void ctx.setFirstParam(snap.first_player, { history: "replace" });
+  void ctx.setFirstParam(snap.match_first_player, { history: "replace" });
 };
 
 export const isActivePhase = (phase: Phase) => ACTIVE_PHASES.has(phase);
+
+export const needsNewGameConfirm = (session: SessionSnapshot) =>
+  isActivePhase(session.phase) || (session.phase === "setup" && session.can_undo);
+
+export const canPickBotSetup = (session: SessionSnapshot) => session.phase === "setup" && !session.can_undo;
 
 export const resolveAction = (session: SessionSnapshot | null, actionParam: string | null): ActionName | null => {
   const available = session === null ? [] : session.available_actions;
@@ -111,6 +113,7 @@ export const phaseStatus = (session: SessionSnapshot, busy: boolean, t: Translat
 export const buildUi = (ctx: DebuggerContext): UiState => ({
   selectedAction: ctx.actionParam,
   selectedCards: ctx.selectedCards,
+  setupHand: ctx.setupHand,
   busy: ctx.busy,
   busyText: ctx.busyText,
   actionError: ctx.actionError,

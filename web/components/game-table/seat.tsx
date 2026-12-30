@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 
-import { ActionTileArt } from "@/components/artwork/card-art.tsx";
 import { PersonaBadge } from "@/components/persona.tsx";
 import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
-import { avatarPersona, personaFor } from "@/personas.ts";
 
-import { ACTION_ORDER, ACTIONS, CardStack } from "../cards.tsx";
+import { CardStack } from "../cards.tsx";
+import { ActionTokens, MobileSeat, seatPersona } from "./mobile-seat.tsx";
 import type { PileContent, SeatPiles as SeatPilesModel, TableSeat } from "./types.ts";
 
 type PileKind = "secret" | "discard" | "hand";
@@ -18,19 +17,6 @@ const PILE_WIDTH: Record<PileKind, string> = {
 };
 
 const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;
-
-const UsedActions = ({ used, starter }: { used: readonly string[]; starter: boolean }) => {
-  const t = useT();
-  return ACTION_ORDER.map((name) => (
-    <ActionTileArt
-      key={name}
-      action={name}
-      starter={starter}
-      used={used.includes(name)}
-      label={t(ACTIONS[name].labelKey)}
-    />
-  ));
-};
 
 const Unknown = ({ count }: { count: number }) => (
   <CardStack cards={Array.from({ length: count }, () => null)} size="sm" nowrap />
@@ -100,12 +86,9 @@ const SeatPiles = ({ piles }: { piles: SeatPilesModel }) => {
   );
 };
 
-const seatPersona = (seat: TableSeat) =>
-  seat.botName === undefined ? avatarPersona(seat.avatarId ?? "") : personaFor(seat.botName);
-
 const SeatPersona = ({ seat }: { seat: TableSeat }) => {
   const persona = seatPersona(seat);
-  return persona === undefined ? null : <PersonaBadge persona={persona} />;
+  return persona === undefined ? <span className="h-9" aria-hidden="true" /> : <PersonaBadge persona={persona} />;
 };
 
 const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => {
@@ -130,7 +113,7 @@ const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "
           </em>
         </div>
         <div className="tokens flex flex-nowrap items-center justify-start gap-1.5 [--tile-w:48px] max-sm:ml-auto">
-          <UsedActions used={seat.used} starter={seat.starter} />
+          <ActionTokens used={seat.used} starter={seat.starter} />
         </div>
       </div>
     </div>
@@ -140,13 +123,17 @@ const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "
 export const SeatZone = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => (
   <section
     className={cn(
-      "flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[15px] border border-line bg-surface px-3.5 py-3 max-sm:gap-x-3.5 max-sm:gap-y-2.5 max-sm:p-2.5",
+      "flex rounded-[15px] border border-line bg-surface px-3.5 py-3",
+      "max-md:flex-col max-md:gap-0 max-md:px-1.5 max-md:py-1",
       position === "top" ? "border-l-4 border-l-primary" : "border-l-4 border-l-text-2",
       seat.active && "ring-2 ring-primary"
     )}
     aria-label={seat.name}
   >
-    <SeatIdentity seat={seat} position={position} />
-    <SeatPiles piles={seat.piles} />
+    <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-3 max-md:hidden max-sm:gap-x-3.5 max-sm:gap-y-2.5">
+      <SeatIdentity seat={seat} position={position} />
+      <SeatPiles piles={seat.piles} />
+    </div>
+    <MobileSeat seat={seat} position={position} />
   </section>
 );

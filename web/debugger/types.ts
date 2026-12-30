@@ -151,6 +151,7 @@ export interface ApiOptions {
 export interface UiState {
   selectedAction: string | null;
   selectedCards: Card[];
+  setupHand: Card[];
   busy: boolean;
   busyText: string;
   actionError: string;
@@ -169,15 +170,15 @@ export interface DebuggerHandlers {
   handleRevealCard: (card: Card) => void;
   handleUndo: () => void;
   handleNewGame: () => void;
+  handleAddHandCard: (card: Card) => void;
+  handleRemoveHandCard: (index: number) => void;
+  handleStartRound: () => void;
+  handleBotChange: (value: string) => void;
+  handleFirstChange: (value: number) => void;
 }
 
 export interface DebuggerActions {
-  handleAddHandCard: (card: Card) => void;
-  handleRemoveHandCard: (index: number) => void;
-  handleStartGame: () => void;
   handleNewGame: () => void;
-  handleBotChange: (value: string) => void;
-  handleFirstChange: (value: number) => void;
   handlers: DebuggerHandlers;
 }
 

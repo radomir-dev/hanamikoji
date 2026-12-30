@@ -1,12 +1,16 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n/use-t.ts";
 
 import type { DebuggerContext } from "./debugger-context.ts";
+import { canPickBotSetup } from "./debugger-helpers.ts";
 import { TableScene } from "./game-table.tsx";
 import { GameTopbar } from "./game-topbar.tsx";
+import { MobilePanels } from "./mobile-panels.tsx";
 import { Prompt } from "./prompt.tsx";
-import { SetupForm } from "./setup-form.tsx";
+import { SetupControls } from "./setup-controls.tsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
 import type { DebuggerActions, DebuggerHandlers, SessionSnapshot, UiState } from "./types.ts";
 import { FormError, Panel, PromptActions, SectionTitle, SetupShell } from "./ui.tsx";
@@ -31,70 +35,23 @@ export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string
   );
 };
 
-export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: DebuggerActions }) => (
-  <SetupShell>
-    <SetupForm
-      setupHand={ctx.setupHand}
-      setupBot={ctx.effectiveBot}
-      bots={ctx.bots}
-      setupFirst={ctx.firstParam}
-      busy={ctx.busy}
-      formError={ctx.formError}
-      nextRound={false}
-      onAdd={actions.handleAddHandCard}
-      onRemove={actions.handleRemoveHandCard}
-      onBotChange={actions.handleBotChange}
-      onFirstChange={actions.handleFirstChange}
-      onStart={actions.handleStartGame}
-    />
-  </SetupShell>
-);
-
-interface RoundSetupModalProps {
-  ctx: DebuggerContext;
-  actions: DebuggerActions;
-  session: SessionSnapshot;
-}
-
-const RoundSetupModal = ({ ctx, actions, session }: RoundSetupModalProps) => (
-  <Dialog open disablePointerDismissal>
-    <DialogContent
-      showCloseButton={false}
-      aria-modal="true"
-      className="max-h-[calc(100vh-44px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-[790px]"
-    >
-      <SetupForm
-        setupHand={ctx.setupHand}
-        setupBot={ctx.effectiveBot}
-        bots={ctx.bots}
-        setupFirst={ctx.firstParam}
-        busy={ctx.busy}
-        formError={ctx.formError}
-        nextRound
-        round={session.round}
-        firstPlayer={session.first_player}
-        onAdd={actions.handleAddHandCard}
-        onRemove={actions.handleRemoveHandCard}
-        onBotChange={actions.handleBotChange}
-        onFirstChange={actions.handleFirstChange}
-        onStart={actions.handleStartGame}
-      />
-    </DialogContent>
-  </Dialog>
-);
-
 const TableColumn = ({
   session,
   ui,
   handlers,
+  showPanels,
+  onClosePanels,
 }: {
   session: SessionSnapshot;
   ui: UiState;
   handlers: DebuggerHandlers;
+  showPanels: boolean;
+  onClosePanels: () => void;
 }) => (
-  <main className="flex min-w-0 flex-col gap-4">
+  <main className="flex min-w-0 flex-1 flex-col gap-4 max-md:min-h-0 max-md:gap-1.5">
     <TableScene session={session} />
-    <Prompt session={session} ui={ui} handlers={handlers} />
+    <Prompt session={session} ui={ui} handlers={handlers} hiddenMobile={showPanels} />
+    {showPanels ? <MobilePanels session={session} onClose={onClosePanels} /> : null}
   </main>
 );
 
@@ -102,7 +59,7 @@ const SideColumn = ({ session }: { session: SessionSnapshot }) => {
   const t = useT();
   const starter = session.first_player === 0 ? t("common.opponent") : t("common.bot");
   return (
-    <aside className="flex flex-col gap-4 pr-0.5 min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
+    <aside className="flex flex-col gap-4 pr-0.5 max-md:hidden min-[1121px]:sticky min-[1121px]:top-[18px] min-[1121px]:max-h-[calc(100vh-36px)] min-[1121px]:overflow-y-auto">
       <BoxPanel session={session} />
       <HiddenPanel session={session} />
       <Panel className="p-4">
@@ -118,30 +75,101 @@ const SideColumn = ({ session }: { session: SessionSnapshot }) => {
   );
 };
 
-export const GameScreen = ({
+const SetupBar = ({
   ctx,
-  status,
-  ui,
-  actions,
+  session,
+  handlers,
 }: {
   ctx: DebuggerContext;
-  status: string;
+  session: SessionSnapshot;
+  handlers: DebuggerHandlers;
+}) => {
+  const pickable = canPickBotSetup(session);
+  return (
+    <div
+      className={`mb-4 flex flex-wrap items-center gap-2.5 max-md:mb-1 max-md:grid max-md:grid-cols-2 max-md:gap-1 ${pickable ? "" : "max-md:hidden"}`}
+    >
+      <SetupControls
+        bots={ctx.bots}
+        botName={session.bot.name}
+        first={session.match_first_player}
+        enabled={pickable && !ctx.busy}
+        onBotChange={handlers.handleBotChange}
+        onFirstChange={handlers.handleFirstChange}
+      />
+    </div>
+  );
+};
+
+interface GameBodyProps {
+  ctx: DebuggerContext;
   ui: UiState;
   actions: DebuggerActions;
-}) => {
+  showPanels: boolean;
+  onClosePanels: () => void;
+}
+
+const GameBody = ({ ctx, ui, actions, showPanels, onClosePanels }: GameBodyProps) => {
   const { session } = ctx;
   if (!session) {
     return null;
   }
-  const { phase } = session;
   return (
-    <div className="relative mx-auto max-w-[1460px] px-5 pt-4 pb-10">
-      <GameTopbar session={session} phase={phase} status={status} busy={ctx.busy} handlers={actions.handlers} />
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
-        <TableColumn session={session} ui={ui} handlers={actions.handlers} />
+    <>
+      <SetupBar ctx={ctx} session={session} handlers={actions.handlers} />
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:items-stretch max-md:gap-1.5">
+        <TableColumn
+          session={session}
+          ui={ui}
+          handlers={actions.handlers}
+          showPanels={showPanels}
+          onClosePanels={onClosePanels}
+        />
         <SideColumn session={session} />
       </div>
-      {phase === "setup" ? <RoundSetupModal ctx={ctx} actions={actions} session={session} /> : null}
-    </div>
+    </>
+  );
+};
+
+const GameFrame = ({ children }: { children: ReactNode }) => (
+  <div className="relative mx-auto w-full max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-2 max-md:pt-2 max-md:pb-2">
+    {children}
+  </div>
+);
+
+interface GameScreenProps {
+  ctx: DebuggerContext;
+  status: string;
+  ui: UiState;
+  actions: DebuggerActions;
+}
+
+export const GameScreen = ({ ctx, status, ui, actions }: GameScreenProps) => {
+  const [panelsOpen, setPanelsOpen] = useState(false);
+  const { session, busy } = ctx;
+  if (!session) {
+    return null;
+  }
+  return (
+    <GameFrame>
+      <GameTopbar
+        session={session}
+        status={status}
+        busy={busy}
+        handlers={actions.handlers}
+        onOpenPanels={() => {
+          setPanelsOpen((open) => !open);
+        }}
+      />
+      <GameBody
+        ctx={ctx}
+        ui={ui}
+        actions={actions}
+        showPanels={panelsOpen}
+        onClosePanels={() => {
+          setPanelsOpen(false);
+        }}
+      />
+    </GameFrame>
   );
 };

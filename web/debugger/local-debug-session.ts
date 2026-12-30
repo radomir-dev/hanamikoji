@@ -1,21 +1,20 @@
 import type { ClientBot } from "@/bots/client-bot.ts";
 import type { Seat } from "@/engine/types.ts";
+import { encodeToken } from "@/lib/state-codec.ts";
 
 import { CommandError } from "./debug-command-error.ts";
-import { DebugGame, validateBotHand } from "./debug-game.ts";
+import { DebugGame } from "./debug-game.ts";
 import { sessionPhase } from "./debug-phase.ts";
 import { dispatchCommand } from "./debug-session-dispatch.ts";
 import { restoreDebugSession } from "./debug-session-restore.ts";
 import type { BotLogEntry, DecisionRecord, SessionCommand, SessionHost } from "./debug-session-types.ts";
 import { isActionPayload } from "./debug-session-types.ts";
 import { buildSnapshot } from "./debug-snapshot.ts";
-import { encodeToken } from "@/lib/state-codec.ts";
 import type { ActionPayload, BotDecision, LogEntry, SessionBot, SessionSnapshot } from "./types.ts";
 
 export class LocalDebugSession implements SessionHost {
   readonly botName: string;
   readonly timeout: number;
-  readonly initialHand: number[];
   readonly firstPlayer: Seat;
   botVersion = "";
   client: ClientBot | null = null;
@@ -28,22 +27,14 @@ export class LocalDebugSession implements SessionHost {
   replayLog: unknown[] | null = null;
   readonly game: DebugGame;
 
-  constructor(botName: string, timeout: number, hand: unknown, firstPlayer: number) {
+  constructor(botName: string, timeout: number, firstPlayer: number) {
     if (firstPlayer !== 0 && firstPlayer !== 1) {
       throw new CommandError("first player must be 0 (human) or 1 (bot)");
     }
-    let formatted: number[];
-    try {
-      formatted = validateBotHand(hand);
-    } catch (error) {
-      throw new CommandError(error instanceof Error ? error.message : String(error));
-    }
     this.botName = botName;
     this.timeout = timeout;
-    this.initialHand = [...formatted];
     this.firstPlayer = firstPlayer;
     this.game = new DebugGame(firstPlayer);
-    this.game.setupRound(formatted);
   }
 
   static async restore(botName: string, timeout: number, rawState: unknown): Promise<LocalDebugSession> {
@@ -51,7 +42,7 @@ export class LocalDebugSession implements SessionHost {
       botName,
       timeout,
       rawState,
-      (name, seconds, hand, first) => new LocalDebugSession(name, seconds, hand, first)
+      (name, seconds, first) => new LocalDebugSession(name, seconds, first)
     );
     if (!(session instanceof LocalDebugSession)) {
       throw new CommandError("restored session has the wrong type");
@@ -60,7 +51,7 @@ export class LocalDebugSession implements SessionHost {
   }
 
   fresh(): LocalDebugSession {
-    return new LocalDebugSession(this.botName, this.timeout, this.initialHand, this.firstPlayer);
+    return new LocalDebugSession(this.botName, this.timeout, this.firstPlayer);
   }
 
   get phase(): SessionSnapshot["phase"] {
@@ -98,9 +89,8 @@ export class LocalDebugSession implements SessionHost {
 
   stateDict(): Record<string, unknown> {
     return {
-      v: 1,
+      v: 2,
       bot: this.botName,
-      hand: [...this.initialHand],
       first: this.firstPlayer,
       bot_version: this.botVersion,
       commands: this.commands.map((command) => ({ name: command.name, payload: structuredClone(command.payload) })),

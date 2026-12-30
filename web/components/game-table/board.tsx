@@ -14,20 +14,27 @@ const STACK_SPACING: Record<number, string> = {
 
 const Stack = ({ card, count }: { card: number; count: number }) => {
   if (count === 0) {
-    return <span className="text-text-2 opacity-[0.65]">—</span>;
+    return <span className="text-[10px] text-text-2 opacity-[0.65] md:text-sm">—</span>;
   }
   const spacing = STACK_SPACING[count] ?? "ml-[3px]";
   return (
-    <span className="flex min-w-0 items-center justify-center" data-count={count}>
-      {Array.from({ length: count }, (_, index) => (
-        <CardFace
-          key={index}
-          card={card}
-          size="sm"
-          className={cn("shadow-[0_-1px_0_#ffffff4d,0_1px_2px_#0000004d]", index > 0 && spacing)}
-        />
-      ))}
-    </span>
+    <>
+      <span className="hidden min-w-0 items-center justify-center md:flex" data-count={count}>
+        {Array.from({ length: count }, (_, index) => (
+          <CardFace
+            key={index}
+            card={card}
+            size="sm"
+            className={cn("shadow-[0_-1px_0_#ffffff4d,0_1px_2px_#0000004d]", index > 0 && spacing)}
+          />
+        ))}
+      </span>
+      <span className="flex min-w-0 items-center justify-center md:hidden" data-count={count}>
+        {Array.from({ length: count }, (_, index) => (
+          <CardFace key={index} card={card} size="xs" className={cn(index > 0 && "-ml-[13px]")} />
+        ))}
+      </span>
+    </>
   );
 };
 
@@ -65,8 +72,8 @@ const GeishaColumn = ({ g, board }: { g: number; board: BoardProps }) => {
   const { favor, label } = ownerInfo(board.marks[g] ?? -1, board, t);
   const favorLabel = t("game.table.favorLabel", { name: label });
   return (
-    <article className="[container-type:inline-size] flex min-w-0 flex-col gap-1.5">
-      <div className="flex h-[66px] w-full items-end justify-center gap-[3px] py-0.5">
+    <article className="[container-type:inline-size] flex min-w-0 flex-col gap-0.5 md:gap-1.5">
+      <div className="flex h-[21px] w-full items-end justify-center gap-[1px] py-0 md:h-[66px] md:gap-[3px] md:py-0.5">
         <Stack card={g} count={board.publicTop[g] ?? 0} />
       </div>
       <GeishaCard
@@ -75,7 +82,7 @@ const GeishaColumn = ({ g, board }: { g: number; board: BoardProps }) => {
         label={t("game.table.cardLabel", { card: cardName(t, g), owner: label })}
         favorLabel={favorLabel}
       />
-      <div className="flex h-[66px] w-full items-start justify-center gap-[3px] py-0.5">
+      <div className="flex h-[21px] w-full items-start justify-center gap-[1px] py-0 md:h-[66px] md:gap-[3px] md:py-0.5">
         <Stack card={g} count={board.publicBottom[g] ?? 0} />
       </div>
     </article>
@@ -83,7 +90,7 @@ const GeishaColumn = ({ g, board }: { g: number; board: BoardProps }) => {
 };
 
 export const Board = (props: BoardProps) => (
-  <div className="grid min-w-[720px] grid-cols-[repeat(7,minmax(96px,1fr))] gap-2">
+  <div className="grid min-w-0 grid-cols-7 gap-1 md:min-w-[720px] md:grid-cols-[repeat(7,minmax(96px,1fr))] md:gap-2">
     {CARD_INFO.map((_, g) => (
       <GeishaColumn key={g} g={g} board={props} />
     ))}

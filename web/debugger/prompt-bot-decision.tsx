@@ -9,7 +9,7 @@ import type { ActionPayload, BotDecision, Card, Offer, PromptBodyProps } from ".
 import { PromptActions, PromptLead } from "./ui.tsx";
 
 const CardRow = ({ cards }: { cards: (Card | null)[] }) => (
-  <span className="inline-flex gap-2">
+  <span className="inline-flex gap-2 max-md:gap-1 max-md:[--card-w:clamp(42px,min(15vw,11dvh),76px)]">
     {cards.map((card, index) => (
       <CardFace key={index} card={card} size="xl" />
     ))}
@@ -33,7 +33,7 @@ const ActionDecision = ({ action }: { action: ActionPayload }) => {
   return (
     <>
       <h2>{t("debugger.prompt.botPicked", { action: label ?? "" })}</h2>
-      <div className="offer-row flex flex-wrap items-stretch gap-4">
+      <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-x-8 max-md:gap-y-2">
         {actionCards(action).map((cards, index) => (
           <CardRow key={index} cards={cards} />
         ))}
@@ -59,7 +59,7 @@ const ChoiceDecision = ({
     <>
       <h2>{t("debugger.prompt.botPickedColon")}</h2>
       {decision.forced ? <PromptLead>{t("debugger.prompt.allEquivalent")}</PromptLead> : null}
-      <div className="offer-row flex flex-wrap items-stretch gap-4">
+      <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-x-8 max-md:gap-y-2">
         <CardRow cards={picked} />
       </div>
     </>
@@ -76,7 +76,7 @@ const AutoOfferDecision = ({ offer }: { offer: Offer | null }) => {
     <>
       <h2>{t("debugger.prompt.autoPicked", { title })}</h2>
       <PromptLead>{t("debugger.prompt.autoLead")}</PromptLead>
-      <div className="offer-row flex flex-wrap items-stretch gap-4">
+      <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-x-8 max-md:gap-y-2">
         {offerOptions(offer).map((cards, index) => (
           <CardRow key={index} cards={cards} />
         ))}

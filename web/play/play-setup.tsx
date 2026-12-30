@@ -38,7 +38,7 @@ const OpponentSide = (props: PlaySetupProps) => {
 const SetupFields = (props: PlaySetupProps) => {
   const t = useT();
   return (
-    <div className="mb-5 flex flex-col gap-5">
+    <div className="mb-5 flex flex-col gap-5 max-md:mb-2 max-md:gap-2">
       <ModeField mode={props.mode} onChange={props.onModeChange} />
       <Versus
         left={<OpponentSide {...props} />}
@@ -63,12 +63,12 @@ export const PlaySetup = (props: PlaySetupProps) => {
   const t = useT();
   const blocked = props.botName === "" || (props.mode === "bots" && props.opponentName === "") || props.busy;
   return (
-    <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10">
-      <div className="[zoom:1] lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">
-        <section className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-7">
+    <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-2 max-md:pt-2 max-md:pb-2">
+      <div className="[zoom:1] max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">
+        <section className="rounded-2xl border border-line bg-surface p-6 shadow-card max-md:flex max-md:flex-1 max-md:flex-col max-md:rounded-xl max-md:p-3 max-md:shadow-none sm:p-7">
           <SetupFields {...props} />
           <FormErrorLine error={props.error} />
-          <Button className="w-full" disabled={blocked} onClick={props.onStart}>
+          <Button className="w-full max-md:h-9 max-md:text-xs" disabled={blocked} onClick={props.onStart}>
             {props.busy ? t("play.setup.starting") : t("play.setup.start")}
           </Button>
         </section>

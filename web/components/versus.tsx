@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useT } from "@/lib/i18n/use-t.ts";
@@ -11,12 +11,13 @@ const StarterMedallion = ({ first, onToggle }: { first: number; onToggle: () => 
       type="button"
       onClick={onToggle}
       aria-label={first === 0 ? t("game.versus.startsLeft") : t("game.versus.startsRight")}
-      className="mx-auto flex size-20 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-primary bg-surface text-primary hover:bg-raised"
+      className="mx-auto flex size-20 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-primary bg-surface text-primary hover:bg-raised max-md:size-11 max-md:border"
     >
-      <span className="font-serif text-xl leading-none font-bold tracking-widest">VS</span>
-      <span className="my-0.5 md:hidden">{first === 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</span>
-      <span className="my-0.5 max-md:hidden">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
-      <span className="text-[9px] font-bold tracking-[0.1em] uppercase">{t("game.versus.starts")}</span>
+      <span className="font-serif text-xl leading-none font-bold tracking-widest max-md:text-[10px] max-md:tracking-normal">
+        VS
+      </span>
+      <span className="my-0.5">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
+      <span className="text-[9px] font-bold tracking-[0.1em] uppercase max-md:hidden">{t("game.versus.starts")}</span>
     </button>
   );
 };
@@ -42,9 +43,9 @@ interface VersusProps {
 }
 
 export const Versus = ({ left, right, rightFooter, first, onFirstChange }: VersusProps) => (
-  <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 max-md:grid-cols-1">
+  <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 max-md:gap-1">
     <FighterBox starts={first === 0}>{left}</FighterBox>
-    <div className="flex items-center">
+    <div className="flex items-center max-md:px-0.5">
       <StarterMedallion
         first={first}
         onToggle={() => {

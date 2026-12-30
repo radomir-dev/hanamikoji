@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LogOut } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -58,7 +58,7 @@ const StatusPill = ({ status }: { status: { labelKey: MessageKey; tone: string }
   return (
     <span
       className={cn(
-        "inline-block min-w-[160px] rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap",
+        "inline-block min-w-0 rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap max-md:flex-1 max-md:truncate max-md:px-2 max-md:py-1 max-md:text-[11px] md:min-w-[160px]",
         status.tone
       )}
     >
@@ -71,7 +71,15 @@ const RevealButton = ({ revealed, onToggle }: { revealed: boolean; onToggle: () 
   const t = useT();
   const label = t(revealed ? "play.reveal.hide" : "play.reveal.show");
   return (
-    <Button variant="outline" size="icon" title={label} aria-label={label} aria-pressed={revealed} onClick={onToggle}>
+    <Button
+      variant="outline"
+      size="icon"
+      className="max-md:size-8"
+      title={label}
+      aria-label={label}
+      aria-pressed={revealed}
+      onClick={onToggle}
+    >
       {revealed ? <EyeOff /> : <Eye />}
     </Button>
   );
@@ -93,8 +101,15 @@ const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
       </span>
       <StatusPill status={status} />
       {snapshot.mode === "bots" ? <RevealButton {...reveal} /> : null}
-      <Button variant="outline" onClick={onClick}>
-        {t("common.endGame")}
+      <Button
+        variant="outline"
+        className="max-md:size-8 max-md:px-0"
+        title={t("common.endGame")}
+        aria-label={t("common.endGame")}
+        onClick={onClick}
+      >
+        <span className="max-md:hidden">{t("common.endGame")}</span>
+        <LogOut className="hidden max-md:block" />
       </Button>
     </>
   );
