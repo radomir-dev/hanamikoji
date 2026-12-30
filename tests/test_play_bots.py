@@ -55,7 +55,6 @@ class PlayBotsSessionTest(unittest.TestCase):
             first_player=0,
             timeout=5.0,
             seed=5,
-            store_dir=self.store,
             opponent_spec={**dumb_bot(), "name": "dumb2"},
         )
         saw_unmasked = False
