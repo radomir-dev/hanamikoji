@@ -7,7 +7,7 @@ import type { ActionName, PlaySnapshot } from "./types.ts";
 
 const tileClass = (selected: boolean): string =>
   cn(
-    "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:88px] disabled:cursor-not-allowed [&:not(:disabled):hover_.art-tile]:-translate-y-[3px]",
+    "block cursor-pointer border-0 bg-transparent p-0 [--tile-w:88px] disabled:cursor-not-allowed max-md:[--tile-w:60px] [&:not(:disabled):hover_.art-tile]:-translate-y-[3px]",
     selected &&
       "[&_.art-tile]:-translate-y-[3px] [&_.art-tile]:outline [&_.art-tile]:outline-[3px] [&_.art-tile]:outline-offset-2 [&_.art-tile]:outline-primary"
   );
@@ -49,7 +49,7 @@ export const ActionTiles = ({
   selected: ActionName | null;
   onPick: (name: ActionName) => void;
 }) => (
-  <div className="action-tabs flex flex-wrap gap-2.5">
+  <div className="action-tabs flex flex-wrap gap-2.5 max-md:gap-1.5">
     {ACTION_ORDER.map((name) => (
       <Tile
         key={name}
@@ -68,7 +68,7 @@ const SelectedSlot = ({ card, onRemove }: { card: number; onRemove: () => void }
   return (
     <button
       type="button"
-      className="relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0 hover:border-ink-red"
+      className="relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0 hover:border-ink-red max-md:h-10 max-md:w-7"
       title={t("play.action.removeCard")}
       onClick={onRemove}
     >
@@ -90,7 +90,7 @@ const GroupSlot = ({
   onRemove: (index: number) => void;
 }) =>
   card === undefined ? (
-    <span className="h-[54px] w-11 rounded-lg border border-dashed border-line bg-raised" />
+    <span className="h-[54px] w-11 rounded-lg border border-dashed border-line bg-raised max-md:h-10 max-md:w-7" />
   ) : (
     <SelectedSlot
       card={card}
@@ -117,7 +117,7 @@ const SelectedGroup = ({
     {title === undefined ? null : (
       <span className="text-center text-[9px] font-bold tracking-[0.08em] text-text-2 uppercase">{title}</span>
     )}
-    <div className="flex min-h-[54px] items-center gap-1">
+    <div className="flex min-h-[54px] items-center gap-1 max-md:min-h-10">
       {Array.from({ length: slots }, (_, index) => (
         <GroupSlot key={index} card={cards[index]} index={offset + index} onRemove={onRemove} />
       ))}
@@ -145,6 +145,17 @@ export const Selection = ({
   );
 };
 
+const HandCardFace = ({ card }: { card: number }) => (
+  <>
+    <span className="md:hidden">
+      <CardFace card={card} size="md" className="max-md:w-[34px]" />
+    </span>
+    <span className="hidden md:inline-flex">
+      <CardFace card={card} size="lg" />
+    </span>
+  </>
+);
+
 const HandPick = ({
   card,
   index,
@@ -170,7 +181,7 @@ const HandPick = ({
         onToggle(index);
       }}
     >
-      <CardFace card={card} size="lg" />
+      <HandCardFace card={card} />
     </button>
   );
 };
@@ -184,7 +195,7 @@ export const HandRow = ({
   selected: number[];
   onToggle: (index: number) => void;
 }) => (
-  <div className="flex flex-wrap items-end gap-1.5">
+  <div className="flex flex-wrap items-end gap-1.5 max-md:flex-nowrap max-md:gap-0.5">
     {hand.map((card, index) => (
       <HandPick
         key={`${index}-${card}`}

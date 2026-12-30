@@ -81,11 +81,16 @@ const PromptActions = ({
 }) => {
   const t = useT();
   return (
-    <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">
-      <Button variant="outline" disabled={!hasSelected} onClick={onClear}>
+    <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1 max-md:min-h-7 max-md:pt-0">
+      <Button
+        variant="outline"
+        className="max-md:h-7 max-md:px-2 max-md:text-xs"
+        disabled={!hasSelected}
+        onClick={onClear}
+      >
         {t("common.clear")}
       </Button>
-      <Button disabled={!ready} onClick={onSubmit}>
+      <Button className="max-md:h-7 max-md:px-2 max-md:text-xs" disabled={!ready} onClick={onSubmit}>
         {t("common.execute", { action: actionName === null ? "" : t(ACTIONS[actionName].labelKey) })}
       </Button>
     </div>
@@ -106,15 +111,15 @@ export const PlayActionPrompt = ({ snapshot, onSubmit }: PlayActionPromptProps) 
     }
   };
   return (
-    <div className="flex flex-1 flex-col gap-2.5">
+    <div className="flex flex-1 flex-col gap-2.5 max-md:min-h-0 max-md:gap-1">
       <PromptHead needs={sel.needs} count={sel.selected.length} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 max-md:flex-col max-md:items-stretch max-md:gap-1">
         <ActionTiles snapshot={snapshot} selected={sel.actionName} onPick={sel.handlePick} />
         {sel.actionName === null ? null : (
           <Selection action={sel.actionName} cards={sel.cards} onRemove={sel.handleRemove} />
         )}
       </div>
-      <div className="flex min-h-24 items-center">
+      <div className="flex min-h-24 items-center max-md:mt-auto max-md:min-h-0 max-md:flex-none">
         <HandRow hand={snapshot.hand} selected={sel.selected} onToggle={sel.handleToggle} />
       </div>
       <PromptActions

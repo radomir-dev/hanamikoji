@@ -20,13 +20,13 @@ const PickCard = ({ card, onPick }: { card: number; onPick: () => void }) => {
       title={t("play.offer.pickCard")}
       onClick={onPick}
     >
-      <CardFace card={card} size="xl" />
+      <CardFace card={card} size="xl" className="max-md:w-[64px]" />
     </button>
   );
 };
 
 const GiftOffer = ({ cards, onPick }: { cards: number[]; onPick: (choice: number) => void }) => (
-  <div className="offer-row flex flex-wrap items-stretch gap-4">
+  <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-2">
     {cards.map((card, index) => (
       <PickCard
         key={index}
@@ -42,7 +42,7 @@ const GiftOffer = ({ cards, onPick }: { cards: number[]; onPick: (choice: number
 const CompetitionOffer = ({ groups, onPick }: { groups: number[][]; onPick: (choice: number) => void }) => {
   const t = useT();
   return (
-    <div className="offer-row flex flex-wrap items-stretch gap-4">
+    <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-2">
       {groups.map((group, index) => (
         <button
           key={index}
@@ -56,7 +56,7 @@ const CompetitionOffer = ({ groups, onPick }: { groups: number[][]; onPick: (cho
         >
           <span className="inline-flex gap-2">
             {group.map((card, cardIndex) => (
-              <CardFace key={cardIndex} card={card} size="xl" />
+              <CardFace key={cardIndex} card={card} size="xl" className="max-md:w-[58px]" />
             ))}
           </span>
         </button>
@@ -93,7 +93,11 @@ const SecretReveal = ({ name, card }: { name: string; card: number | null }) => 
       <span className="text-[10px] font-bold tracking-[0.08em] text-text-2 uppercase">
         {t("play.secret.reveal", { name })}
       </span>
-      {card === null ? <span className="text-text-2">—</span> : <CardFace card={card} size="xl" />}
+      {card === null ? (
+        <span className="text-text-2">—</span>
+      ) : (
+        <CardFace card={card} size="xl" className="max-md:w-[64px]" />
+      )}
     </div>
   );
 };
@@ -138,7 +142,7 @@ export const RoundEndPrompt = ({ snapshot, onNext }: { snapshot: PlaySnapshot; o
       </h2>
       <Lead>{scoreLine(snapshot, t)}</Lead>
       {secrets === null ? null : (
-        <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-wrap items-end gap-4 max-md:gap-3">
           <SecretReveal name={snapshot.bot.name} card={secrets[0] ?? null} />
           <SecretReveal name={secondSeatName(snapshot, t)} card={secrets[1] ?? null} />
         </div>

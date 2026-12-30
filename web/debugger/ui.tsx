@@ -7,8 +7,10 @@ export const Panel = ({ className, ...props }: ComponentProps<"section">) => (
 );
 
 export const SetupShell = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10">
-    <div className="[zoom:1] lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">{children}</div>
+  <div className="mx-auto max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-2 max-md:pt-2 max-md:pb-2">
+    <div className="[zoom:1] max-md:min-h-0 max-md:flex-1 max-md:overflow-hidden lg:[zoom:1.2] xl:[zoom:1.5] 2xl:[zoom:1.7]">
+      {children}
+    </div>
   </div>
 );
 
@@ -20,7 +22,7 @@ export const SectionTitle = ({ title, hint }: { title: ReactNode; hint?: string 
 );
 
 export const PromptLead = ({ children }: { children: ReactNode }) => (
-  <p className="text-[13px] leading-relaxed text-text-2">{children}</p>
+  <p className="text-[13px] leading-relaxed text-text-2 max-md:truncate">{children}</p>
 );
 
 export const FormError = ({ message }: { message: string }) => (
@@ -30,7 +32,9 @@ export const FormError = ({ message }: { message: string }) => (
 );
 
 export const PromptActions = ({ children }: { children: ReactNode }) => (
-  <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">{children}</div>
+  <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1 max-md:min-h-8 max-md:pt-0">
+    {children}
+  </div>
 );
 
 export const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;

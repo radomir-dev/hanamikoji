@@ -35,7 +35,7 @@ const HandSlot = ({ card, onRemove }: { card: Card; onRemove: () => void }) => {
 };
 
 export const HandSlots = ({ hand, onRemove }: { hand: Card[]; onRemove: (index: number) => void }) => (
-  <div className="mx-auto mt-1 mb-3 grid grid-cols-[repeat(6,44px)] justify-center gap-1.5 max-sm:grid-cols-6">
+  <div className="mx-auto mt-1 mb-3 grid grid-cols-[repeat(6,44px)] justify-center gap-1.5 max-md:mb-2 max-md:gap-1">
     {Array.from({ length: 6 }, (_, index) => {
       const card = hand[index];
       if (card === undefined) {

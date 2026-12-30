@@ -5,35 +5,8 @@ import { CardFace } from "../components/cards.tsx";
 import type { Card } from "./types.ts";
 import { SlotX } from "./ui.tsx";
 
-export const PoolCard = ({
-  card,
-  badge,
-  disabled,
-  title,
-  onClick,
-}: {
-  card: Card;
-  badge?: string;
-  disabled?: boolean;
-  title: string;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    className="pool-card inline-flex flex-col items-center justify-center gap-1.5 rounded-[10px] border border-line bg-raised px-2 pt-2 pb-2 transition-colors enabled:hover:border-primary enabled:hover:bg-surface disabled:opacity-[0.34]"
-    disabled={disabled}
-    title={title}
-    onClick={onClick}
-  >
-    <CardFace card={card} />
-    {badge !== undefined && badge !== "" ? (
-      <span className="font-mono text-[11px] whitespace-nowrap text-text-2">{badge}</span>
-    ) : null}
-  </button>
-);
-
 const SLOT_CLASS =
-  "relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0";
+  "relative inline-flex h-[54px] w-11 items-center justify-center rounded-lg border border-line bg-surface p-0 max-md:h-[38px] max-md:w-7 max-md:rounded-md";
 
 const FilledSlot = ({ card, index, onRemove }: { card: Card; index: number; onRemove: (index: number) => void }) => {
   const t = useT();

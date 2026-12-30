@@ -14,15 +14,15 @@ interface FighterCardProps {
 
 const FighterAvatar = ({ persona }: { persona: Persona | undefined }) =>
   persona === undefined ? (
-    <span className="grid size-20 place-items-center rounded-full border border-dashed border-line text-text-2 sm:size-24">
+    <span className="grid size-20 place-items-center rounded-full border border-dashed border-line text-text-2 max-md:size-12 sm:size-24">
       —
     </span>
   ) : (
-    <PersonaAvatar persona={persona} className="size-20 ring-2 ring-primary sm:size-24" />
+    <PersonaAvatar persona={persona} className="size-20 ring-2 ring-primary max-md:size-12 sm:size-24" />
   );
 
 const FighterTech = ({ tech }: { tech?: readonly string[] }) => (
-  <span className="flex h-9 max-w-full flex-col font-mono text-[11px] leading-snug text-text-2">
+  <span className="flex h-9 max-w-full flex-col font-mono text-[11px] leading-snug text-text-2 max-md:h-auto max-md:text-[9px]">
     {tech?.map((line) => (
       <span key={line} className="truncate">
         {line}
@@ -30,6 +30,36 @@ const FighterTech = ({ tech }: { tech?: readonly string[] }) => (
     ))}
   </span>
 );
+
+const FighterInfo = ({
+  persona,
+  fallbackTitle,
+  bio,
+  tech,
+  showLevel,
+}: {
+  persona: Persona | undefined;
+  fallbackTitle: string;
+  bio?: string;
+  tech?: readonly string[];
+  showLevel: boolean;
+}) => {
+  const t = useT();
+  return (
+    <>
+      <strong className="font-serif text-lg leading-tight max-md:text-sm">
+        {persona ? t(persona.titleKey) : fallbackTitle}
+      </strong>
+      <span className="flex h-3 items-center max-md:h-2">
+        {persona === undefined || !showLevel ? null : <LevelPips level={persona.level} />}
+      </span>
+      <span className="h-10 text-[12px] leading-snug text-text-2 max-md:h-auto max-md:text-[10px] max-md:leading-tight">
+        {bio}
+      </span>
+      <FighterTech tech={tech} />
+    </>
+  );
+};
 
 export const FighterCard = ({
   label,
@@ -39,22 +69,14 @@ export const FighterCard = ({
   tech,
   showLevel = true,
   onClick,
-}: FighterCardProps) => {
-  const t = useT();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-1 rounded-2xl p-3 text-center hover:bg-surface"
-    >
-      <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{label}</span>
-      <FighterAvatar persona={persona} />
-      <strong className="font-serif text-lg leading-tight">{persona ? t(persona.titleKey) : fallbackTitle}</strong>
-      <span className="flex h-3 items-center">
-        {persona === undefined || !showLevel ? null : <LevelPips level={persona.level} />}
-      </span>
-      <span className="h-10 text-[12px] leading-snug text-text-2">{bio}</span>
-      <FighterTech tech={tech} />
-    </button>
-  );
-};
+}: FighterCardProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-start gap-1 rounded-2xl p-3 text-center hover:bg-surface max-md:gap-0.5 max-md:rounded-xl max-md:p-2"
+  >
+    <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">{label}</span>
+    <FighterAvatar persona={persona} />
+    <FighterInfo persona={persona} fallbackTitle={fallbackTitle} bio={bio} tech={tech} showLevel={showLevel} />
+  </button>
+);

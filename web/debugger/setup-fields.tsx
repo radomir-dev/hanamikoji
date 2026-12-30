@@ -19,13 +19,22 @@ interface FieldsProps {
 export const Fields = ({ setupBot, bots, setupFirst, hand, onRemove, onBotChange, onFirstChange }: FieldsProps) => {
   const t = useT();
   return (
-    <Versus
-      left={<AvatarField label={t("common.opponent")} botName={setupBot} />}
-      right={<PersonaPicker label={t("common.bot")} botName={setupBot} bots={bots} onBotChange={onBotChange} />}
-      rightFooter={<HandSlots hand={hand} onRemove={onRemove} />}
-      first={setupFirst}
-      onFirstChange={onFirstChange}
-    />
+    <>
+      <Versus
+        left={<AvatarField label={t("common.opponent")} botName={setupBot} />}
+        right={<PersonaPicker label={t("common.bot")} botName={setupBot} bots={bots} onBotChange={onBotChange} />}
+        rightFooter={
+          <div className="max-md:hidden">
+            <HandSlots hand={hand} onRemove={onRemove} />
+          </div>
+        }
+        first={setupFirst}
+        onFirstChange={onFirstChange}
+      />
+      <div className="md:hidden">
+        <HandSlots hand={hand} onRemove={onRemove} />
+      </div>
+    </>
   );
 };
 

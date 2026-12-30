@@ -23,7 +23,7 @@ const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) 
   const t = useT();
   const counts = countCards(hand);
   return (
-    <div className="card-picker mb-3.5 grid grid-cols-7 gap-2 max-sm:grid-cols-4">
+    <div className="card-picker mb-3.5 grid grid-cols-7 gap-2 max-md:mb-2 max-md:gap-1">
       {CARD_COUNTS.map((total, card) => {
         const left = total - (counts[card] ?? 0);
         const disabled = left <= 0 || hand.length >= 6;
@@ -34,7 +34,7 @@ const Picker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) => void }) 
           <button
             key={card}
             type="button"
-            className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38]"
+            className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38] max-md:rounded-lg max-md:px-0.5 max-md:py-1"
             disabled={disabled}
             aria-label={t("game.card.ariaCopies", { color, item, count: left })}
             title={left > 0 ? t("game.card.add", { color, item }) : t("debugger.setup.noCopies")}
@@ -88,7 +88,7 @@ const SetupFooter = ({
   return (
     <>
       {formError ? <FormError message={formError} /> : null}
-      <Button className="w-full" disabled={!ready || busy} onClick={onStart}>
+      <Button className="w-full max-md:h-9 max-md:text-xs" disabled={!ready || busy} onClick={onStart}>
         {buttonText}
       </Button>
     </>
@@ -150,7 +150,7 @@ export const SetupForm = (props: SetupFormProps) => {
   return (
     <section
       className={cn(
-        "rounded-2xl bg-surface p-6 sm:p-7",
+        "rounded-2xl bg-surface p-6 max-md:flex max-md:max-h-full max-md:flex-col max-md:overflow-y-auto max-md:p-3 sm:p-7",
         props.nextRound ? "border-0 shadow-none" : "border border-line shadow-card"
       )}
     >
