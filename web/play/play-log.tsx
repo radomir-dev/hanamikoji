@@ -5,6 +5,7 @@ import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CardFace, ACTIONS } from "../components/cards.tsx";
+import { asideClass, LogHeader } from "./play-log-header.tsx";
 import { PlayLogSummary } from "./play-log-summary.tsx";
 import type { PlayHistoryEntry, PlayRoundHistory, PlaySnapshot } from "./types.ts";
 
@@ -85,7 +86,7 @@ const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   return (
     <div
       className={cn(
-        "flex max-w-[96%] min-w-0 items-center gap-2 px-2 py-1 text-[11px] leading-none",
+        "flex max-w-[96%] min-w-0 items-center gap-2 px-2 py-1 text-xs leading-none",
         item.seat === 0
           ? "self-start rounded-[10px_10px_10px_3px] bg-raised"
           : "flex-row-reverse self-end rounded-[10px_10px_3px_10px] bg-primary/15 text-right"
@@ -129,7 +130,7 @@ const RoundLog = ({ snapshot, round }: { snapshot: PlaySnapshot; round: PlayRoun
   const t = useT();
   return (
     <section>
-      <h3 className="mt-3 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-text-2 uppercase">
+      <h3 className="mt-3 mb-1.5 text-xs font-bold tracking-[0.08em] text-text-2 uppercase">
         {t("play.log.round", { round: round.round })}
       </h3>
       {round.entries.length === 0 ? (
@@ -153,6 +154,31 @@ const RoundLogs = ({ snapshot, rounds }: { snapshot: PlaySnapshot; rounds: PlayR
   return rounds.toReversed().map((round) => <RoundLog key={round.round} snapshot={snapshot} round={round} />);
 };
 
+const LogContent = ({
+  snapshot,
+  rounds,
+  variant,
+  open,
+}: {
+  snapshot: PlaySnapshot;
+  rounds: PlayRoundHistory[];
+  variant: "sidebar" | "inline";
+  open: boolean;
+}) => {
+  const showSummary = snapshot.mode === "bots" && (snapshot.phase === "game_over" || snapshot.phase === "error");
+  return (
+    <div
+      className={cn(
+        variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined,
+        !open && "max-md:hidden"
+      )}
+    >
+      {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
+      <RoundLogs snapshot={snapshot} rounds={rounds} />
+    </div>
+  );
+};
+
 export const PlayLog = ({
   snapshot,
   revealed,
@@ -163,22 +189,20 @@ export const PlayLog = ({
   variant?: "sidebar" | "inline";
 }) => {
   const t = useT();
+  const [open, setOpen] = useState(false);
   const rounds = revealed && snapshot.spectator !== null ? snapshot.spectator.match_history : snapshot.match_history;
-  const showSummary = snapshot.mode === "bots" && (snapshot.phase === "game_over" || snapshot.phase === "error");
   return (
     <aside
-      className={cn(
-        "rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2",
-        variant === "sidebar"
-          ? "max-h-[calc(100dvh-8rem)] overflow-y-auto max-md:hidden"
-          : "flex max-h-[min(55dvh,460px)] min-h-0 flex-1 flex-col max-md:max-h-none"
-      )}
+      className={cn("rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2", asideClass(variant, open))}
     >
-      <h2 className="mb-3 font-serif text-lg font-semibold max-md:mb-1 max-md:text-base">{t("play.log.match")}</h2>
-      <div className={variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined}>
-        {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
-        <RoundLogs snapshot={snapshot} rounds={rounds} />
-      </div>
+      <LogHeader
+        title={t("play.log.match")}
+        open={open}
+        onToggle={() => {
+          setOpen((value) => !value);
+        }}
+      />
+      <LogContent snapshot={snapshot} rounds={rounds} variant={variant} open={open} />
     </aside>
   );
 };

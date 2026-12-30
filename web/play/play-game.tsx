@@ -41,7 +41,7 @@ const PlayBoard = ({ snapshot, actionError, revealed, onAction, onChoice, onNext
         )}
         {isBots ? <PlayLog snapshot={snapshot} revealed={revealed} variant="inline" /> : null}
         {isBots ? null : (
-          <div className="hidden min-h-0 flex-1 flex-col max-md:flex">
+          <div className="hidden min-h-0 flex-1 flex-col max-md:flex max-md:justify-end">
             <PlayLog snapshot={snapshot} revealed={revealed} variant="inline" />
           </div>
         )}

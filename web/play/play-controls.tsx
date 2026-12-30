@@ -10,11 +10,11 @@ const RoundControls = ({ snapshot, onNextRound }: { snapshot: PlaySnapshot; onNe
   const t = useT();
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <span className="min-w-0 truncate text-[10px] text-text-2 md:text-[11px]">
+      <span className="min-w-0 truncate text-xs text-text-2">
         {t("play.round.end", { round: snapshot.round })} · {scoreLine(snapshot, t)}
       </span>
       <Button
-        className="ml-auto shrink-0 max-md:h-7 max-md:px-2 max-md:text-[11px]"
+        className="ml-auto h-9 shrink-0 px-2.5 text-xs md:h-10"
         onClick={() => {
           onNextRound();
         }}
@@ -27,10 +27,10 @@ const RoundControls = ({ snapshot, onNextRound }: { snapshot: PlaySnapshot; onNe
 
 const CountText = ({ count, needs, error }: { count: number; needs: number; error: string }) => {
   if (error !== "") {
-    return <span className="min-w-0 truncate text-[10px] text-ink-red md:text-[11px]">{error}</span>;
+    return <span className="min-w-0 truncate text-xs text-ink-red">{error}</span>;
   }
   return (
-    <span className="min-w-0 truncate text-[11px] text-text-2">
+    <span className="min-w-0 truncate text-xs text-text-2">
       {count}/{needs}
     </span>
   );
@@ -51,7 +51,7 @@ const CompactButton = ({
 }) => (
   <Button
     variant={outline === true ? "outline" : "default"}
-    className="h-7 px-2 text-[11px] md:h-8"
+    className="h-9 px-2.5 text-xs md:h-10"
     disabled={disabled}
     title={title}
     onClick={onClick}
@@ -128,8 +128,8 @@ export const PlayControls = ({
   }
   const text = snapshot.phase === "human_choice" ? t("play.status.human_choice") : t("play.busy");
   return (
-    <div className="flex min-h-7 min-w-0 items-center">
-      <span className={actionError === "" ? "truncate text-[11px] text-text-2" : "truncate text-[11px] text-ink-red"}>
+    <div className="flex min-h-8 min-w-0 items-center">
+      <span className={actionError === "" ? "truncate text-xs text-text-2" : "truncate text-xs text-ink-red"}>
         {actionError === "" ? text : actionError}
       </span>
     </div>

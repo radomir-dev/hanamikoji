@@ -3,10 +3,11 @@ import { useT } from "@/lib/i18n/use-t.ts";
 import { cardName } from "../components/cards.tsx";
 import type { CardPiece } from "./play-cards-model.ts";
 import { useSlotRef } from "./play-slot-context.ts";
-import { HAND_SLOT, SlotBox, SlotButton } from "./play-slot-primitives.tsx";
+import { HAND_SLOT, RESERVED_SLOT, SlotBox, SlotButton } from "./play-slot-primitives.tsx";
 
 const ROW_SLOTS = 7;
 const LOGICAL_SLOT = `${HAND_SLOT} border-transparent bg-transparent`;
+const LOGICAL_RESERVED = `${RESERVED_SLOT} border-transparent bg-transparent`;
 const ROW_GAP = "gap-[clamp(2px,0.7vw,4px)]";
 
 const handSlots = (hand: CardPiece[]): (CardPiece | null)[] => {
@@ -52,8 +53,8 @@ const HumanHandSlot = ({ slot, card, active, selectedIds, onToggle }: HandSlotIt
 
 export const ReservedSlots = ({ owner }: { owner: "human" | "bot" }) => (
   <div className="flex shrink-0 items-center gap-2 md:gap-3">
-    <SlotBox id={`${owner}-secret`} className={LOGICAL_SLOT} />
-    <SlotBox id={`${owner}-discard`} className={LOGICAL_SLOT} />
+    <SlotBox id={`${owner}-secret`} className={LOGICAL_RESERVED} />
+    <SlotBox id={`${owner}-discard`} className={LOGICAL_RESERVED} />
   </div>
 );
 
@@ -62,20 +63,18 @@ export const BotHandStack = () => {
   return (
     <div
       ref={ref}
-      className="h-[clamp(49.5px,13.35vw,63px)] w-[clamp(51px,14.5vw,63px)] shrink-0 md:h-[72px] md:w-[78px]"
+      className="h-[clamp(57px,15.75vw,69px)] w-[clamp(60px,16.5vw,72px)] shrink-0 md:h-[72px] md:w-[78px]"
     />
   );
 };
 
 export const HandSlots = (props: {
-  owner: "human" | "bot";
   hand: CardPiece[];
   active: boolean;
   selectedIds: string[];
   onToggle?: (id: string) => void;
 }) => (
   <div className={`flex w-full items-end justify-center ${ROW_GAP}`}>
-    <ReservedSlots owner="human" />
     {handSlots(props.hand).map((card, slot) => (
       <HumanHandSlot
         key={slot}

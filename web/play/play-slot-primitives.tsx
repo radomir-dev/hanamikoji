@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils";
 import { useSlotRef } from "./play-slot-context.ts";
 
 export const HIDDEN_SLOT = "rounded-md";
-export const HAND_SLOT = "h-[clamp(49.5px,13.35vw,63px)] w-[clamp(33px,8.9vw,42px)] md:h-[72px] md:w-12";
+export const HAND_SLOT = "h-[clamp(63px,18vw,81px)] w-[clamp(42px,12vw,54px)] md:h-[84px] md:w-14";
+export const RESERVED_SLOT = "h-[clamp(57px,15.75vw,69px)] w-[clamp(38px,10.5vw,46px)] md:h-[72px] md:w-12";
 export const ACTION_SLOT = "w-[clamp(30px,8vw,38px)] aspect-[2/3] md:w-10";
-export const TILE_SLOT = "w-[clamp(40px,10vw,48px)] aspect-square md:w-12";
-export const OFFER_SLOT = "w-[clamp(30px,8.5vw,40px)] aspect-[2/3] md:w-10";
+export const TILE_SLOT = "w-[clamp(52px,14.2vw,60px)] aspect-square md:w-[60px]";
+export const OFFER_SLOT = "w-[clamp(38px,10.5vw,48px)] aspect-[2/3] md:w-12";
 
 export const SlotBox = ({ id, className, children }: { id: string; className?: string; children?: ReactNode }) => {
   const ref = useSlotRef(id);

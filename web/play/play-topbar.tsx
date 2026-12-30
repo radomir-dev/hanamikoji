@@ -58,7 +58,7 @@ const StatusPill = ({ status }: { status: { labelKey: MessageKey; tone: string }
   return (
     <span
       className={cn(
-        "inline-block min-w-0 rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap max-md:flex-1 max-md:truncate max-md:px-2 max-md:py-1 max-md:text-[11px] md:min-w-[160px]",
+        "inline-block min-w-0 rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap max-md:flex-1 max-md:truncate max-md:px-2.5 max-md:py-1.5 max-md:text-xs md:min-w-[160px]",
         status.tone
       )}
     >
@@ -74,7 +74,7 @@ const RevealButton = ({ revealed, onToggle }: { revealed: boolean; onToggle: () 
     <Button
       variant="outline"
       size="icon"
-      className="max-md:size-8"
+      className="max-md:size-9"
       title={label}
       aria-label={label}
       aria-pressed={revealed}
@@ -107,7 +107,7 @@ const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
       {snapshot.mode === "bots" ? <RevealButton {...reveal} /> : null}
       <Button
         variant="outline"
-        className="max-md:size-8 max-md:px-0"
+        className="max-md:size-9 max-md:px-0"
         title={label}
         aria-label={label}
         onClick={onClick}

@@ -43,7 +43,7 @@ export const BotPilesLine = ({ snapshot }: { snapshot: PlaySnapshot }) => {
   const discards = snapshot.used.bot.includes("trade_off") ? 2 : 0;
   const discardText = discards === 0 ? "—" : `${discards}`;
   return (
-    <div className="flex items-center justify-center gap-2 text-[10px] text-text-2 md:text-[11px]">
+    <div className="flex items-center justify-center gap-2 text-[13px] text-text-2">
       <span>
         {t("game.table.hand")}: {snapshot.hand_counts.bot}
       </span>
@@ -76,7 +76,7 @@ export const OfferHeading = ({ snapshot }: { snapshot: PlaySnapshot }) => {
   const kind = offer.kind === "gift" ? "gift" : "competition";
   const secondary = offerSecondary(kind, snapshot.phase === "human_choice", t);
   return (
-    <div className="flex items-baseline gap-1 text-[11px] leading-none">
+    <div className="flex items-baseline gap-1 text-[13px] leading-none">
       <strong className="font-bold text-primary">{t(ACTIONS[kind].labelKey)}</strong>
       <span className="text-text-2">— {secondary}</span>
     </div>
