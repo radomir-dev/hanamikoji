@@ -165,6 +165,7 @@ export const nextRound = (game: PlayGame): void => {
   if (game.waiting.kind !== "round_end" || game.winner !== null) {
     throw new Error("round is not finished");
   }
+  game.historyArchive.push(structuredClone(game.history));
   game.round += 1;
   game.firstPlayer = otherSeat(game.firstPlayer);
   game.setupRound();

@@ -104,27 +104,38 @@ interface PlayGameProps {
   onNewGame: () => void;
 }
 
-const PlayBoard = ({
-  snapshot,
-  busy,
-  actionError,
-  revealed,
-  handlers,
-}: {
+const boardClass = (isBots: boolean): string =>
+  cn(
+    "gap-5",
+    isBots
+      ? "flex flex-col max-md:min-h-0 max-md:flex-1"
+      : "grid grid-cols-[minmax(0,1fr)_340px] items-start max-[1120px]:grid-cols-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:items-stretch max-md:gap-1.5"
+  );
+
+interface PlayBoardProps {
   snapshot: PlaySnapshot;
   busy: boolean;
   actionError: string;
   revealed: boolean;
   handlers: PromptHandlers;
-}) => (
-  <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:items-stretch max-md:gap-1.5">
-    <main className="flex min-w-0 flex-col gap-4 max-md:min-h-0 max-md:flex-1 max-md:gap-1.5">
-      <PlayTable snapshot={snapshot} revealed={revealed} />
-      <PromptPanel snapshot={snapshot} busy={busy} actionError={actionError} handlers={handlers} />
-    </main>
-    <PlayLog snapshot={snapshot} revealed={revealed} />
-  </div>
-);
+}
+
+const PlayBoard = ({ snapshot, busy, actionError, revealed, handlers }: PlayBoardProps) => {
+  const isBots = snapshot.mode === "bots";
+  return (
+    <div className={boardClass(isBots)}>
+      <main className="flex min-w-0 flex-col gap-4 max-md:min-h-0 max-md:flex-1 max-md:gap-1.5">
+        <PlayTable snapshot={snapshot} revealed={revealed} />
+        {isBots ? (
+          <PlayLog snapshot={snapshot} revealed={revealed} variant="inline" />
+        ) : (
+          <PromptPanel snapshot={snapshot} busy={busy} actionError={actionError} handlers={handlers} />
+        )}
+      </main>
+      {isBots ? null : <PlayLog snapshot={snapshot} revealed={revealed} />}
+    </div>
+  );
+};
 
 export const PlayGame = ({
   snapshot,

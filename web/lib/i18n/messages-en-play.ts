@@ -36,6 +36,8 @@ export const enPlay = {
   "play.log.saved": "Game log saved in your browser and ready for analysis.",
   "play.log.winSaved": "Winning game log saved in your browser and ready for analysis.",
   "play.gameover.title": "Game over — {winner}",
+  "play.log.match": "Match log",
+  "play.log.round": "Round {round}",
   "play.log.choice": "Choice",
   "play.reveal.show": "Reveal all cards",
   "play.reveal.hide": "Hide hidden cards",
