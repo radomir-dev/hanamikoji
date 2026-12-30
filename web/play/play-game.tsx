@@ -63,7 +63,7 @@ const PromptBody = ({ snapshot, handlers }: { snapshot: PlaySnapshot; handlers: 
   return <PlayEndPrompt snapshot={snapshot} onNewGame={handlers.handleNewGame} />;
 };
 
-const isBotsTurn = (snapshot: PlaySnapshot): boolean => snapshot.mode === "bots" && snapshot.phase === "bot_turn";
+const isBotsTurn = (snapshot: PlaySnapshot): boolean => snapshot.phase === "bot_turn";
 
 const PromptPanel = ({
   snapshot,

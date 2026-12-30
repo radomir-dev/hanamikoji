@@ -40,12 +40,7 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   const stepping = useRef(false);
   const { session } = state;
   const shouldStep =
-    session !== null &&
-    session.mode === "bots" &&
-    session.phase === "bot_turn" &&
-    !state.busy &&
-    !state.starting &&
-    state.actionError === "";
+    session !== null && session.phase === "bot_turn" && !state.busy && !state.starting && state.actionError === "";
   useEffect(() => {
     if (!shouldStep || stepping.current) {
       return;

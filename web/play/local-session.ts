@@ -110,7 +110,7 @@ export class LocalPlaySession {
     } catch (error) {
       throw new PlayError(errorText(error));
     }
-    await advance(this);
+    await finishIfOver(this);
     if (this.closed) {
       throw new SessionClosedError();
     }
@@ -136,14 +136,15 @@ export class LocalPlaySession {
   }
 
   async step(): Promise<PlaySnapshot> {
-    if (this.mode !== "bots") {
-      throw new PlayError("single-step advance requires a bots game");
-    }
     if (this.phase() !== "bot_turn") {
       throw new PlayError("no bot move pending");
     }
-    await botStep(this, this.game.waiting.seat);
-    await finishIfOver(this);
+    if (this.mode === "bots") {
+      await botStep(this, this.game.waiting.seat);
+      await finishIfOver(this);
+    } else {
+      await advance(this);
+    }
     if (this.closed) {
       throw new SessionClosedError();
     }
@@ -203,9 +204,7 @@ export const startBots = async (
     seed: seed ?? Math.floor(Math.random() * 2_147_483_648),
     firstUi,
   };
-  const session = new LocalPlaySession(opponentName === null ? "human" : "bots", setup, botClient, opponentClient);
-  await advance(session);
-  return session;
+  return new LocalPlaySession(opponentName === null ? "human" : "bots", setup, botClient, opponentClient);
 };
 
 export const startPlaySession = async (
