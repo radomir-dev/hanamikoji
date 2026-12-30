@@ -49,7 +49,7 @@ const GiftSlots = ({
   const t = useT();
   const label = pickable ? t("play.offer.pickCard") : t("game.table.hand");
   return (
-    <div className="flex items-center justify-center gap-3 md:gap-5">
+    <div className="flex items-center justify-center gap-3 md:gap-5 short:gap-2">
       {cards.map((_, index) => (
         <OfferChoiceButton
           key={index}
@@ -77,7 +77,7 @@ const GroupSlots = ({
 }) => {
   const t = useT();
   return (
-    <div className="flex items-center justify-center gap-3 md:gap-5">
+    <div className="flex items-center justify-center gap-3 md:gap-5 short:gap-2">
       {[0, 1].map((group) => (
         <OfferChoiceButton
           key={group}
@@ -104,7 +104,7 @@ export const OfferSlots = ({ snapshot, onChoice }: { snapshot: PlaySnapshot; onC
   }
   const pickable = snapshot.phase === "human_choice";
   return (
-    <div className="flex items-center justify-center gap-2 md:gap-3">
+    <div className="flex items-center justify-center gap-2 md:gap-3 short:gap-1.5">
       {offer.kind === "gift" ? (
         <GiftSlots cards={offer.cards} pickable={pickable} selected={selected} onSelect={setSelected} />
       ) : (
@@ -112,7 +112,7 @@ export const OfferSlots = ({ snapshot, onChoice }: { snapshot: PlaySnapshot; onC
       )}
       <Button
         size="sm"
-        className="h-9 min-w-12 px-3 text-xs"
+        className="h-9 min-w-12 px-3 text-xs short:h-7 short:min-w-9 short:px-2 short:text-[11px]"
         disabled={!pickable || selected === null}
         onClick={() => {
           if (selected !== null) {

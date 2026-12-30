@@ -52,7 +52,7 @@ const HumanHandSlot = ({ slot, card, active, selectedIds, onToggle }: HandSlotIt
 };
 
 export const ReservedSlots = ({ owner }: { owner: "human" | "bot" }) => (
-  <div className="flex shrink-0 items-center gap-2 md:gap-3">
+  <div className="flex shrink-0 items-center gap-2 md:gap-3 short:gap-1">
     <SlotBox id={`${owner}-secret`} className={LOGICAL_RESERVED} />
     <SlotBox id={`${owner}-discard`} className={LOGICAL_RESERVED} />
   </div>
@@ -63,7 +63,7 @@ export const BotHandStack = () => {
   return (
     <div
       ref={ref}
-      className="h-[clamp(57px,15.75vw,69px)] w-[clamp(60px,16.5vw,72px)] shrink-0 md:h-[72px] md:w-[78px]"
+      className="h-[clamp(57px,15.75vw,69px)] w-[clamp(60px,16.5vw,72px)] shrink-0 md:h-[72px] md:w-[78px] short:h-10 short:w-8"
     />
   );
 };

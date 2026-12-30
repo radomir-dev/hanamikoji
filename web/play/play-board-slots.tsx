@@ -14,7 +14,7 @@ const PublicAnchor = ({ id, count }: { id: string; count: number }) => {
   if (count === 0) {
     return <span className="text-[10px] text-text-2 opacity-[0.65] md:text-sm">—</span>;
   }
-  return <div ref={ref} className="h-[24px] w-full md:h-[48px]" />;
+  return <div ref={ref} className="h-[24px] w-full md:h-[48px] short:h-[18px]" />;
 };
 
 const ownerInfo = (
@@ -33,7 +33,7 @@ const ownerInfo = (
 };
 
 const PublicRow = ({ id, count, align }: { id: string; count: number; align: "items-end" | "items-start" }) => (
-  <div className={cn("flex h-[24px] w-full justify-center md:h-[48px]", align)}>
+  <div className={cn("flex h-[24px] w-full justify-center md:h-[48px] short:h-[18px]", align)}>
     <PublicAnchor id={id} count={count} />
   </div>
 );
@@ -77,7 +77,7 @@ export const PlayBoardSlots = ({
   topName: string;
   bottomName: string;
 }) => (
-  <div className="grid min-w-0 grid-cols-7 gap-0.5 md:min-w-[720px] md:grid-cols-[repeat(7,minmax(96px,1fr))] md:gap-2">
+  <div className="grid min-w-0 grid-cols-7 gap-0.5 md:min-w-[720px] md:grid-cols-[repeat(7,minmax(96px,1fr))] md:gap-2 short:mx-auto short:w-full short:max-w-[calc((100dvh_-_306px)*4.67_+_12px)] short:min-w-0 short:grid-cols-7 short:gap-0.5 short:[grid-area:board]">
     {CARD_INFO.map((_, g) => (
       <BoardColumn key={g} g={g} snapshot={snapshot} topName={topName} bottomName={bottomName} pieces={pieces} />
     ))}

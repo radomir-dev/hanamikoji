@@ -164,6 +164,9 @@ const lastBotPreview = (
     : { name: seatName(t, snapshot, lastBot.seat), label: lastBot.label, entry: lastBot.cards };
 };
 
+const logClass = (variant: "sidebar" | "inline", open: boolean): string =>
+  cn("rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2 short:p-1.5", asideClass(variant, open));
+
 export const PlayLog = ({
   snapshot,
   revealed,
@@ -178,9 +181,7 @@ export const PlayLog = ({
   const rounds = revealed && snapshot.spectator !== null ? snapshot.spectator.match_history : snapshot.match_history;
   const preview = lastBotPreview(snapshot, rounds, t);
   return (
-    <aside
-      className={cn("rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2", asideClass(variant, open))}
-    >
+    <aside className={logClass(variant, open)}>
       <LogHeader
         title={t("play.log.match")}
         open={open}

@@ -10,7 +10,7 @@ import type { PlaySnapshot } from "./types.ts";
 const IdentityText = ({ label, score, geishas }: { label: string; score: number; geishas: number }) => {
   const t = useT();
   return (
-    <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+    <div className="flex min-w-0 items-center gap-1.5 md:gap-2 short:flex-wrap short:justify-center short:gap-x-1">
       <span className="truncate text-[10px] font-bold tracking-[0.08em] uppercase">{label}</span>
       <strong className="font-serif text-xl leading-none">{score}</strong>
       <span className="text-[10px] text-text-2">{t("game.table.pts")}</span>
@@ -24,7 +24,7 @@ const IdentityText = ({ label, score, geishas }: { label: string; score: number;
 export const BotIdentity = ({ top }: { top: TableSeat }) => {
   const persona = seatPersona(top);
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
+    <div className="flex min-w-0 items-center gap-1.5 short:flex-col short:items-center short:gap-1">
       {persona === undefined ? null : <PersonaAvatar persona={persona} className="size-5 shrink-0" />}
       <IdentityText label={top.name} score={top.score} geishas={top.geishas} />
     </div>

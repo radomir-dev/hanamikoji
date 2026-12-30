@@ -19,7 +19,7 @@ interface PlayHumanTableProps {
 }
 
 const TABLE_CLASS =
-  "table-scene relative flex flex-col gap-1 rounded-[22px] border border-line bg-raised p-1 shadow-card max-md:gap-1 max-md:rounded-xl max-md:shadow-none md:mx-auto md:w-full md:max-w-[860px] md:gap-2 md:p-3.5";
+  "table-scene relative flex flex-col gap-1 rounded-[22px] border border-line bg-raised p-1 shadow-card max-md:gap-1 max-md:rounded-xl max-md:shadow-none md:mx-auto md:w-full md:max-w-[860px] md:gap-2 md:p-3.5 short:mx-0 short:grid short:h-full short:min-h-0 short:w-full short:max-w-none short:grid-cols-[minmax(112px,135px)_minmax(0,1fr)] short:grid-rows-[auto_minmax(0,1fr)_auto] short:[grid-template-areas:'top_offer'_'top_board'_'top_bottom'] short:gap-1 short:rounded-xl short:border short:p-1.5 short:shadow-none";
 
 interface PlayTableViewProps {
   snapshot: PlaySnapshot;

@@ -76,7 +76,7 @@ export const FighterCard = ({
   <button
     type="button"
     onClick={onClick}
-    className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center hover:bg-surface max-md:gap-0.5 max-md:rounded-xl max-md:p-2"
+    className="flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl p-3 text-center hover:bg-surface max-md:gap-0.5 max-md:rounded-xl max-md:p-2 short:gap-0.5 short:p-2"
   >
     <span className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase max-md:text-xs">{label}</span>
     <FighterAvatar persona={persona} />

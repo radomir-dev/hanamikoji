@@ -75,7 +75,12 @@ const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
 
 const publicLayout = (rect: SlotRect, total: number) => {
   const big = rect.h >= 40;
-  const baseWidth = big ? 28 : 16;
+  let baseWidth = 16;
+  if (big) {
+    baseWidth = 28;
+  } else if (rect.h < 22) {
+    baseWidth = 12;
+  }
   const gap = big ? 2 : 1;
   const sideBySide = total * baseWidth + (total - 1) * gap <= rect.w;
   const step = sideBySide || total === 1 ? baseWidth + gap : (rect.w - baseWidth) / (total - 1);

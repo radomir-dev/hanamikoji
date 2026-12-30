@@ -58,7 +58,7 @@ const StatusPill = ({ status }: { status: { labelKey: MessageKey; tone: string }
   return (
     <span
       className={cn(
-        "inline-block min-w-0 rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap max-md:flex-1 max-md:truncate max-md:px-2.5 max-md:py-1.5 max-md:text-xs md:min-w-[160px]",
+        "inline-block min-w-0 rounded-full px-3.5 py-1.5 text-center text-[12.5px] font-bold whitespace-nowrap max-md:flex-1 max-md:truncate max-md:px-2.5 max-md:py-1.5 max-md:text-xs md:min-w-[160px] short:min-w-0 short:px-2 short:py-1 short:text-[11px]",
         status.tone
       )}
     >
@@ -100,14 +100,14 @@ const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
   const label = t(ended ? "play.playAgain" : "common.endGame");
   return (
     <>
-      <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">
+      <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden short:hidden">
         {t("play.roundInfo", { round: snapshot.round, game: gameLabel(snapshot) })}
       </span>
       <StatusPill status={status} />
       {snapshot.mode === "bots" ? <RevealButton {...reveal} /> : null}
       <Button
         variant="outline"
-        className="max-md:size-9 max-md:px-0"
+        className="max-md:size-9 max-md:px-0 short:h-8 short:px-2 short:text-xs"
         title={label}
         aria-label={label}
         onClick={onClick}

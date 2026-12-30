@@ -50,16 +50,16 @@ const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, 
 
 const BrandLink = ({ onNavigate }: { onNavigate: Navigate }) => (
   <a
-    className="mr-auto flex items-center gap-2.5 text-foreground no-underline max-md:mr-0 max-md:gap-1.5"
+    className="mr-auto flex items-center gap-2.5 text-foreground no-underline max-md:mr-0 max-md:gap-1.5 short:gap-1.5"
     href={withBase("/play")}
     onClick={(event) => {
       handleLinkClick(event, "/play", onNavigate);
     }}
   >
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary font-serif text-[22px] text-primary-foreground shadow-md max-md:size-8 max-md:rounded-lg max-md:text-lg">
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary font-serif text-[22px] text-primary-foreground shadow-md max-md:size-8 max-md:rounded-lg max-md:text-lg short:size-8 short:rounded-lg short:text-lg">
       花
     </span>
-    <strong className="font-serif text-[19px] leading-tight max-md:hidden">Hanamikoji</strong>
+    <strong className="font-serif text-[19px] leading-tight max-md:hidden short:text-base">Hanamikoji</strong>
   </a>
 );
 
@@ -97,7 +97,7 @@ const LocaleToggle = () => {
   return (
     <Button
       variant="outline"
-      className="w-[3.25rem] tabular-nums max-md:h-9 max-md:w-10 max-md:px-0 max-md:text-[13px]"
+      className="w-[3.25rem] tabular-nums max-md:h-9 max-md:w-10 max-md:px-0 max-md:text-[13px] short:h-8 short:w-9"
       title={t("lang.switch")}
       aria-label={t("lang.switch")}
       onClick={() => {
@@ -115,7 +115,7 @@ const ThemeToggle = ({ onToggle }: { onToggle: () => void }) => {
     <Button
       variant="outline"
       size="icon"
-      className="max-md:size-9"
+      className="max-md:size-9 short:size-8"
       title={t("nav.theme")}
       aria-label={t("nav.theme")}
       onClick={onToggle}
@@ -135,14 +135,14 @@ const TopHeader = ({
   onNavigate: Navigate;
   onToggleTheme: () => void;
 }) => (
-  <header className="mx-auto flex w-full max-w-[1460px] shrink-0 items-center gap-3.5 px-5 pt-3.5 pb-1 max-md:flex-nowrap max-md:gap-1 max-md:px-2 max-md:pt-2 max-md:pb-1 max-sm:gap-2 max-sm:px-2.5">
+  <header className="mx-auto flex w-full max-w-[1460px] shrink-0 items-center gap-3.5 px-5 pt-3.5 pb-1 max-md:flex-nowrap max-md:gap-1 max-md:px-2 max-md:pt-2 max-md:pb-1 max-sm:gap-2 max-sm:px-2.5 short:gap-2 short:px-2 short:py-1">
     <BrandLink onNavigate={onNavigate} />
     <div
       id={NAV_SLOT_ID}
       className="flex flex-wrap items-center gap-x-2.5 gap-y-2 empty:hidden max-md:min-w-0 max-md:flex-1 max-md:flex-nowrap max-md:justify-end max-md:gap-1"
     />
     {TABS.length > 1 ? <RouteTabs pathname={pathname} onNavigate={onNavigate} /> : null}
-    <div className="flex items-center gap-3.5 max-md:gap-1">
+    <div className="flex items-center gap-3.5 max-md:gap-1 short:gap-1">
       <LocaleToggle />
       <ThemeToggle onToggle={onToggleTheme} />
     </div>

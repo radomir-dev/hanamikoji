@@ -1,5 +1,6 @@
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t.ts";
+import { cn } from "@/lib/utils";
 
 import { logMessage, usePlayedLog, winnerTitle } from "./play-end.tsx";
 import { scoreLine, winReason } from "./play-prompts.tsx";
@@ -33,7 +34,7 @@ const PublicPlayAgain = ({ onNewGame, compact }: { onNewGame?: () => void; compa
     return null;
   }
   return (
-    <div className={compact ? "mt-1 flex justify-end" : "mt-2 flex justify-end"}>
+    <div className={cn("flex justify-end", compact ? "mt-1 short:mt-0 short:shrink-0" : "mt-2")}>
       <Button size={compact ? "sm" : "default"} onClick={onNewGame}>
         {t("play.playAgain")}
       </Button>
@@ -42,7 +43,7 @@ const PublicPlayAgain = ({ onNewGame, compact }: { onNewGame?: () => void; compa
 };
 
 const SummaryHead = ({ title, lead, compact }: { title: string; lead: string; compact: boolean }) => (
-  <>
+  <div className={compact ? "min-w-0" : undefined}>
     <h3 className={compact ? "m-0 font-serif text-sm font-semibold" : "m-0 font-serif text-base font-semibold"}>
       {title}
     </h3>
@@ -53,7 +54,7 @@ const SummaryHead = ({ title, lead, compact }: { title: string; lead: string; co
     >
       {lead}
     </p>
-  </>
+  </div>
 );
 
 const SummaryNotices = ({ logText, error, compact }: { logText: string; error: string; compact: boolean }) => (
