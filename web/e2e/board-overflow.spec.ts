@@ -7,8 +7,8 @@ const boardOverflowAt = async (page: Page, board: Locator, width: number): Promi
 };
 
 test("board does not show a horizontal scrollbar on desktop", async ({ page }) => {
-  await page.goto("/debugger?bot=random&setupHand=012345&first=0");
-  await page.getByRole("button", { name: "Rozpocznij grę" }).click();
+  await page.goto("/debugger?bot=random&setupHand=012345&first=0&lang=pl");
+  await page.getByRole("button", { name: "Zacznij rundę" }).click();
   const board = page.locator("[data-board-wrap]");
   await expect(page.locator("section.table-scene article")).toHaveCount(7);
   expect(await boardOverflowAt(page, board, 1280)).toBe(0);

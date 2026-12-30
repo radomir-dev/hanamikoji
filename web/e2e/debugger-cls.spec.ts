@@ -12,11 +12,11 @@ test.beforeEach(async ({ page }) => {
 
 const startGame = async (page: Page, tracker: ClsTracker): Promise<void> => {
   await tracker.measure("setup load", {}, async () => {
-    await page.goto("/debugger?bot=random&setupHand=012345&first=0");
-    await expect(page.getByRole("button", { name: "Rozpocznij grę" })).toBeEnabled();
+    await page.goto("/debugger?bot=random&setupHand=012345&first=0&lang=pl");
+    await expect(page.getByRole("button", { name: "Zacznij rundę" })).toBeEnabled();
   });
   await tracker.measure("start game", {}, async () => {
-    await page.getByRole("button", { name: "Rozpocznij grę" }).click();
+    await page.getByRole("button", { name: "Zacznij rundę" }).click();
     await expect(page.locator(".action-tabs")).toBeVisible();
   });
 };
@@ -50,7 +50,7 @@ const pickHandCards = async (page: Page, tracker: ClsTracker, index: number): Pr
   await pickHandCards(page, tracker, index + 1);
 };
 
-test("setup screen, game start, opponent action and bot turn", async ({ page }) => {
+test("table with setup prompt, game start, opponent action and bot turn", async ({ page }) => {
   const tracker = createClsTracker(page, "debugger game");
   await startGame(page, tracker);
   await playOpponentAction(page, tracker);
@@ -62,7 +62,7 @@ test("restored offer choice", async ({ page }) => {
   const token = await debuggerStateAt(page, "human_choice");
   const tracker = createClsTracker(page, "debugger restore");
   await tracker.measure("restore offer", {}, async () => {
-    await page.goto(`/debugger?h=${encodeURIComponent(token)}`);
+    await page.goto(`/debugger?h=${encodeURIComponent(token)}&lang=pl`);
     await expect(page.locator(".offer-row")).toBeVisible();
   });
   await tracker.measure("pick offer", {}, async () => {
@@ -73,11 +73,11 @@ test("restored offer choice", async ({ page }) => {
   tracker.assertClean();
 });
 
-test("new round setup modal", async ({ page }) => {
+test("new round setup prompt", async ({ page }) => {
   const token = await debuggerStateAt(page, "setup");
   const tracker = createClsTracker(page, "debugger round");
   await tracker.measure("restore round setup", {}, async () => {
-    await page.goto(`/debugger?h=${encodeURIComponent(token)}`);
+    await page.goto(`/debugger?h=${encodeURIComponent(token)}&lang=pl`);
     await expect(page.getByRole("heading", { name: /Ustaw rękę bota na rundę/u })).toBeVisible();
   });
   await pickHandCards(page, tracker, 1);

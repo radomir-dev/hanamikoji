@@ -7,8 +7,9 @@ import { BotDecisionPrompt } from "./prompt-bot-decision.tsx";
 import { DrawPrompt, OfferPrompt, RevealPrompt } from "./prompt-choice.tsx";
 import { EndPrompt } from "./prompt-end.tsx";
 import { HumanActionPrompt } from "./prompt-human.tsx";
+import { SetupPrompt } from "./prompt-setup.tsx";
 import type { Phase, PromptProps } from "./types.ts";
-import { FormError, PromptLead } from "./ui.tsx";
+import { FormError } from "./ui.tsx";
 
 const PROMPT_CLASS =
   "prompt flex min-h-[292px] flex-col gap-3 rounded-2xl border border-line border-t-[3px] border-t-primary bg-surface p-5 shadow-card [&_h2]:font-serif [&_h2]:text-xl [&_h2]:leading-tight [&_h2]:font-semibold";
@@ -31,22 +32,13 @@ const BotThinking = () => {
   return <h2>{t("common.botThinkingDots")}</h2>;
 };
 
-const NewRoundPrompt = () => {
-  const t = useT();
-  return (
-    <>
-      <h2>{t("debugger.prompt.newRoundTitle")}</h2>
-      <PromptLead>{t("debugger.prompt.newRoundLead")}</PromptLead>
-    </>
-  );
-};
-
 interface PhaseView {
   extraClass: string;
   View: ComponentType<PromptProps>;
 }
 
-const PHASE_VIEWS: Partial<Record<Phase, PhaseView>> = {
+const PHASE_VIEWS: Record<Phase, PhaseView> = {
+  setup: { extraClass: "min-h-[415px]", View: SetupPrompt },
   bot_draw: { extraClass: "", View: DrawPrompt },
   bot_action: { extraClass: "", View: BotThinking },
   bot_decision: { extraClass: "", View: BotDecisionPrompt },
@@ -59,9 +51,6 @@ const PHASE_VIEWS: Partial<Record<Phase, PhaseView>> = {
 
 const promptBody = (session: PromptProps["session"], ui: PromptProps["ui"], handlers: PromptProps["handlers"]) => {
   const entry = PHASE_VIEWS[session.phase];
-  if (!entry) {
-    return { content: <NewRoundPrompt />, extraClass: "" };
-  }
   const { View } = entry;
   return { content: <View session={session} ui={ui} handlers={handlers} />, extraClass: entry.extraClass };
 };

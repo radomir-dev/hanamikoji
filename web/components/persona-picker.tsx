@@ -104,7 +104,7 @@ const PersonaGrid = ({ bots, botName, onPick }: GridProps) => {
   );
 };
 
-const PersonaDialog = ({
+export const PersonaDialog = ({
   label,
   open,
   onOpenChange,

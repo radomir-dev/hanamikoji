@@ -55,8 +55,6 @@ export interface DebuggerSessionState {
   setBusy: Dispatch<SetStateAction<boolean>>;
   busyText: string;
   setBusyText: Dispatch<SetStateAction<string>>;
-  formError: string;
-  setFormError: Dispatch<SetStateAction<string>>;
   actionError: string;
   setActionError: Dispatch<SetStateAction<string>>;
   fatalError: string;
@@ -71,7 +69,7 @@ export type DebuggerContext = DebuggerQuery & DebuggerState;
 
 export type ActiveDebuggerContext = DebuggerContext & { session: SessionSnapshot };
 
-export type CommandName = "action" | "draw" | "choice" | "reveal" | "undo" | "calculate" | "confirm";
+export type CommandName = "hand" | "action" | "draw" | "choice" | "reveal" | "undo" | "calculate" | "confirm";
 
 export interface CommandOptions {
   name: CommandName;

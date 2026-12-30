@@ -25,7 +25,6 @@ const useDebuggerSessionState = (): DebuggerSessionState => {
   const [session, setSession] = useState<SessionSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
   const [busyText, setBusyText] = useState("");
-  const [formError, setFormError] = useState("");
   const [actionError, setActionError] = useState("");
   const [fatalError, setFatalError] = useState("");
   const firstTokenEffect = useRef(true);
@@ -37,8 +36,6 @@ const useDebuggerSessionState = (): DebuggerSessionState => {
     setBusy,
     busyText,
     setBusyText,
-    formError,
-    setFormError,
     actionError,
     setActionError,
     fatalError,

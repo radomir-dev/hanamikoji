@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
 
 import { api, errorMessage, isBotsResponse, isSessionResponse } from "./debugger-api.ts";
-import { runCommand } from "./debugger-commands.ts";
+import { runCommand, startSession } from "./debugger-commands.ts";
 import type { DebuggerContext } from "./debugger-context.ts";
 import { findFallbackBot, syncPhaseSelection, syncSetupFromSnapshot } from "./debugger-helpers.ts";
 import type { BotOption } from "./types.ts";
@@ -37,11 +37,7 @@ const handleInitialError = (error: unknown, opts: LoadOptions) => {
   if (opts.isCancelled()) {
     return;
   }
-  if (opts.token !== null && opts.token !== "") {
-    opts.setFatalError(errorMessage(error));
-  } else {
-    opts.setFormError(errorMessage(error));
-  }
+  opts.setFatalError(errorMessage(error));
 };
 
 const finishInitial = (opts: LoadOptions) => {
@@ -142,4 +138,14 @@ export const useAutoCalculateEffect = (ctx: DebuggerContext) => {
       void runCommand(ctx, { name: "calculate", body: {}, message: translateCurrent("debugger.busy.calculate") });
     }
   }, [waiting, busy, session?.state]);
+};
+
+export const useEnsureSessionEffect = (ctx: DebuggerContext) => {
+  const { botsLoaded, session, token, effectiveBot, fatalError } = ctx;
+  const idle = botsLoaded && session === null && (token === null || token === "") && fatalError === "";
+  useEffect(() => {
+    if (idle && effectiveBot !== "") {
+      void startSession(ctx, { bot: effectiveBot, first: ctx.firstParam });
+    }
+  }, [idle, effectiveBot]);
 };

@@ -1,4 +1,3 @@
-import { useAvatarParam } from "@/components/use-opponent-avatar.ts";
 import { useT } from "@/lib/i18n/use-t.ts";
 import type { Translate } from "@/lib/i18n/use-t.ts";
 
@@ -23,11 +22,10 @@ const humanDiscards = (session: SessionSnapshot): PileContent => {
   return known.kind === "empty" && session.unknown.trade_off > 0 ? unknownPile(session.unknown.trade_off) : known;
 };
 
-const humanSeat = (session: SessionSnapshot, avatarId: string, t: Translate): TableSeat => ({
+const humanSeat = (session: SessionSnapshot, t: Translate): TableSeat => ({
   seat: 0,
   starter: session.match_first_player === 0,
   name: t("common.opponent"),
-  avatarId,
   score: session.score[0],
   geishas: session.geishas[0],
   used: session.used.human,
@@ -57,10 +55,9 @@ const botSeat = (session: SessionSnapshot, t: Translate): TableSeat => ({
 
 export const TableScene = ({ session }: { session: SessionSnapshot }) => {
   const t = useT();
-  const [avatar] = useAvatarParam();
   return (
     <GameTable
-      top={humanSeat(session, avatar, t)}
+      top={humanSeat(session, t)}
       bottom={botSeat(session, t)}
       marks={session.marks}
       publicTop={session.public.human}

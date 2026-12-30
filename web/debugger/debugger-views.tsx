@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n/use-t.ts";
 
 import type { DebuggerContext } from "./debugger-context.ts";
+import { canPickBotSetup } from "./debugger-helpers.ts";
 import { TableScene } from "./game-table.tsx";
 import { GameTopbar } from "./game-topbar.tsx";
 import { Prompt } from "./prompt.tsx";
-import { SetupForm } from "./setup-form.tsx";
+import { SetupControls } from "./setup-controls.tsx";
 import { BoxPanel, HiddenPanel, RoundLog } from "./side-panels.tsx";
 import type { DebuggerActions, DebuggerHandlers, SessionSnapshot, UiState } from "./types.ts";
 import { FormError, Panel, PromptActions, SectionTitle, SetupShell } from "./ui.tsx";
@@ -30,58 +30,6 @@ export const FatalErrorScreen = ({ fatalError, onNewGame }: { fatalError: string
     </SetupShell>
   );
 };
-
-export const SetupScreen = ({ ctx, actions }: { ctx: DebuggerContext; actions: DebuggerActions }) => (
-  <SetupShell>
-    <SetupForm
-      setupHand={ctx.setupHand}
-      setupBot={ctx.effectiveBot}
-      bots={ctx.bots}
-      setupFirst={ctx.firstParam}
-      busy={ctx.busy}
-      formError={ctx.formError}
-      nextRound={false}
-      onAdd={actions.handleAddHandCard}
-      onRemove={actions.handleRemoveHandCard}
-      onBotChange={actions.handleBotChange}
-      onFirstChange={actions.handleFirstChange}
-      onStart={actions.handleStartGame}
-    />
-  </SetupShell>
-);
-
-interface RoundSetupModalProps {
-  ctx: DebuggerContext;
-  actions: DebuggerActions;
-  session: SessionSnapshot;
-}
-
-const RoundSetupModal = ({ ctx, actions, session }: RoundSetupModalProps) => (
-  <Dialog open disablePointerDismissal>
-    <DialogContent
-      showCloseButton={false}
-      aria-modal="true"
-      className="max-h-[calc(100vh-44px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-[790px]"
-    >
-      <SetupForm
-        setupHand={ctx.setupHand}
-        setupBot={ctx.effectiveBot}
-        bots={ctx.bots}
-        setupFirst={ctx.firstParam}
-        busy={ctx.busy}
-        formError={ctx.formError}
-        nextRound
-        round={session.round}
-        firstPlayer={session.first_player}
-        onAdd={actions.handleAddHandCard}
-        onRemove={actions.handleRemoveHandCard}
-        onBotChange={actions.handleBotChange}
-        onFirstChange={actions.handleFirstChange}
-        onStart={actions.handleStartGame}
-      />
-    </DialogContent>
-  </Dialog>
-);
 
 const TableColumn = ({
   session,
@@ -118,30 +66,48 @@ const SideColumn = ({ session }: { session: SessionSnapshot }) => {
   );
 };
 
-export const GameScreen = ({
+const SetupBar = ({
   ctx,
-  status,
-  ui,
-  actions,
+  session,
+  handlers,
 }: {
+  ctx: DebuggerContext;
+  session: SessionSnapshot;
+  handlers: DebuggerHandlers;
+}) => (
+  <div className="mb-4 flex flex-wrap items-center gap-2.5">
+    <SetupControls
+      bots={ctx.bots}
+      botName={session.bot.name}
+      first={session.match_first_player}
+      enabled={canPickBotSetup(session) && !ctx.busy}
+      onBotChange={handlers.handleBotChange}
+      onFirstChange={handlers.handleFirstChange}
+    />
+  </div>
+);
+
+interface GameScreenProps {
   ctx: DebuggerContext;
   status: string;
   ui: UiState;
   actions: DebuggerActions;
-}) => {
-  const { session } = ctx;
+}
+
+export const GameScreen = ({ ctx, status, ui, actions }: GameScreenProps) => {
+  const { session, busy } = ctx;
   if (!session) {
     return null;
   }
-  const { phase } = session;
+  const { handlers } = actions;
   return (
     <div className="relative mx-auto max-w-[1460px] px-5 pt-4 pb-10">
-      <GameTopbar session={session} phase={phase} status={status} busy={ctx.busy} handlers={actions.handlers} />
+      <GameTopbar session={session} phase={session.phase} status={status} busy={busy} handlers={handlers} />
+      <SetupBar ctx={ctx} session={session} handlers={handlers} />
       <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 max-[1120px]:grid-cols-1">
-        <TableColumn session={session} ui={ui} handlers={actions.handlers} />
+        <TableColumn session={session} ui={ui} handlers={handlers} />
         <SideColumn session={session} />
       </div>
-      {phase === "setup" ? <RoundSetupModal ctx={ctx} actions={actions} session={session} /> : null}
     </div>
   );
 };

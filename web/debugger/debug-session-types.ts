@@ -60,7 +60,6 @@ export const isActionPayload = (value: unknown): value is ActionPayload =>
 export interface SessionHost {
   botName: string;
   timeout: number;
-  initialHand: number[];
   firstPlayer: 0 | 1;
   botVersion: string;
   client: import("@/bots/client-bot.ts").ClientBot | null;
@@ -80,7 +79,7 @@ export interface SessionHost {
   fresh: () => SessionHost;
 }
 
-export type SessionFactory = (botName: string, timeout: number, hand: unknown, firstPlayer: number) => SessionHost;
+export type SessionFactory = (botName: string, timeout: number, firstPlayer: number) => SessionHost;
 
 const COMMAND_NAMES = new Set(["hand", "draw", "calculate", "confirm", "action", "choice", "reveal", "undo"]);
 

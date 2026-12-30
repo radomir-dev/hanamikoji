@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { useT } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
-import { isActivePhase } from "./debugger-helpers.ts";
+import { needsNewGameConfirm } from "./debugger-helpers.ts";
 import type { DebuggerHandlers, Phase, SessionSnapshot } from "./types.ts";
 
 const STATUS_TONE: Partial<Record<Phase, string>> = {
@@ -42,10 +42,10 @@ const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfi
   );
 };
 
-const useNewGameConfirm = (phase: Phase, onNewGame: () => void) => {
+const useNewGameConfirm = (session: SessionSnapshot, onNewGame: () => void) => {
   const [confirming, setConfirming] = useState(false);
   const handleClick = () => {
-    if (isActivePhase(phase)) {
+    if (needsNewGameConfirm(session)) {
       setConfirming(true);
       return;
     }
@@ -94,21 +94,7 @@ const StatusPill = ({ phase, status }: { phase: Phase; status: string }) => (
   </span>
 );
 
-const TopbarSlot = ({
-  session,
-  phase,
-  status,
-  busy,
-  handlers,
-  onClick,
-}: {
-  session: SessionSnapshot;
-  phase: Phase;
-  status: string;
-  busy: boolean;
-  handlers: DebuggerHandlers;
-  onClick: () => void;
-}) => {
+const TopbarSlot = ({ session, phase, status, busy, handlers, onClick }: GameTopbarProps & { onClick: () => void }) => {
   const t = useT();
   return (
     <>
@@ -125,7 +111,7 @@ const TopbarSlot = ({
 };
 
 export const GameTopbar = ({ session, phase, status, busy, handlers }: GameTopbarProps) => {
-  const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(phase, handlers.handleNewGame);
+  const { confirming, handleCancel, handleClick, handleConfirm } = useNewGameConfirm(session, handlers.handleNewGame);
   const slot = document.querySelector(`#${NAV_SLOT_ID}`);
   return (
     <>

@@ -101,7 +101,7 @@ class LocalDebugger {
     const meta = requireMeta(body.bot);
     const first = typeof body.first_player === "number" ? body.first_player : 0;
     try {
-      const session = new LocalDebugSession(meta.name, timeoutFor(meta), body.hand, first);
+      const session = new LocalDebugSession(meta.name, timeoutFor(meta), first);
       this.session?.close();
       this.session = session;
       return { session: await session.snapshot() };

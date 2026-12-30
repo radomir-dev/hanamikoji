@@ -31,7 +31,7 @@ const slimLog = (session: SessionHost) =>
   }));
 
 const readRestoreFields = (rawState: unknown, botName: string) => {
-  if (!isRecord(rawState) || rawState.v !== 1) {
+  if (!isRecord(rawState) || rawState.v !== 2) {
     throw new CommandError("unsupported session state");
   }
   if (rawState.bot !== botName) {
@@ -52,7 +52,7 @@ const createRestoredSession = (
 ): SessionHost => {
   const first = typeof state.first === "number" ? state.first : 0;
   try {
-    return factory(botName, timeout, state.hand, first);
+    return factory(botName, timeout, first);
   } catch (error) {
     throw new CommandError(`cannot restore session: ${error instanceof Error ? error.message : String(error)}`);
   }

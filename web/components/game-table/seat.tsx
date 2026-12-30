@@ -105,7 +105,7 @@ const seatPersona = (seat: TableSeat) =>
 
 const SeatPersona = ({ seat }: { seat: TableSeat }) => {
   const persona = seatPersona(seat);
-  return persona === undefined ? null : <PersonaBadge persona={persona} />;
+  return persona === undefined ? <span className="h-9" aria-hidden="true" /> : <PersonaBadge persona={persona} />;
 };
 
 const SeatIdentity = ({ seat, position }: { seat: TableSeat; position: "top" | "bottom" }) => {
