@@ -28,7 +28,7 @@ export const PlayHumanTable = ({ snapshot, actionError, onAction, onChoice, onNe
       className="table-scene relative flex flex-col gap-1 rounded-[22px] border border-line bg-raised p-1 shadow-card max-md:gap-1 max-md:rounded-xl max-md:shadow-none md:mx-auto md:w-full md:max-w-[860px] md:gap-2 md:p-3.5"
     >
       <SlotContext.Provider value={layout.registerSlot}>
-        <TopPanel snapshot={snapshot} top={top} cards={cards} />
+        <TopPanel snapshot={snapshot} top={top} />
         <OfferStrip snapshot={snapshot} cards={cards} />
         <PlayBoardSlots snapshot={snapshot} pieces={cards.pieces} topName={top.name} bottomName={t("common.you")} />
         <BottomPanel snapshot={snapshot} cards={cards} actionError={actionError} onNextRound={onNextRound} />

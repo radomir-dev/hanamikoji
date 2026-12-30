@@ -26,11 +26,26 @@ export const createRectContext = (
   snapshot: PlaySnapshot
 ): RectContext => ({ pieces, rects, totals: stackTotals(pieces), snapshot });
 
+const botHandRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
+  const list = ctx.pieces.filter((item) => item.zone === "bot-hand");
+  const rect = ctx.rects["bot-hand-stack"];
+  if (!rect) {
+    return null;
+  }
+  const cardWidth = (rect.h * 2) / 3;
+  const step = (rect.w - cardWidth) / 6;
+  const stackWidth = cardWidth + Math.max(0, list.length - 1) * step;
+  const startX = rect.x + (rect.w - stackWidth) / 2;
+  return { x: startX + list.indexOf(card) * step, y: rect.y, w: cardWidth, h: rect.h };
+};
+
 const handRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
-  const owner = card.zone === "human-hand" ? "human" : "bot";
-  const list = ctx.pieces.filter((item) => item.zone === card.zone);
+  if (card.zone === "bot-hand") {
+    return botHandRect(card, ctx);
+  }
+  const list = ctx.pieces.filter((item) => item.zone === "human-hand");
   const slot = 7 - list.length + list.indexOf(card);
-  return ctx.rects[`${owner}-hand-${slot}`] ?? null;
+  return ctx.rects[`human-hand-${slot}`] ?? null;
 };
 
 const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {

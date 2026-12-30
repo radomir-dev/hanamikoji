@@ -2,6 +2,7 @@ import { useT } from "@/lib/i18n/use-t.ts";
 
 import { cardName } from "../components/cards.tsx";
 import type { CardPiece } from "./play-cards-model.ts";
+import { useSlotRef } from "./play-slot-context.ts";
 import { HAND_SLOT, SlotBox, SlotButton } from "./play-slot-primitives.tsx";
 
 const ROW_SLOTS = 7;
@@ -49,12 +50,22 @@ const HumanHandSlot = ({ slot, card, active, selectedIds, onToggle }: HandSlotIt
   );
 };
 
-const ReservedSlots = ({ owner }: { owner: "human" | "bot" }) => (
-  <>
+export const ReservedSlots = ({ owner }: { owner: "human" | "bot" }) => (
+  <div className={`flex shrink-0 items-center ${ROW_GAP}`}>
     <SlotBox id={`${owner}-secret`} className={LOGICAL_SLOT} />
     <SlotBox id={`${owner}-discard`} className={LOGICAL_SLOT} />
-  </>
+  </div>
 );
+
+export const BotHandStack = () => {
+  const ref = useSlotRef("bot-hand-stack");
+  return (
+    <div
+      ref={ref}
+      className="h-[clamp(49.5px,13.35vw,63px)] w-[clamp(51px,14.5vw,63px)] shrink-0 md:h-[72px] md:w-[78px]"
+    />
+  );
+};
 
 export const HandSlots = (props: {
   owner: "human" | "bot";
@@ -64,20 +75,16 @@ export const HandSlots = (props: {
   onToggle?: (id: string) => void;
 }) => (
   <div className={`flex w-full items-end justify-center ${ROW_GAP}`}>
-    <ReservedSlots owner={props.owner} />
-    {handSlots(props.hand).map((card, slot) =>
-      props.owner === "bot" ? (
-        <SlotBox key={slot} id={`bot-hand-${slot}`} className={LOGICAL_SLOT} />
-      ) : (
-        <HumanHandSlot
-          key={slot}
-          slot={slot}
-          card={card}
-          active={props.active}
-          selectedIds={props.selectedIds}
-          onToggle={props.onToggle}
-        />
-      )
-    )}
+    <ReservedSlots owner="human" />
+    {handSlots(props.hand).map((card, slot) => (
+      <HumanHandSlot
+        key={slot}
+        slot={slot}
+        card={card}
+        active={props.active}
+        selectedIds={props.selectedIds}
+        onToggle={props.onToggle}
+      />
+    ))}
   </div>
 );

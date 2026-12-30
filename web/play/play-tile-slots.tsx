@@ -54,7 +54,7 @@ export const TileSlots = ({
   selectedAction: ActionName | null;
   onPick?: (name: ActionName) => void;
 }) => (
-  <div className="flex items-center justify-center gap-1.5 md:gap-2.5">
+  <div className="flex items-center justify-center gap-1 md:gap-2.5">
     {ACTION_ORDER.map((name) => (
       <TileSlotItem
         key={name}
