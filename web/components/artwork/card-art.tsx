@@ -27,7 +27,7 @@ export const FavorTokenArt = ({ label }: { label: string }) => (
   <Art name="zeton_przychylnosci" label={label} className="aspect-square" />
 );
 
-const TILE_INDEX = { secret: 0, trade_off: 1, gift: 2, competition: 3 } as const;
+export const TILE_INDEX = { secret: 0, trade_off: 1, gift: 2, competition: 3 } as const;
 
 interface ActionTileArtProps {
   action: keyof typeof TILE_INDEX;

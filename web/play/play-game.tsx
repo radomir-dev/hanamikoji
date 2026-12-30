@@ -25,7 +25,6 @@ interface PlayBoardProps {
 
 const PlayBoard = ({ snapshot, actionError, revealed, onAction, onChoice, onNextRound }: PlayBoardProps) => {
   const isBots = snapshot.mode === "bots";
-  const turnKey = `${snapshot.round}-${snapshot.turns_taken}-${snapshot.active_player}`;
   return (
     <div className={boardClass(isBots)}>
       <main className="flex min-w-0 flex-col gap-4 max-md:min-h-0 max-md:flex-1 max-md:gap-1.5">
@@ -33,7 +32,6 @@ const PlayBoard = ({ snapshot, actionError, revealed, onAction, onChoice, onNext
           <PlayTable snapshot={snapshot} revealed={revealed} />
         ) : (
           <PlayHumanTable
-            key={turnKey}
             snapshot={snapshot}
             actionError={actionError}
             onAction={onAction}

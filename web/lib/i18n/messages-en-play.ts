@@ -1,4 +1,6 @@
 export const enPlay = {
+  "play.action.confirmGroup": "Confirm group",
+  "play.action.execute": "Play",
   "play.status.bot_turn": "Bot thinking",
   "play.status.human_action": "Your turn",
   "play.status.human_choice": "Respond to offer",

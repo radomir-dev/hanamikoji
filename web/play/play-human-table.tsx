@@ -1,10 +1,13 @@
 import { useT } from "@/lib/i18n/use-t.ts";
 
-import { Board } from "../components/game-table/board.tsx";
-import { PlayOpponentPanel } from "./play-opponent-panel.tsx";
-import { PlayPlayerPanel } from "./play-player-panel.tsx";
+import { PlayBoardSlots } from "./play-board-slots.tsx";
+import { PlayCardLayer } from "./play-card-layer.tsx";
+import { SlotContext } from "./play-slot-context.ts";
+import { useSlotLayout } from "./play-slot-layout.ts";
+import { BottomPanel, TopPanel } from "./play-table-panels.tsx";
 import { topSeat } from "./play-table.tsx";
 import type { PlaySnapshot } from "./types.ts";
+import { usePlayCards } from "./use-play-cards.ts";
 
 interface PlayHumanTableProps {
   snapshot: PlaySnapshot;
@@ -16,22 +19,27 @@ interface PlayHumanTableProps {
 
 export const PlayHumanTable = ({ snapshot, actionError, onAction, onChoice, onNextRound }: PlayHumanTableProps) => {
   const t = useT();
+  const cards = usePlayCards(snapshot, onAction, onChoice);
   const top = topSeat(snapshot, false);
+  const layout = useSlotLayout();
   return (
-    <section className="table-scene flex flex-col gap-3 rounded-[22px] border border-line bg-raised p-3.5 shadow-card max-md:gap-1 max-md:rounded-xl max-md:p-1 max-md:shadow-none max-sm:gap-2.5 max-sm:rounded-[18px] max-sm:p-2.5">
-      <PlayOpponentPanel snapshot={snapshot} top={top} onChoice={onChoice} />
-      <div className="w-full">
-        <Board
-          marks={snapshot.marks}
-          publicTop={snapshot.public.bot}
-          publicBottom={snapshot.public.human}
-          topSeat={0}
-          bottomSeat={1}
-          topName={top.name}
-          bottomName={t("common.you")}
+    <section
+      ref={layout.tableRef}
+      className="table-scene relative flex flex-col gap-1 rounded-[22px] border border-line bg-raised p-1 shadow-card max-md:gap-1 max-md:rounded-xl max-md:shadow-none md:mx-auto md:w-full md:max-w-[860px] md:gap-2 md:p-3.5"
+    >
+      <SlotContext.Provider value={layout.registerSlot}>
+        <TopPanel snapshot={snapshot} top={top} cards={cards} />
+        <PlayBoardSlots snapshot={snapshot} pieces={cards.pieces} topName={top.name} bottomName={t("common.you")} />
+        <BottomPanel snapshot={snapshot} cards={cards} actionError={actionError} onNextRound={onNextRound} />
+        <PlayCardLayer
+          pieces={cards.pieces}
+          tiles={cards.tiles}
+          rects={layout.rects}
+          selectedIds={[...cards.lockedIds, ...cards.selectedIds]}
+          selectedAction={cards.actionName}
+          snapshot={snapshot}
         />
-      </div>
-      <PlayPlayerPanel snapshot={snapshot} actionError={actionError} onAction={onAction} onNextRound={onNextRound} />
+      </SlotContext.Provider>
     </section>
   );
 };

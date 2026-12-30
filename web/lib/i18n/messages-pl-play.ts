@@ -1,6 +1,8 @@
 import type { enPlay } from "./messages-en-play.ts";
 
 export const plPlay: Record<keyof typeof enPlay, string> = {
+  "play.action.confirmGroup": "Zatwierdź grupę",
+  "play.action.execute": "Wykonaj",
   "play.status.bot_turn": "Bot myśli",
   "play.status.human_action": "Twoja tura",
   "play.status.human_choice": "Odpowiedz na ofertę",
