@@ -10,7 +10,7 @@ from hanamikoji.cards import ACTIONS
 from hanamikoji.codec import encode_json
 from hanamikoji.protocol import BotError, BotProcess
 from hanamikoji.validation import IllegalMove
-from review.store import save_log
+from review.store import log_id
 
 from .game import BOT, HUMAN, PlayGame
 from .log import build_raw_log
@@ -28,7 +28,6 @@ class PlaySession:
         first_player: int = HUMAN,
         timeout: float = 2.0,
         seed: int | None = None,
-        store_dir=None,
         opponent_spec: dict | None = None,
     ):
         if first_player not in (0, 1):
@@ -38,7 +37,6 @@ class PlaySession:
         self.opponent_spec = dict(opponent_spec) if opponent_spec is not None else None
         self.cwd = cwd
         self.timeout = timeout
-        self.store_dir = store_dir
         self.seed = seed if seed is not None else random.SystemRandom().randrange(1, 2**31)
         self.proc: BotProcess | None = None
         self.opponent_proc: BotProcess | None = None
@@ -136,7 +134,7 @@ class PlaySession:
         self.proc = None
         self.opponent_proc = None
 
-    def _save_log(self) -> None:
+    def _build_log(self) -> None:
         if self.raw_log is not None or self.log_id is not None:
             return
         opponent = self._bot_info(HUMAN) if self.mode == "bots" else None
@@ -144,11 +142,7 @@ class PlaySession:
             self.game, self._bot_info(), self.bot_decisions, self.game.winner, error=self.error, opponent=opponent
         )
         self.raw_log = raw
-        try:
-            saved = save_log(raw, self.store_dir)
-            self.log_id = saved["id"]
-        except Exception as exc:  # noqa: BLE001 - saving must not break the game
-            self.error = f"cannot save log: {exc}"
+        self.log_id = log_id(raw)
 
     def _bot_step(self, seat: int) -> None:
         kind = self.game.waiting[0]
@@ -175,7 +169,7 @@ class PlaySession:
     def _finish_if_over(self) -> None:
         if self.game.winner is not None:
             self._finish_bots()
-            self._save_log()
+            self._build_log()
 
     def _advance(self) -> None:
         if self.mode == "bots":

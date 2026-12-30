@@ -1,10 +1,9 @@
 import json
-import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
-from pathlib import Path
 
 from play.session import PlaySession
 from review import log_from_raw
@@ -27,15 +26,10 @@ def run_bots_session(session: PlaySession) -> dict:
 
 
 class PlayBotsSessionTest(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.store = Path(self.tmp.name)
-
-    def test_two_bots_play_and_save_reviewable_log(self):
+    def test_two_bots_play_and_keep_reviewable_log(self):
         opponent = {**dumb_bot(), "name": "dumb2"}
         session = PlaySession(
-            dumb_bot(), str(ROOT), first_player=1, timeout=5.0, seed=4, store_dir=self.store, opponent_spec=opponent
+            dumb_bot(), str(ROOT), first_player=1, timeout=5.0, seed=4, opponent_spec=opponent
         )
         self.assertEqual(session.phase(), "bot_turn")
         snapshot = session.snapshot()
@@ -96,7 +90,6 @@ class PlayBotsSessionTest(unittest.TestCase):
             first_player=0,
             timeout=5.0,
             seed=5,
-            store_dir=self.store,
             opponent_spec={**dumb_bot(), "name": "dumb2"},
         )
         masked = []
@@ -118,9 +111,7 @@ class PlayBotsSessionTest(unittest.TestCase):
 
 class PlayBotsHttpTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.server = create_server(ROOT / "bots.json", timeout=5.0, port=0, logs_dir=Path(self.tmp.name))
+        self.server = create_server(ROOT / "bots.json", timeout=5.0, port=0)
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(self._stop)
@@ -169,10 +160,17 @@ class PlayBotsHttpTest(unittest.TestCase):
         self.assertIsNotNone(session["log"])
         status, data = self.request("POST", "/api/play/step", {})
         self.assertEqual(status, 400)
-        status, listing = self.request("GET", "/api/logs")
+        with urllib.request.urlopen(self.base + session["log"]["download_url"], timeout=10) as response:
+            raw = json.loads(response.read())
+        self.assertEqual(raw["format"], "hanamikoji-play")
+        status, data = self.request("POST", "/api/log", raw)
         self.assertEqual(status, 200)
-        entry = next(log for log in listing["logs"] if log["id"] == session["log"]["id"])
-        self.assertEqual(entry["players"], ["random", "random"])
+        self.assertEqual(data["hero"], data["players"][0]["id"])
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(session["log"]["review_url"]).query)
+        status, data = self.request("POST", "/api/log", {"token": query["log"][0]})
+        self.assertEqual(status, 200)
+        status, error = self.request("GET", "/api/logs")
+        self.assertEqual(status, 404)
         status, data = self.request("DELETE", "/api/play")
         self.assertEqual(status, 200)
         self.assertIsNone(data["session"])

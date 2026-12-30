@@ -101,8 +101,6 @@ class Handler(BaseHTTPRequestHandler):
         player = data.get("player")
         if "token" in data:
             return self.server.review.load_token(data.get("token"), player)
-        if "id" in data and "data" not in data and "log" not in data and "content" not in data:
-            return self.server.review.load_stored(data.get("id"), player)
         raw = data
         if "data" not in data and ("log" in data or "content" in data):
             raw = data.get("log", data.get("content"))
@@ -134,8 +132,6 @@ class Handler(BaseHTTPRequestHandler):
                 self._error(404, "no log loaded")
             else:
                 self._json(200, payload)
-        elif route == "/api/logs":
-            self._json(200, {"logs": self.server.review.logs()})
         elif route.startswith("/api/"):
             self._error(404, "not found")
         else:
@@ -202,8 +198,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def create_server(registry_path: Path, timeout: float = 2.0, host: str = "127.0.0.1",
                   port: int = 8791,
-                  review: tuple[dict, str, dict | None] | None = None,
-                  logs_dir: Path | None = None) -> StudioServer:
+                  review: tuple[dict, str, dict | None] | None = None) -> StudioServer:
     path = registry_path.resolve()
     registry = load_registry(path)
     server = StudioServer((host, port), Handler)
@@ -211,10 +206,10 @@ def create_server(registry_path: Path, timeout: float = 2.0, host: str = "127.0.
     if review is not None:
         log, hero, evaluation = review[:3]
         raw = review[3] if len(review) > 3 else None
-        server.review = ReviewState(log, hero, evaluation, raw, store_dir=logs_dir)
+        server.review = ReviewState(log, hero, evaluation, raw)
     else:
-        server.review = ReviewState(store_dir=logs_dir)
-    server.play = PlayState(registry, str(path.parent), timeout, store_dir=server.review.store_dir)
+        server.review = ReviewState()
+    server.play = PlayState(registry, str(path.parent), timeout)
     dist = WEB_DIR / "dist"
     server.web_dir = (dist if (dist / "index.html").is_file() else WEB_DIR).resolve()
     return server

@@ -1,3 +1,5 @@
+import type { LogMeta } from "./log-store.ts";
+
 export type Mode = "before" | "after";
 export type Selection = string;
 export type PlayerId = string;
@@ -179,16 +181,7 @@ export interface Evaluation {
   decisions: Decision[];
 }
 
-export interface StoredLog {
-  id: string;
-  duplicate: boolean;
-}
-
-export interface SavedLog {
-  id: string;
-  table_id: string | null;
-  players: string[];
-}
+export type SavedLog = LogMeta;
 
 export interface ReviewData {
   players: [Player, Player];
@@ -199,7 +192,6 @@ export interface ReviewData {
   steps: Step[];
   evaluation?: Evaluation | null;
   source?: string;
-  stored?: StoredLog;
 }
 
 export interface SeatProjection {

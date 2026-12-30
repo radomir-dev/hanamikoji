@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
+
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useT } from "@/lib/i18n/use-t.ts";
+import { translateCurrent, useT } from "@/lib/i18n/use-t.ts";
 import type { Translate } from "@/lib/i18n/use-t.ts";
+import { add } from "@/review/log-store.ts";
 
 import { Lead, scoreLine, winReason } from "./play-prompts.tsx";
 import type { PlaySnapshot } from "./types.ts";
@@ -71,9 +74,44 @@ const logMessage = (log: PlaySnapshot["log"], mode: PlaySnapshot["mode"], t: Tra
   return log.human_won ? t("play.log.winSaved") : t("play.log.saved");
 };
 
+const storePlayedLog = async (url: string): Promise<boolean> => {
+  let raw: unknown;
+  try {
+    const response = await fetch(url);
+    raw = response.ok ? await response.json() : undefined;
+  } catch {
+    return false;
+  }
+  return raw !== undefined && add(raw, "played").ok;
+};
+
+const usePlayedLog = (log: PlaySnapshot["log"]): string => {
+  const [error, setError] = useState("");
+  const id = log?.id ?? "";
+  const url = log?.download_url ?? "";
+  useEffect(() => {
+    let cancelled = false;
+    const save = async () => {
+      if (id === "" || url === "") {
+        return;
+      }
+      const stored = await storePlayedLog(url);
+      if (!cancelled && !stored) {
+        setError(translateCurrent("review.logs.saveError"));
+      }
+    };
+    void save();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, url]);
+  return error;
+};
+
 const GameOverEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame: () => void }) => {
   const t = useT();
   const logText = logMessage(snapshot.log, snapshot.mode, t);
+  const error = usePlayedLog(snapshot.log);
   return (
     <>
       <h2 className="font-serif text-xl leading-tight font-semibold">
@@ -84,6 +122,11 @@ const GameOverEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGam
       </Lead>
       {logText === "" ? null : (
         <p className="m-0 rounded-lg bg-accent-soft px-3 py-2 text-[12.5px] leading-snug text-foreground">{logText}</p>
+      )}
+      {error === "" ? null : (
+        <p className="m-0 rounded-lg bg-danger-soft px-3 py-2 text-[12.5px] leading-snug text-ink-red" role="alert">
+          {error}
+        </p>
       )}
       <LogActions snapshot={snapshot} onNewGame={onNewGame} />
     </>

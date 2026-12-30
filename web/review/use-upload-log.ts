@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
 
-import { errorMessage, fetchSavedLogs, parseLog, postLog } from "./review-api.ts";
+import { add, getRaw, list, remove } from "./log-store.ts";
+import { errorMessage, parseLog, postLog } from "./review-api.ts";
 import type { ReviewData, SavedLog } from "./types.ts";
 import type { LogSource } from "./use-log-source.ts";
 import type { ReviewQuery } from "./use-review-query.ts";
@@ -35,17 +36,10 @@ export interface UploadLog {
   handleSendFile: () => void;
   handleSendText: () => void;
   handleOpenSaved: (id: string) => void;
+  handleDeleteSaved: (id: string) => void;
 }
 
-const loadSaved = async (): Promise<SavedLog[] | null> => {
-  try {
-    return await fetchSavedLogs();
-  } catch {
-    return null;
-  }
-};
-
-const applyUpload = (query: ReviewQuery, log: LogSource, result: ReviewData): void => {
+const applyUpload = (query: ReviewQuery, log: LogSource, result: ReviewData, closeUpload = true): void => {
   log.setData(result);
   log.setLoadError("");
   const { source } = result;
@@ -54,14 +48,22 @@ const applyUpload = (query: ReviewQuery, log: LogSource, result: ReviewData): vo
   void query.setStep(1, { history: "replace" });
   void query.setView(null, { history: "replace" });
   void query.setMode(null, { history: "replace" });
-  void query.setUploadOpen(false, { history: "replace" });
+  if (closeUpload) {
+    void query.setUploadOpen(false, { history: "replace" });
+  }
 };
 
-const refreshSaved = async (ctx: UploadContext): Promise<void> => {
-  const fresh = await loadSaved();
-  if (fresh !== null) {
-    ctx.setSaved(fresh);
+const storeUpload = (ctx: UploadContext, payload: unknown): boolean => {
+  const result = add(payload, "uploaded");
+  if (!result.ok) {
+    ctx.setError(translateCurrent("review.logs.saveError"));
+    return false;
   }
+  ctx.setSaved(result.entries);
+  if (result.duplicate) {
+    ctx.setNotice(translateCurrent("review.upload.duplicate"));
+  }
+  return true;
 };
 
 const uploadPayload = async (ctx: UploadContext, payload: unknown): Promise<void> => {
@@ -70,13 +72,10 @@ const uploadPayload = async (ctx: UploadContext, payload: unknown): Promise<void
   ctx.setNotice("");
   try {
     const result = await postLog(payload);
-    applyUpload(ctx.query, ctx.log, result);
-    if (result.stored?.duplicate === true) {
-      ctx.setNotice(translateCurrent("review.upload.duplicate"));
-    }
+    const stored = storeUpload(ctx, payload);
+    applyUpload(ctx.query, ctx.log, result, stored);
     ctx.setFile(null);
     ctx.setText("");
-    await refreshSaved(ctx);
   } catch (error) {
     ctx.setError(errorMessage(error));
   } finally {
@@ -108,7 +107,12 @@ const handleOpenSaved = async (ctx: UploadContext, id: string): Promise<void> =>
   ctx.setError("");
   ctx.setNotice("");
   try {
-    const result = await postLog({ id });
+    const raw = getRaw(id);
+    if (raw === undefined) {
+      ctx.setSaved(list());
+      throw new Error(translateCurrent("review.logs.missing"));
+    }
+    const result = await postLog(raw);
     applyUpload(ctx.query, ctx.log, result);
   } catch (error) {
     ctx.setError(errorMessage(error));
@@ -117,20 +121,8 @@ const handleOpenSaved = async (ctx: UploadContext, id: string): Promise<void> =>
   }
 };
 
-const useInitialSaved = (setSaved: Dispatch<SetStateAction<SavedLog[]>>): void => {
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      const fresh = await loadSaved();
-      if (!cancelled && fresh !== null) {
-        setSaved(fresh);
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+const handleDeleteSaved = (ctx: UploadContext, id: string): void => {
+  ctx.setSaved(remove(id));
 };
 
 const toggleUpload = (query: ReviewQuery): void => {
@@ -143,10 +135,39 @@ const useUploadState = () => {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<SavedLog[]>([]);
-  useInitialSaved(setSaved);
+  const [saved, setSaved] = useState<SavedLog[]>(() => list());
   return { file, setFile, text, setText, error, setError, notice, setNotice, busy, setBusy, saved, setSaved };
 };
+
+interface UploadHandlers {
+  handleToggle: () => void;
+  handleSetFile: UploadLog["handleSetFile"];
+  handleSetText: UploadLog["handleSetText"];
+  handleSendFile: () => void;
+  handleSendText: () => void;
+  handleOpenSaved: (id: string) => void;
+  handleDeleteSaved: (id: string) => void;
+}
+
+const buildHandlers = (ctx: UploadContext, query: ReviewQuery): UploadHandlers => ({
+  handleToggle: () => {
+    toggleUpload(query);
+  },
+  handleSetFile: ctx.setFile,
+  handleSetText: ctx.setText,
+  handleSendFile: () => {
+    void handleSendFile(ctx);
+  },
+  handleSendText: () => {
+    handleSendText(ctx);
+  },
+  handleOpenSaved: (id) => {
+    void handleOpenSaved(ctx, id);
+  },
+  handleDeleteSaved: (id) => {
+    handleDeleteSaved(ctx, id);
+  },
+});
 
 export const useUploadLog = (query: ReviewQuery, log: LogSource): UploadLog => {
   const state = useUploadState();
@@ -160,19 +181,6 @@ export const useUploadLog = (query: ReviewQuery, log: LogSource): UploadLog => {
     busy,
     saved,
     open: query.uploadOpen,
-    handleToggle: () => {
-      toggleUpload(query);
-    },
-    handleSetFile: state.setFile,
-    handleSetText: state.setText,
-    handleSendFile: () => {
-      void handleSendFile(ctx);
-    },
-    handleSendText: () => {
-      handleSendText(ctx);
-    },
-    handleOpenSaved: (id) => {
-      void handleOpenSaved(ctx, id);
-    },
+    ...buildHandlers(ctx, query),
   };
 };

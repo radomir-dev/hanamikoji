@@ -1,3 +1,5 @@
+import { Trash2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,7 +59,7 @@ const savedTitle = (entry: SavedLog, t: Translate): string => {
   if (entry.table_id !== null) {
     return t("review.upload.savedTable", { id: entry.table_id });
   }
-  return entry.id.startsWith("play-") ? t("review.upload.savedPlay") : entry.id;
+  return entry.kind === "played" ? t("review.upload.savedPlay") : entry.id;
 };
 
 const savedLabel = (entry: SavedLog, t: Translate) => {
@@ -70,9 +72,56 @@ interface SavedListProps {
   saved: SavedLog[];
   busy: boolean;
   onOpen: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
-const SavedList = ({ saved, busy, onOpen }: SavedListProps) => {
+const DeleteButton = ({ id, busy, onDelete }: { id: string; busy: boolean; onDelete: (id: string) => void }) => {
+  const t = useT();
+  return (
+    <Button
+      variant="outline"
+      size="icon-sm"
+      disabled={busy}
+      aria-label={t("review.upload.delete")}
+      title={t("review.upload.delete")}
+      onClick={() => {
+        onDelete(id);
+      }}
+    >
+      <Trash2 aria-hidden="true" />
+    </Button>
+  );
+};
+
+interface SavedRowProps {
+  entry: SavedLog;
+  busy: boolean;
+  onOpen: (id: string) => void;
+  onDelete: (id: string) => void;
+}
+
+const SavedRow = ({ entry, busy, onOpen, onDelete }: SavedRowProps) => {
+  const t = useT();
+  return (
+    <li className="flex items-center justify-between gap-2.5">
+      <span className="text-[12.5px] [overflow-wrap:anywhere]">{savedLabel(entry, t)}</span>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => {
+            onOpen(entry.id);
+          }}
+        >
+          {t("review.upload.open")}
+        </Button>
+        <DeleteButton id={entry.id} busy={busy} onDelete={onDelete} />
+      </div>
+    </li>
+  );
+};
+
+const SavedList = ({ saved, busy, onOpen, onDelete }: SavedListProps) => {
   const t = useT();
   if (saved.length === 0) {
     return null;
@@ -84,18 +133,7 @@ const SavedList = ({ saved, busy, onOpen }: SavedListProps) => {
       </div>
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
         {saved.map((entry) => (
-          <li key={entry.id} className="flex items-center justify-between gap-2.5">
-            <span className="text-[12.5px] [overflow-wrap:anywhere]">{savedLabel(entry, t)}</span>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => {
-                onOpen(entry.id);
-              }}
-            >
-              {t("review.upload.open")}
-            </Button>
-          </li>
+          <SavedRow key={entry.id} entry={entry} busy={busy} onOpen={onOpen} onDelete={onDelete} />
         ))}
       </ul>
     </section>
@@ -114,6 +152,7 @@ export interface UploadPanelProps {
   onSendFile: () => void;
   onSendText: () => void;
   onOpen: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 const UploadFeedback = ({ error, notice }: { error: string; notice: string }) => (
@@ -151,7 +190,7 @@ export const UploadPanel = (props: UploadPanelProps) => {
           {t("review.upload.sendText")}
         </Button>
       </div>
-      <SavedList saved={props.saved} busy={props.busy} onOpen={props.onOpen} />
+      <SavedList saved={props.saved} busy={props.busy} onOpen={props.onOpen} onDelete={props.onDelete} />
     </section>
   );
 };
