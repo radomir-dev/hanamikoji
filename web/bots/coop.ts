@@ -5,7 +5,7 @@ import type { Action, Offer, PlayerView, Seat } from "../engine/types.ts";
 import { chooseCoopAction, chooseCoopOffer, offerSplits, shortlistActions, TARGET_OWNER } from "./coop-policy.ts";
 import type { Bot } from "./types.ts";
 
-const DEFAULT_BUDGET_MS = 100;
+const DEFAULT_BUDGET_MS = 250;
 const ROLLOUT_CANDIDATES = 6;
 const MAX_STEPS = 60;
 const SHORTLIST = 12;
