@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useT } from "@/lib/i18n/use-t.ts";
@@ -16,8 +16,7 @@ const StarterMedallion = ({ first, onToggle }: { first: number; onToggle: () => 
       <span className="font-serif text-xl leading-none font-bold tracking-widest max-md:text-[10px] max-md:tracking-normal">
         VS
       </span>
-      <span className="my-0.5 md:hidden">{first === 0 ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</span>
-      <span className="my-0.5 max-md:hidden">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
+      <span className="my-0.5">{first === 0 ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}</span>
       <span className="text-[9px] font-bold tracking-[0.1em] uppercase max-md:hidden">{t("game.versus.starts")}</span>
     </button>
   );
