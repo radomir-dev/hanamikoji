@@ -1,7 +1,6 @@
 import { lazy } from "react";
 import type { ComponentType } from "react";
 
-import { DebuggerApp } from "../debugger/debugger-app.tsx";
 import { PlayApp } from "../play/play-app.tsx";
 import { stripBase } from "./base-path.ts";
 
@@ -16,6 +15,13 @@ export interface RouteEntry {
 const isPublic = import.meta.env.VITE_PUBLIC === "1";
 
 const Hidden = () => null;
+
+const Debugger = isPublic
+  ? Hidden
+  : lazy(async () => {
+      const module = await import("../debugger/debugger-app.tsx");
+      return { default: module.DebuggerApp };
+    });
 
 const Reviewer = isPublic
   ? Hidden
@@ -33,7 +39,7 @@ const Artwork =
     : Hidden;
 
 export const ROUTES: Record<RoutePath, RouteEntry> = {
-  "/debugger": { view: "debugger", component: DebuggerApp },
+  "/debugger": { view: "debugger", component: Debugger },
   "/reviewer": { view: "review", component: Reviewer },
   "/review": { view: "review", component: Reviewer },
   "/play": { view: "play", component: PlayApp },
@@ -51,7 +57,7 @@ export const isRoutePath = (value: string): value is RoutePath => {
   if (value === "/artwork") {
     return import.meta.env.DEV && !isPublic;
   }
-  if (isPublic && (value === "/reviewer" || value === "/review")) {
+  if (isPublic && (value === "/debugger" || value === "/reviewer" || value === "/review")) {
     return false;
   }
   return true;
