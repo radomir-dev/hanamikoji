@@ -19,12 +19,17 @@ const storedTheme = (): string | null => {
   }
 };
 
+const systemTheme = (): Theme =>
+  typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+
 export const resolveTheme = (param: string | null): Theme => {
   if (isTheme(param)) {
     return param;
   }
   const stored = storedTheme();
-  return isTheme(stored) ? stored : "light";
+  return isTheme(stored) ? stored : systemTheme();
 };
 
 export const useTheme = () => {
@@ -32,6 +37,16 @@ export const useTheme = () => {
 
   useEffect(() => {
     applyTheme(resolveTheme(themeParam));
+    const explicit = isTheme(themeParam) || isTheme(storedTheme());
+    const query =
+      !explicit && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const handleChange = (event: MediaQueryListEvent) => {
+      applyTheme(event.matches ? "dark" : "light");
+    };
+    query?.addEventListener("change", handleChange);
+    return () => {
+      query?.removeEventListener("change", handleChange);
+    };
   }, [themeParam]);
 
   const handleToggle = (): void => {
