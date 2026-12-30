@@ -40,8 +40,6 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
-        server.debugger.close_session()
-        server.play.close_session()
         server.server_close()
     return 0
 

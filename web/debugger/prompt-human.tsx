@@ -27,6 +27,7 @@ const NoActionsLeft = () => {
   return (
     <>
       <h2>{t("debugger.prompt.turnTitle")}</h2>
+      <p className="text-[11.5px] leading-snug text-text-2">{t("debugger.prompt.turnLead")}</p>
       <PromptLead>{t("debugger.prompt.noActionsLead")}</PromptLead>
     </>
   );
@@ -36,7 +37,10 @@ const PromptHead = ({ needs, selectedCount }: { needs: number; selectedCount: nu
   const t = useT();
   return (
     <div className="flex min-h-[26px] items-center justify-between gap-3">
-      <h2>{t("debugger.prompt.turnTitle")}</h2>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2>{t("debugger.prompt.turnTitle")}</h2>
+        <p className="text-[11.5px] leading-snug text-text-2">{t("debugger.prompt.turnLead")}</p>
+      </div>
       {needs > 0 ? (
         <span className="rounded-full bg-raised px-2.5 py-0.5 font-mono text-xs text-foreground">
           {t("debugger.prompt.count", { selected: selectedCount, needs })}

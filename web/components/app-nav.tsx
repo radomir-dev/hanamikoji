@@ -43,9 +43,9 @@ const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, path: RoutePath, 
 const BrandLink = ({ onNavigate }: { onNavigate: Navigate }) => (
   <a
     className="mr-auto flex items-center gap-2.5 text-foreground no-underline"
-    href={withBase("/debugger")}
+    href={withBase("/play")}
     onClick={(event) => {
-      handleLinkClick(event, "/debugger", onNavigate);
+      handleLinkClick(event, "/play", onNavigate);
     }}
   >
     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary font-serif text-[22px] text-primary-foreground shadow-md">

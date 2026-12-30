@@ -58,5 +58,5 @@ export const isRoutePath = (value: string): value is RoutePath => {
 
 export const normalizedPath = (): RoutePath => {
   const raw = rawPath();
-  return isRoutePath(raw) ? raw : "/debugger";
+  return isRoutePath(raw) ? raw : "/play";
 };

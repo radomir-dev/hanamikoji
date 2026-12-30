@@ -58,8 +58,8 @@ test("setup screen, game start, opponent action and bot turn", async ({ page }) 
   tracker.assertClean();
 });
 
-test("restored offer choice", async ({ page, request }) => {
-  const token = await debuggerStateAt(request, "human_choice");
+test("restored offer choice", async ({ page }) => {
+  const token = await debuggerStateAt(page, "human_choice");
   const tracker = createClsTracker(page, "debugger restore");
   await tracker.measure("restore offer", {}, async () => {
     await page.goto(`/debugger?h=${encodeURIComponent(token)}`);
@@ -73,8 +73,8 @@ test("restored offer choice", async ({ page, request }) => {
   tracker.assertClean();
 });
 
-test("new round setup modal", async ({ page, request }) => {
-  const token = await debuggerStateAt(request, "setup");
+test("new round setup modal", async ({ page }) => {
+  const token = await debuggerStateAt(page, "setup");
   const tracker = createClsTracker(page, "debugger round");
   await tracker.measure("restore round setup", {}, async () => {
     await page.goto(`/debugger?h=${encodeURIComponent(token)}`);

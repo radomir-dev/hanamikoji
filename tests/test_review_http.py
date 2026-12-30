@@ -27,7 +27,6 @@ class ReviewHttpTest(unittest.TestCase):
     def _stop(self):
         self.server.shutdown()
         self.server.server_close()
-        self.server.debugger.close_session()
 
     def get_json(self, path):
         try:
