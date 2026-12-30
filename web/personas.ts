@@ -119,6 +119,8 @@ export const MEME_BOTS: readonly string[] = ["coop"];
 
 export const AVATAR_IDS = Array.from({ length: 30 }, (_, index) => String(index + 1).padStart(2, "0"));
 
+export const ARTWORK_AVATAR_IDS = [...AVATAR_IDS, "31"];
+
 const buildPersona = (id: string, level: number): Persona | undefined => {
   const titleKey = TITLE_KEYS[id];
   const bioKey = BIO_KEYS[id];
@@ -129,7 +131,7 @@ const buildPersona = (id: string, level: number): Persona | undefined => {
 };
 
 export const avatarPersona = (id: string): Persona | undefined =>
-  AVATAR_IDS.includes(id) ? buildPersona(id, LEVELS[id] ?? 1) : undefined;
+  ARTWORK_AVATAR_IDS.includes(id) ? buildPersona(id, LEVELS[id] ?? 1) : undefined;
 
 const levelForRank = (botName: string): number => {
   const index = BOTS_BY_ELO.indexOf(botName);

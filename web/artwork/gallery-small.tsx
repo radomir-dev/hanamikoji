@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PersonaAvatar } from "@/components/persona.tsx";
 import type { MessageKey } from "@/lib/i18n/messages-en.ts";
 import { useT } from "@/lib/i18n/use-t.ts";
-import { AVATAR_IDS, avatarPersona } from "@/personas.ts";
+import { ARTWORK_AVATAR_IDS, avatarPersona } from "@/personas.ts";
 
 import { Pager } from "./pagination.tsx";
 
@@ -70,8 +70,8 @@ const AvatarGrid = ({ ids }: { ids: readonly string[] }) => {
 export const Avatars = () => {
   const t = useT();
   const [page, setPage] = useState(0);
-  const pageCount = Math.ceil(AVATAR_IDS.length / AVATARS_PER_PAGE);
-  const visible = AVATAR_IDS.slice(page * AVATARS_PER_PAGE, (page + 1) * AVATARS_PER_PAGE);
+  const pageCount = Math.ceil(ARTWORK_AVATAR_IDS.length / AVATARS_PER_PAGE);
+  const visible = ARTWORK_AVATAR_IDS.slice(page * AVATARS_PER_PAGE, (page + 1) * AVATARS_PER_PAGE);
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
