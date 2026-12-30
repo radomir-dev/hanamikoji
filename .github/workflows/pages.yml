@@ -44,14 +44,3 @@ jobs:
           publish_branch: gh-pages
           force_orphan: true
 
-      - name: Enable GitHub Pages from gh-pages
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
-            method=PUT
-          else
-            method=POST
-          fi
-          printf '{"source":{"branch":"gh-pages","path":"/"}}' \
-            | gh api -X "$method" "repos/${{ github.repository }}/pages" --input -
