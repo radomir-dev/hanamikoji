@@ -43,6 +43,13 @@
     "source": "clean-room TypeScript implementation in web/bots/triw-normal.ts"
   },
   {
+    "name": "coop",
+    "command": ["node", "web/bots/serve-bot.ts", "coop"],
+    "language": "TypeScript",
+    "timeout": 4.0,
+    "source": "own cooperative bot in web/bots/coop.ts that steers rounds toward a no-winner target"
+  },
+  {
     "name": "uct_mcts",
     "command": ["node", "web/bots/serve-bot.ts", "uct_mcts"],
     "language": "TypeScript",

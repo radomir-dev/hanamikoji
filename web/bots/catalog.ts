@@ -1,5 +1,6 @@
 import { bot as buaaMontecarlo } from "./buaa-montecarlo.ts";
 import { bot as claudeAi } from "./claude-ai.ts";
+import { bot as coop } from "./coop.ts";
 import { createFelixKeriBot } from "./felix-keri.ts";
 import { bot as felixPink5 } from "./felix-pink5.ts";
 import { bot as greedy } from "./greedy.ts";
@@ -17,6 +18,7 @@ const FACTORIES: Record<string, BotFactory> = {
   tanh_margin: () => claudeAi,
   five_obsessed: () => felixPink5,
   extremes_gift: () => createFelixKeriBot(true),
+  coop: () => coop,
   greedy: () => greedy,
   random: () => randomBot,
   possession_rules: () => triwNormal,
