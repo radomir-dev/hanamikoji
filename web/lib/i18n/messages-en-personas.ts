@@ -29,6 +29,7 @@ export const enPersonas = {
   "persona.title.28": "Lamplighter",
   "persona.title.29": "Dreamer",
   "persona.title.30": "Newcomer",
+  "persona.title.31": "Twins",
   "persona.bio.01": "Plays calmly and never reveals what is in hand.",
   "persona.bio.02": "Used to winning, so rarely sees a reason to hurry.",
   "persona.bio.03": "Raised in a palace, counts every move with courtly precision.",
@@ -59,4 +60,5 @@ export const enPersonas = {
   "persona.bio.28": "Lights the way for others while playing blind himself.",
   "persona.bio.29": "Plays the way he imagines it ought to be.",
   "persona.bio.30": "Stumbled in by accident but stayed for the game.",
+  "persona.bio.31": "Plays so that nobody wins: usually keeps one geisha neutral so the game never ends.",
 } as const;

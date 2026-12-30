@@ -40,5 +40,7 @@ export const plPlay: Record<keyof typeof enPlay, string> = {
   "play.log.winSaved": "Log z wygranej partii został zapisany i jest gotowy do analizy.",
   "play.gameover.title": "Koniec gry — {winner}",
   "play.log.choice": "Wybór",
+  "play.reveal.show": "Pokaż wszystkie karty",
+  "play.reveal.hide": "Ukryj zakryte karty",
   "play.api.noSession": "Serwer nie zwrócił stanu gry.",
 };

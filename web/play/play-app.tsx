@@ -1,4 +1,4 @@
-import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { parseAsBoolean, parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useEffect, useRef } from "react";
 
 import { useT } from "@/lib/i18n/use-t.ts";
@@ -14,7 +14,7 @@ import type { PlayBotOption, PlayMode } from "./types.ts";
 
 const fallbackBot = (bots: PlayBotOption[]): string => {
   const names = bots.map((bot) => bot.name);
-  return names.includes("buaa_montecarlo") ? "buaa_montecarlo" : (bots[0]?.name ?? "");
+  return names.includes("round_rollout") ? "round_rollout" : (bots[0]?.name ?? "");
 };
 
 const activeBot = (bots: PlayBotOption[], param: string): string =>
@@ -26,7 +26,7 @@ const activeOpponent = (bots: PlayBotOption[], param: string, primary: string): 
     return param;
   }
   const others = names.filter((name) => name !== primary);
-  return others.includes("buaa_montecarlo") ? "buaa_montecarlo" : (others[0] ?? primary);
+  return others.includes("round_rollout") ? "round_rollout" : (others[0] ?? primary);
 };
 
 const modeValue = (param: string): PlayMode => (param === "bots" ? "bots" : "human");
@@ -57,7 +57,7 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   }, [shouldStep, setState]);
 };
 
-const ROUND_END_PAUSE_MS = 2500;
+const ROUND_END_PAUSE_MS = 500;
 
 const useBotsAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
   const { session } = state;
@@ -93,6 +93,7 @@ const gameHandlers = (setState: SetPlayState) => ({
 const PlayScreen = ({ state, setState }: ScreenProps) => {
   useBotsAutoStep(state, setState);
   useBotsAutoNextRound(state, setState);
+  const [revealParam, setRevealParam] = useQueryState("reveal", parseAsBoolean.withDefault(false));
   if (state.session === null) {
     return null;
   }
@@ -101,6 +102,10 @@ const PlayScreen = ({ state, setState }: ScreenProps) => {
       snapshot={state.session}
       busy={state.busy || state.starting}
       actionError={state.actionError}
+      revealed={state.session.mode === "bots" && revealParam}
+      onToggleReveal={() => {
+        void setRevealParam(!revealParam, { history: "replace" });
+      }}
       {...gameHandlers(setState)}
     />
   );

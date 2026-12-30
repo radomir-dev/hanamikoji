@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -66,17 +67,25 @@ const StatusPill = ({ status }: { status: { labelKey: MessageKey; tone: string }
   );
 };
 
-const TopbarSlot = ({
-  snapshot,
-  busy,
-  status,
-  onClick,
-}: {
+const RevealButton = ({ revealed, onToggle }: { revealed: boolean; onToggle: () => void }) => {
+  const t = useT();
+  const label = t(revealed ? "play.reveal.hide" : "play.reveal.show");
+  return (
+    <Button variant="outline" size="icon" title={label} aria-label={label} aria-pressed={revealed} onClick={onToggle}>
+      {revealed ? <EyeOff /> : <Eye />}
+    </Button>
+  );
+};
+
+interface TopbarSlotProps {
   snapshot: PlaySnapshot;
   busy: boolean;
   status: { labelKey: MessageKey; tone: string };
   onClick: () => void;
-}) => {
+  reveal: { revealed: boolean; onToggle: () => void };
+}
+
+const TopbarSlot = ({ snapshot, busy, status, onClick, reveal }: TopbarSlotProps) => {
   const t = useT();
   return (
     <>
@@ -84,6 +93,7 @@ const TopbarSlot = ({
         {t("play.roundInfo", { round: snapshot.round, game: gameLabel(snapshot) })}
       </span>
       <StatusPill status={status} />
+      {snapshot.mode === "bots" ? <RevealButton {...reveal} /> : null}
       <Button variant="outline" disabled={busy} onClick={onClick}>
         {t("common.newGame")}
       </Button>
@@ -118,26 +128,23 @@ const useNewGameControl = (phase: PlayPhase, busy: boolean, onNewGame: () => voi
   };
 };
 
-export const PlayTopbar = ({
-  snapshot,
-  busy,
-  onNewGame,
-}: {
+interface PlayTopbarProps {
   snapshot: PlaySnapshot;
   busy: boolean;
   onNewGame: () => void;
-}) => {
+  revealed: boolean;
+  onToggleReveal: () => void;
+}
+
+export const PlayTopbar = ({ snapshot, busy, onNewGame, revealed, onToggleReveal }: PlayTopbarProps) => {
   const control = useNewGameControl(snapshot.phase, busy, onNewGame);
   const slot = document.querySelector(`#${NAV_SLOT_ID}`);
   const status = busy ? STATUS.bot_turn : STATUS[snapshot.phase];
+  const reveal = { revealed, onToggle: onToggleReveal };
+  const slotProps = { snapshot, busy, status, onClick: control.handleClick, reveal };
   return (
     <>
-      {slot
-        ? createPortal(
-            <TopbarSlot snapshot={snapshot} busy={busy} status={status} onClick={control.handleClick} />,
-            slot
-          )
-        : null}
+      {slot ? createPortal(<TopbarSlot {...slotProps} />, slot) : null}
       {control.confirming ? <ConfirmNewGame onCancel={control.handleCancel} onConfirm={control.handleConfirm} /> : null}
     </>
   );

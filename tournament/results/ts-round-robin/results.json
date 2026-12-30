@@ -1,0 +1,6242 @@
+[
+  {
+    "seed": 1,
+    "bots": [
+      "round_rollout",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 2,
+    "bots": [
+      "tanh_margin",
+      "round_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      6
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 3,
+    "bots": [
+      "round_rollout",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 4,
+    "bots": [
+      "tanh_margin",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 5,
+    "bots": [
+      "round_rollout",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 6,
+    "bots": [
+      "five_obsessed",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 7,
+    "bots": [
+      "round_rollout",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      6
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 8,
+    "bots": [
+      "five_obsessed",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 9,
+    "bots": [
+      "round_rollout",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 10,
+    "bots": [
+      "extremes_gift",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 11,
+    "bots": [
+      "round_rollout",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 12,
+    "bots": [
+      "extremes_gift",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 13,
+    "bots": [
+      "round_rollout",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 14,
+    "bots": [
+      "greedy",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 15,
+    "bots": [
+      "round_rollout",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 16,
+    "bots": [
+      "greedy",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 17,
+    "bots": [
+      "round_rollout",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 18,
+    "bots": [
+      "random",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      16
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 19,
+    "bots": [
+      "round_rollout",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 20,
+    "bots": [
+      "random",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 21,
+    "bots": [
+      "round_rollout",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      6
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 22,
+    "bots": [
+      "possession_rules",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 23,
+    "bots": [
+      "round_rollout",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 24,
+    "bots": [
+      "possession_rules",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 25,
+    "bots": [
+      "round_rollout",
+      "uct_mcts"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 26,
+    "bots": [
+      "uct_mcts",
+      "round_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 27,
+    "bots": [
+      "round_rollout",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 28,
+    "bots": [
+      "uct_mcts",
+      "round_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 29,
+    "bots": [
+      "round_rollout",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 30,
+    "bots": [
+      "value_rollout",
+      "round_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 31,
+    "bots": [
+      "round_rollout",
+      "value_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 32,
+    "bots": [
+      "value_rollout",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 33,
+    "bots": [
+      "round_rollout",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 34,
+    "bots": [
+      "weighted_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 35,
+    "bots": [
+      "round_rollout",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 36,
+    "bots": [
+      "weighted_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 37,
+    "bots": [
+      "round_rollout",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 38,
+    "bots": [
+      "high_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      16
+    ],
+    "geishas": [
+      1,
+      6
+    ]
+  },
+  {
+    "seed": 39,
+    "bots": [
+      "round_rollout",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 40,
+    "bots": [
+      "high_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 41,
+    "bots": [
+      "round_rollout",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 42,
+    "bots": [
+      "low_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 43,
+    "bots": [
+      "round_rollout",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 44,
+    "bots": [
+      "low_sum",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 45,
+    "bots": [
+      "round_rollout",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 46,
+    "bots": [
+      "uniform_moves",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 47,
+    "bots": [
+      "round_rollout",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      16,
+      5
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 48,
+    "bots": [
+      "uniform_moves",
+      "round_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "round_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      4,
+      15
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 49,
+    "bots": [
+      "tanh_margin",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      4
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 50,
+    "bots": [
+      "five_obsessed",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 51,
+    "bots": [
+      "tanh_margin",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 52,
+    "bots": [
+      "five_obsessed",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 53,
+    "bots": [
+      "tanh_margin",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 54,
+    "bots": [
+      "extremes_gift",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 55,
+    "bots": [
+      "tanh_margin",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 56,
+    "bots": [
+      "extremes_gift",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 57,
+    "bots": [
+      "tanh_margin",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 58,
+    "bots": [
+      "greedy",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 59,
+    "bots": [
+      "tanh_margin",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 60,
+    "bots": [
+      "greedy",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 61,
+    "bots": [
+      "tanh_margin",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 62,
+    "bots": [
+      "random",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 63,
+    "bots": [
+      "tanh_margin",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 64,
+    "bots": [
+      "random",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      16
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 65,
+    "bots": [
+      "tanh_margin",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      3,
+      13
+    ],
+    "geishas": [
+      1,
+      5
+    ]
+  },
+  {
+    "seed": 66,
+    "bots": [
+      "possession_rules",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 67,
+    "bots": [
+      "tanh_margin",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 4,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 68,
+    "bots": [
+      "possession_rules",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 69,
+    "bots": [
+      "tanh_margin",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 70,
+    "bots": [
+      "uct_mcts",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 71,
+    "bots": [
+      "tanh_margin",
+      "uct_mcts"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 72,
+    "bots": [
+      "uct_mcts",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 73,
+    "bots": [
+      "tanh_margin",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 74,
+    "bots": [
+      "value_rollout",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 75,
+    "bots": [
+      "tanh_margin",
+      "value_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 76,
+    "bots": [
+      "value_rollout",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 77,
+    "bots": [
+      "tanh_margin",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 78,
+    "bots": [
+      "weighted_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 79,
+    "bots": [
+      "tanh_margin",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 80,
+    "bots": [
+      "weighted_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 81,
+    "bots": [
+      "tanh_margin",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 82,
+    "bots": [
+      "high_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 83,
+    "bots": [
+      "tanh_margin",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 4,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 84,
+    "bots": [
+      "high_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 85,
+    "bots": [
+      "tanh_margin",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      6
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 86,
+    "bots": [
+      "low_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 87,
+    "bots": [
+      "tanh_margin",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 88,
+    "bots": [
+      "low_sum",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 89,
+    "bots": [
+      "tanh_margin",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 90,
+    "bots": [
+      "uniform_moves",
+      "tanh_margin"
+    ],
+    "winner_seat": 1,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 91,
+    "bots": [
+      "tanh_margin",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "tanh_margin",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 92,
+    "bots": [
+      "uniform_moves",
+      "tanh_margin"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 93,
+    "bots": [
+      "five_obsessed",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 94,
+    "bots": [
+      "extremes_gift",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 95,
+    "bots": [
+      "five_obsessed",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 96,
+    "bots": [
+      "extremes_gift",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 97,
+    "bots": [
+      "five_obsessed",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      14
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 98,
+    "bots": [
+      "greedy",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 99,
+    "bots": [
+      "five_obsessed",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 100,
+    "bots": [
+      "greedy",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 101,
+    "bots": [
+      "five_obsessed",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 102,
+    "bots": [
+      "random",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 103,
+    "bots": [
+      "five_obsessed",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 104,
+    "bots": [
+      "random",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 105,
+    "bots": [
+      "five_obsessed",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 106,
+    "bots": [
+      "possession_rules",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 5,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 107,
+    "bots": [
+      "five_obsessed",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 108,
+    "bots": [
+      "possession_rules",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 109,
+    "bots": [
+      "five_obsessed",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 110,
+    "bots": [
+      "uct_mcts",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 111,
+    "bots": [
+      "five_obsessed",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 112,
+    "bots": [
+      "uct_mcts",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 113,
+    "bots": [
+      "five_obsessed",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 114,
+    "bots": [
+      "value_rollout",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 115,
+    "bots": [
+      "five_obsessed",
+      "value_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 116,
+    "bots": [
+      "value_rollout",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 117,
+    "bots": [
+      "five_obsessed",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 118,
+    "bots": [
+      "weighted_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 1,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 119,
+    "bots": [
+      "five_obsessed",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 120,
+    "bots": [
+      "weighted_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 1,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      10
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 121,
+    "bots": [
+      "five_obsessed",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      5,
+      1
+    ]
+  },
+  {
+    "seed": 122,
+    "bots": [
+      "high_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 1,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      4,
+      12
+    ],
+    "geishas": [
+      1,
+      4
+    ]
+  },
+  {
+    "seed": 123,
+    "bots": [
+      "five_obsessed",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 124,
+    "bots": [
+      "high_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 1,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      5,
+      10
+    ],
+    "geishas": [
+      1,
+      4
+    ]
+  },
+  {
+    "seed": 125,
+    "bots": [
+      "five_obsessed",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      3
+    ],
+    "geishas": [
+      4,
+      1
+    ]
+  },
+  {
+    "seed": 126,
+    "bots": [
+      "low_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 1,
+    "winner": "five_obsessed",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 127,
+    "bots": [
+      "five_obsessed",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      6,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 128,
+    "bots": [
+      "low_sum",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 129,
+    "bots": [
+      "five_obsessed",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 130,
+    "bots": [
+      "uniform_moves",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 131,
+    "bots": [
+      "five_obsessed",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 132,
+    "bots": [
+      "uniform_moves",
+      "five_obsessed"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      14,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 133,
+    "bots": [
+      "extremes_gift",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 134,
+    "bots": [
+      "greedy",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      9
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 135,
+    "bots": [
+      "extremes_gift",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 136,
+    "bots": [
+      "greedy",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 137,
+    "bots": [
+      "extremes_gift",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 138,
+    "bots": [
+      "random",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 139,
+    "bots": [
+      "extremes_gift",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 140,
+    "bots": [
+      "random",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      9
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 141,
+    "bots": [
+      "extremes_gift",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      14
+    ],
+    "geishas": [
+      1,
+      5
+    ]
+  },
+  {
+    "seed": 142,
+    "bots": [
+      "possession_rules",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      16,
+      5
+    ],
+    "geishas": [
+      6,
+      1
+    ]
+  },
+  {
+    "seed": 143,
+    "bots": [
+      "extremes_gift",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      15
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 144,
+    "bots": [
+      "possession_rules",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 145,
+    "bots": [
+      "extremes_gift",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      10
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 146,
+    "bots": [
+      "uct_mcts",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 147,
+    "bots": [
+      "extremes_gift",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 148,
+    "bots": [
+      "uct_mcts",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 149,
+    "bots": [
+      "extremes_gift",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 150,
+    "bots": [
+      "value_rollout",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 151,
+    "bots": [
+      "extremes_gift",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 152,
+    "bots": [
+      "value_rollout",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      3
+    ],
+    "geishas": [
+      3,
+      1
+    ]
+  },
+  {
+    "seed": 153,
+    "bots": [
+      "extremes_gift",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 154,
+    "bots": [
+      "weighted_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      16,
+      5
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 155,
+    "bots": [
+      "extremes_gift",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 156,
+    "bots": [
+      "weighted_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 157,
+    "bots": [
+      "extremes_gift",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 158,
+    "bots": [
+      "high_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 159,
+    "bots": [
+      "extremes_gift",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 160,
+    "bots": [
+      "high_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 161,
+    "bots": [
+      "extremes_gift",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 162,
+    "bots": [
+      "low_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 1,
+    "winner": "extremes_gift",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 163,
+    "bots": [
+      "extremes_gift",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 164,
+    "bots": [
+      "low_sum",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 165,
+    "bots": [
+      "extremes_gift",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 166,
+    "bots": [
+      "uniform_moves",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 167,
+    "bots": [
+      "extremes_gift",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 168,
+    "bots": [
+      "uniform_moves",
+      "extremes_gift"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 169,
+    "bots": [
+      "greedy",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 170,
+    "bots": [
+      "random",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 171,
+    "bots": [
+      "greedy",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 172,
+    "bots": [
+      "random",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 173,
+    "bots": [
+      "greedy",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 174,
+    "bots": [
+      "possession_rules",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 175,
+    "bots": [
+      "greedy",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 176,
+    "bots": [
+      "possession_rules",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 177,
+    "bots": [
+      "greedy",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 178,
+    "bots": [
+      "uct_mcts",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      5
+    ],
+    "geishas": [
+      4,
+      1
+    ]
+  },
+  {
+    "seed": 179,
+    "bots": [
+      "greedy",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 180,
+    "bots": [
+      "uct_mcts",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 181,
+    "bots": [
+      "greedy",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 182,
+    "bots": [
+      "value_rollout",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 183,
+    "bots": [
+      "greedy",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 184,
+    "bots": [
+      "value_rollout",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 185,
+    "bots": [
+      "greedy",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 186,
+    "bots": [
+      "weighted_sum",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      6,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 187,
+    "bots": [
+      "greedy",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 188,
+    "bots": [
+      "weighted_sum",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 189,
+    "bots": [
+      "greedy",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 190,
+    "bots": [
+      "high_sum",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 191,
+    "bots": [
+      "greedy",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 192,
+    "bots": [
+      "high_sum",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 193,
+    "bots": [
+      "greedy",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 194,
+    "bots": [
+      "low_sum",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 195,
+    "bots": [
+      "greedy",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 196,
+    "bots": [
+      "low_sum",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      4,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 197,
+    "bots": [
+      "greedy",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 198,
+    "bots": [
+      "uniform_moves",
+      "greedy"
+    ],
+    "winner_seat": 1,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      15
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 199,
+    "bots": [
+      "greedy",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "greedy",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      2
+    ],
+    "geishas": [
+      3,
+      1
+    ]
+  },
+  {
+    "seed": 200,
+    "bots": [
+      "uniform_moves",
+      "greedy"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      8
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 201,
+    "bots": [
+      "random",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 202,
+    "bots": [
+      "possession_rules",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 203,
+    "bots": [
+      "random",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 204,
+    "bots": [
+      "possession_rules",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      6
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 205,
+    "bots": [
+      "random",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 206,
+    "bots": [
+      "uct_mcts",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 207,
+    "bots": [
+      "random",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      4,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 208,
+    "bots": [
+      "uct_mcts",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 209,
+    "bots": [
+      "random",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 210,
+    "bots": [
+      "value_rollout",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 211,
+    "bots": [
+      "random",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 212,
+    "bots": [
+      "value_rollout",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 213,
+    "bots": [
+      "random",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 214,
+    "bots": [
+      "weighted_sum",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 215,
+    "bots": [
+      "random",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 216,
+    "bots": [
+      "weighted_sum",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 217,
+    "bots": [
+      "random",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 218,
+    "bots": [
+      "high_sum",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 219,
+    "bots": [
+      "random",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 220,
+    "bots": [
+      "high_sum",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 221,
+    "bots": [
+      "random",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 222,
+    "bots": [
+      "low_sum",
+      "random"
+    ],
+    "winner_seat": 0,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 223,
+    "bots": [
+      "random",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      9
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 224,
+    "bots": [
+      "low_sum",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 225,
+    "bots": [
+      "random",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      11,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 226,
+    "bots": [
+      "uniform_moves",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 227,
+    "bots": [
+      "random",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      8
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 228,
+    "bots": [
+      "uniform_moves",
+      "random"
+    ],
+    "winner_seat": 1,
+    "winner": "random",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 229,
+    "bots": [
+      "possession_rules",
+      "uct_mcts"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 230,
+    "bots": [
+      "uct_mcts",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 231,
+    "bots": [
+      "possession_rules",
+      "uct_mcts"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 232,
+    "bots": [
+      "uct_mcts",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 233,
+    "bots": [
+      "possession_rules",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 234,
+    "bots": [
+      "value_rollout",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 235,
+    "bots": [
+      "possession_rules",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      14
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 236,
+    "bots": [
+      "value_rollout",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 237,
+    "bots": [
+      "possession_rules",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      5
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 238,
+    "bots": [
+      "weighted_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 239,
+    "bots": [
+      "possession_rules",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 240,
+    "bots": [
+      "weighted_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      12
+    ],
+    "geishas": [
+      2,
+      3
+    ]
+  },
+  {
+    "seed": 241,
+    "bots": [
+      "possession_rules",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 242,
+    "bots": [
+      "high_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 243,
+    "bots": [
+      "possession_rules",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      4
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 244,
+    "bots": [
+      "high_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 245,
+    "bots": [
+      "possession_rules",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      14,
+      5
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 246,
+    "bots": [
+      "low_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      6,
+      15
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 247,
+    "bots": [
+      "possession_rules",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 248,
+    "bots": [
+      "low_sum",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 249,
+    "bots": [
+      "possession_rules",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 250,
+    "bots": [
+      "uniform_moves",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 251,
+    "bots": [
+      "possession_rules",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 252,
+    "bots": [
+      "uniform_moves",
+      "possession_rules"
+    ],
+    "winner_seat": 1,
+    "winner": "possession_rules",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      13
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 253,
+    "bots": [
+      "uct_mcts",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 254,
+    "bots": [
+      "value_rollout",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      14
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 255,
+    "bots": [
+      "uct_mcts",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 256,
+    "bots": [
+      "value_rollout",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 4,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 257,
+    "bots": [
+      "uct_mcts",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      6
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 258,
+    "bots": [
+      "weighted_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 259,
+    "bots": [
+      "uct_mcts",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      4
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 260,
+    "bots": [
+      "weighted_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 261,
+    "bots": [
+      "uct_mcts",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      13,
+      6
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 262,
+    "bots": [
+      "high_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 263,
+    "bots": [
+      "uct_mcts",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      5
+    ],
+    "geishas": [
+      5,
+      1
+    ]
+  },
+  {
+    "seed": 264,
+    "bots": [
+      "high_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 265,
+    "bots": [
+      "uct_mcts",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 266,
+    "bots": [
+      "low_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 267,
+    "bots": [
+      "uct_mcts",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 268,
+    "bots": [
+      "low_sum",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 269,
+    "bots": [
+      "uct_mcts",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 270,
+    "bots": [
+      "uniform_moves",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 271,
+    "bots": [
+      "uct_mcts",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      4
+    ],
+    "geishas": [
+      3,
+      2
+    ]
+  },
+  {
+    "seed": 272,
+    "bots": [
+      "uniform_moves",
+      "uct_mcts"
+    ],
+    "winner_seat": 1,
+    "winner": "uct_mcts",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 273,
+    "bots": [
+      "value_rollout",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 274,
+    "bots": [
+      "weighted_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 275,
+    "bots": [
+      "value_rollout",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 276,
+    "bots": [
+      "weighted_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 277,
+    "bots": [
+      "value_rollout",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      8
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 278,
+    "bots": [
+      "high_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 279,
+    "bots": [
+      "value_rollout",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      9
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 280,
+    "bots": [
+      "high_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      6,
+      15
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 281,
+    "bots": [
+      "value_rollout",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 282,
+    "bots": [
+      "low_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      16
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 283,
+    "bots": [
+      "value_rollout",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      13,
+      8
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 284,
+    "bots": [
+      "low_sum",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 285,
+    "bots": [
+      "value_rollout",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      6
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 286,
+    "bots": [
+      "uniform_moves",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      5,
+      14
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 287,
+    "bots": [
+      "value_rollout",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 288,
+    "bots": [
+      "uniform_moves",
+      "value_rollout"
+    ],
+    "winner_seat": 1,
+    "winner": "value_rollout",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      5,
+      16
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 289,
+    "bots": [
+      "weighted_sum",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 290,
+    "bots": [
+      "high_sum",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 4,
+    "score": [
+      8,
+      13
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 291,
+    "bots": [
+      "weighted_sum",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 292,
+    "bots": [
+      "high_sum",
+      "weighted_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 293,
+    "bots": [
+      "weighted_sum",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      12
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  },
+  {
+    "seed": 294,
+    "bots": [
+      "low_sum",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      7,
+      14
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 295,
+    "bots": [
+      "weighted_sum",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      12,
+      9
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 296,
+    "bots": [
+      "low_sum",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 297,
+    "bots": [
+      "weighted_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      16,
+      5
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 298,
+    "bots": [
+      "uniform_moves",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 299,
+    "bots": [
+      "weighted_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      15,
+      6
+    ],
+    "geishas": [
+      4,
+      3
+    ]
+  },
+  {
+    "seed": 300,
+    "bots": [
+      "uniform_moves",
+      "weighted_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "weighted_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      7,
+      12
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 301,
+    "bots": [
+      "high_sum",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 302,
+    "bots": [
+      "low_sum",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      10,
+      11
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 303,
+    "bots": [
+      "high_sum",
+      "low_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 304,
+    "bots": [
+      "low_sum",
+      "high_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      11
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 305,
+    "bots": [
+      "high_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 306,
+    "bots": [
+      "uniform_moves",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      10,
+      9
+    ],
+    "geishas": [
+      4,
+      2
+    ]
+  },
+  {
+    "seed": 307,
+    "bots": [
+      "high_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "high_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      11,
+      10
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 308,
+    "bots": [
+      "uniform_moves",
+      "high_sum"
+    ],
+    "winner_seat": 0,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      14,
+      7
+    ],
+    "geishas": [
+      5,
+      2
+    ]
+  },
+  {
+    "seed": 309,
+    "bots": [
+      "low_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 1,
+    "winner": "uniform_moves",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      6,
+      15
+    ],
+    "geishas": [
+      2,
+      5
+    ]
+  },
+  {
+    "seed": 310,
+    "bots": [
+      "uniform_moves",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 1,
+    "score": [
+      9,
+      12
+    ],
+    "geishas": [
+      3,
+      4
+    ]
+  },
+  {
+    "seed": 311,
+    "bots": [
+      "low_sum",
+      "uniform_moves"
+    ],
+    "winner_seat": 0,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 3,
+    "score": [
+      12,
+      7
+    ],
+    "geishas": [
+      3,
+      3
+    ]
+  },
+  {
+    "seed": 312,
+    "bots": [
+      "uniform_moves",
+      "low_sum"
+    ],
+    "winner_seat": 1,
+    "winner": "low_sum",
+    "reason": "normal",
+    "detail": "",
+    "rounds": 2,
+    "score": [
+      8,
+      11
+    ],
+    "geishas": [
+      2,
+      4
+    ]
+  }
+]

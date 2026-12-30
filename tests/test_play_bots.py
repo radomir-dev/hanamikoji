@@ -54,6 +54,41 @@ class PlayBotsSessionTest(unittest.TestCase):
         self.assertGreater(len(review_log["steps"]), 0)
         self.assertEqual(session.raw_log["mode"], "bots")
 
+    def test_spectator_reveal_exposes_all_cards_without_changing_bot_views(self):
+        session = PlaySession(
+            dumb_bot(),
+            str(ROOT),
+            first_player=0,
+            timeout=5.0,
+            seed=5,
+            store_dir=self.store,
+            opponent_spec={**dumb_bot(), "name": "dumb2"},
+        )
+        saw_unmasked = False
+        for _ in range(200):
+            snapshot = session.snapshot()
+            spectator = snapshot["spectator"]
+            game = session.game
+            self.assertEqual(spectator["hands"], [sorted(game.hands[0]), sorted(game.hands[1])])
+            self.assertEqual(spectator["secrets"], game.secrets)
+            self.assertEqual(spectator["discards"], [sorted(game.discards[0]), sorted(game.discards[1])])
+            self.assertEqual(game.view(0)["hand"], game.hands[0])
+            for entry in snapshot["history"]:
+                if entry["action"] in ("secret", "trade_off"):
+                    self.assertTrue(all(card is None for card in entry["cards"]))
+            for entry in spectator["history"]:
+                if entry["action"] in ("secret", "trade_off"):
+                    self.assertTrue(all(card is not None for card in entry["cards"]))
+                    saw_unmasked = True
+            if session.phase() == "game_over":
+                break
+            if session.phase() == "bot_turn":
+                session.step()
+            else:
+                session.next_round()
+        self.assertTrue(saw_unmasked)
+        session.close()
+
     def test_spectator_history_masks_both_players_hidden_actions(self):
         session = PlaySession(
             dumb_bot(),

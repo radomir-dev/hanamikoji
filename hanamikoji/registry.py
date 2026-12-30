@@ -27,7 +27,7 @@ def load_registry(path: Path) -> list[dict]:
 
 def select_bots(registry: list[dict], names: list[str] | None) -> list[dict]:
     if not names:
-        return registry
+        return [entry for entry in registry if entry.get("tournament", True)]
     by_name = {entry["name"]: entry for entry in registry}
     missing = [name for name in names if name not in by_name]
     if missing:

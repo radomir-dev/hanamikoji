@@ -10,6 +10,6 @@ node_modules/
 web/dist/
 test-results/
 playwright-report/
-!tournament/results/elo-season/**/results.json
+!tournament/results/ts-round-robin/results.json
 review/logs/
 tournament/results/with-value-pimc/

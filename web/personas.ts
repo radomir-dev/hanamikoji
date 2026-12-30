@@ -39,6 +39,7 @@ const TITLE_KEYS: Record<string, MessageKey> = {
   "28": "persona.title.28",
   "29": "persona.title.29",
   "30": "persona.title.30",
+  "31": "persona.title.31",
 };
 
 const BIO_KEYS: Record<string, MessageKey> = {
@@ -72,6 +73,7 @@ const BIO_KEYS: Record<string, MessageKey> = {
   "28": "persona.bio.28",
   "29": "persona.bio.29",
   "30": "persona.bio.30",
+  "31": "persona.bio.31",
 };
 
 const LEVELS: Record<string, number> = {};
@@ -81,54 +83,62 @@ for (let n = 1; n <= 30; n += 1) {
 }
 
 const BOTS_BY_ELO = [
-  "buaa_montecarlo",
-  "buaa_classmate",
-  "triw_normal",
-  "claude_ai",
-  "cl0udtide_buaa",
+  "round_rollout",
+  "uct_mcts",
+  "value_rollout",
+  "possession_rules",
+  "tanh_margin",
   "greedy",
-  "will_dqn2",
-  "will_clever",
-  "lazyfish_buaa",
-  "east_fuzzy",
-  "will_max",
-  "felix_smarter_keri",
-  "prologin_champion",
-  "auto_bot",
-  "will_dqn_vs_rand",
-  "felix_keri",
-  "will_dqn_baseline",
-  "will_dqn6",
-  "will_random",
-  "felix_robert",
+  "weighted_sum",
+  "high_sum",
+  "extremes_gift",
   "random",
-  "pyhanamikoji",
-  "will_min",
-  "felix_pink5",
-  "value_pimc",
+  "five_obsessed",
+  "uniform_moves",
+  "low_sum",
 ];
+
+const BOT_AVATARS: Record<string, string> = {
+  round_rollout: "07",
+  uct_mcts: "02",
+  value_rollout: "14",
+  possession_rules: "03",
+  tanh_margin: "06",
+  greedy: "15",
+  weighted_sum: "13",
+  high_sum: "21",
+  low_sum: "27",
+  uniform_moves: "19",
+  extremes_gift: "04",
+  five_obsessed: "10",
+  random: "12",
+  coop: "31",
+};
+
+export const MEME_BOTS: readonly string[] = ["coop"];
 
 export const AVATAR_IDS = Array.from({ length: 30 }, (_, index) => String(index + 1).padStart(2, "0"));
 
-export const avatarPersona = (id: string): Persona | undefined => {
-  if (!AVATAR_IDS.includes(id)) {
-    return undefined;
-  }
+export const ARTWORK_AVATAR_IDS = [...AVATAR_IDS, "31"];
+
+const buildPersona = (id: string, level: number): Persona | undefined => {
   const titleKey = TITLE_KEYS[id];
   const bioKey = BIO_KEYS[id];
   if (titleKey === undefined || bioKey === undefined) {
     return undefined;
   }
-  return {
-    id,
-    titleKey,
-    bioKey,
-    level: LEVELS[id] ?? 1,
-    avatar: `${import.meta.env.BASE_URL}avatars/${id}.webp`,
-  };
+  return { id, titleKey, bioKey, level, avatar: `${import.meta.env.BASE_URL}avatars/${id}.webp` };
+};
+
+export const avatarPersona = (id: string): Persona | undefined =>
+  ARTWORK_AVATAR_IDS.includes(id) ? buildPersona(id, LEVELS[id] ?? 1) : undefined;
+
+const levelForRank = (botName: string): number => {
+  const index = BOTS_BY_ELO.indexOf(botName);
+  return index === -1 ? 1 : (LEVELS[String(index + 1).padStart(2, "0")] ?? 1);
 };
 
 export const personaFor = (botName: string): Persona | undefined => {
-  const index = BOTS_BY_ELO.indexOf(botName);
-  return index === -1 ? undefined : avatarPersona(String(index + 1).padStart(2, "0"));
+  const id = BOT_AVATARS[botName];
+  return id === undefined ? undefined : buildPersona(id, levelForRank(botName));
 };
