@@ -58,9 +58,7 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   }, [shouldStep, setState]);
 };
 
-const ROUND_END_PAUSE_MS = 3200;
-
-const useAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
+const useAutoNextRound = (state: PlayUiState, setState: SetPlayState, pauseMs: number) => {
   const { session } = state;
   const waiting = session !== null && session.phase === "round_end" && !state.busy && state.actionError === "";
   const round = session?.round;
@@ -68,12 +66,12 @@ const useAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
     const timer = waiting
       ? setTimeout(() => {
           void runCommand(setState, nextRound);
-        }, ROUND_END_PAUSE_MS)
+        }, pauseMs)
       : undefined;
     return () => {
       clearTimeout(timer);
     };
-  }, [waiting, round, setState]);
+  }, [waiting, round, setState, pauseMs]);
 };
 
 const gameHandlers = (setState: SetPlayState) => ({
@@ -90,15 +88,15 @@ const gameHandlers = (setState: SetPlayState) => ({
 
 const PlayScreen = ({ state, setState }: ScreenProps) => {
   useBotsAutoStep(state, setState);
-  useAutoNextRound(state, setState);
-  const display = useRoundPresentation(state.session);
+  const presentation = useRoundPresentation(state.session);
+  useAutoNextRound(state, setState, presentation.pauseMs);
   const [revealParam, setRevealParam] = useQueryState("reveal", parseAsBoolean.withDefault(false));
   if (state.session === null) {
     return null;
   }
   return (
     <PlayGame
-      snapshot={display ?? state.session}
+      snapshot={presentation.snapshot ?? state.session}
       busy={state.busy || state.starting}
       actionError={state.actionError}
       revealed={state.session.mode === "bots" && revealParam}

@@ -59,6 +59,7 @@ const BoardColumn = ({ g, snapshot, topName, bottomName, pieces }: BoardColumnPr
         favor={favor}
         label={t("game.table.cardLabel", { card: cardName(t, g), owner: label })}
         favorLabel={t("game.table.favorLabel", { name: label })}
+        highlighted={snapshot.highlighted_geisha === g}
       />
       <PublicRow id={`public-bottom-${g}`} count={bottomCount} align="items-start" />
     </article>

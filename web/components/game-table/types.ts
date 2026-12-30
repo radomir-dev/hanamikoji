@@ -28,4 +28,5 @@ export interface TableSceneProps {
   marks: readonly number[];
   publicTop: readonly number[];
   publicBottom: readonly number[];
+  highlighted?: number | null;
 }

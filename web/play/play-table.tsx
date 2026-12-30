@@ -95,6 +95,7 @@ export const PlayTable = ({ snapshot, revealed }: { snapshot: PlaySnapshot; reve
       marks={snapshot.marks}
       publicTop={snapshot.public.bot}
       publicBottom={snapshot.public.human}
+      highlighted={snapshot.highlighted_geisha}
     />
   );
 };
