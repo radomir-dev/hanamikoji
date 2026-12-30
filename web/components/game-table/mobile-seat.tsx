@@ -32,7 +32,7 @@ const pileCards = (content: PileContent): readonly (number | null)[] => {
   return content.cards;
 };
 
-const MobilePile = ({ label, content }: { label: string; content: PileContent }) => {
+export const MobilePile = ({ label, content }: { label: string; content: PileContent }) => {
   const cards = pileCards(content);
   return (
     <div className="flex min-w-0 items-center gap-1">

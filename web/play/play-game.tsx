@@ -42,6 +42,11 @@ const PlayBoard = ({ snapshot, actionError, revealed, onAction, onChoice, onNext
           />
         )}
         {isBots ? <PlayLog snapshot={snapshot} revealed={revealed} variant="inline" /> : null}
+        {isBots ? null : (
+          <div className="hidden min-h-0 flex-1 flex-col max-md:flex">
+            <PlayLog snapshot={snapshot} revealed={revealed} variant="inline" />
+          </div>
+        )}
       </main>
       {isBots ? null : <PlayLog snapshot={snapshot} revealed={revealed} />}
     </div>
@@ -71,7 +76,7 @@ export const PlayGame = ({
   onNextRound,
   onNewGame,
 }: PlayGameProps) => (
-  <div className="relative mx-auto w-full max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-2 max-md:pt-2 max-md:pb-2">
+  <div className="relative mx-auto w-full max-w-[1460px] px-5 pt-4 pb-10 max-md:flex max-md:h-full max-md:min-h-0 max-md:max-w-none max-md:flex-col max-md:px-1 max-md:pt-1 max-md:pb-1">
     <PlayTopbar
       snapshot={snapshot}
       busy={busy}

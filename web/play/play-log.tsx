@@ -168,13 +168,13 @@ export const PlayLog = ({
   return (
     <aside
       className={cn(
-        "rounded-2xl border border-line bg-surface p-4 shadow-card",
+        "rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2",
         variant === "sidebar"
           ? "max-h-[calc(100dvh-8rem)] overflow-y-auto max-md:hidden"
           : "flex max-h-[min(55dvh,460px)] min-h-0 flex-1 flex-col max-md:max-h-none"
       )}
     >
-      <h2 className="mb-3 font-serif text-lg font-semibold">{t("play.log.match")}</h2>
+      <h2 className="mb-3 font-serif text-lg font-semibold max-md:mb-1 max-md:text-base">{t("play.log.match")}</h2>
       <div className={variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined}>
         {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
         <RoundLogs snapshot={snapshot} rounds={rounds} />

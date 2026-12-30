@@ -44,7 +44,7 @@ interface PlayHandProps {
 }
 
 export const PlayHand = ({ hand, selected, competition, disabled, onToggle }: PlayHandProps) => (
-  <div className="flex flex-nowrap items-end justify-center gap-2 max-md:gap-1">
+  <div className="flex flex-nowrap items-end justify-center gap-2 max-md:gap-0.5">
     {hand.map((card, index) => {
       const order = selected.indexOf(index);
       const badge = competition && order !== -1 ? Math.floor(order / 2) + 1 : undefined;

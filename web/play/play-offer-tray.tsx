@@ -55,7 +55,7 @@ const OfferContent = ({ offer, onPick }: { offer: PlayOffer; onPick: (index: num
   const t = useT();
   const title = offer.kind === "gift" ? t("play.offer.giftTitle") : t("play.offer.competitionTitle");
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 rounded-[15px] bg-surface px-2">
+    <div className="flex flex-col items-center justify-center gap-1">
       <span className="text-[11px] leading-none font-bold text-primary">{title}</span>
       {offer.kind === "gift" ? (
         <GiftChoice cards={offer.cards} onPick={onPick} />

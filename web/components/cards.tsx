@@ -91,7 +91,7 @@ const SIZE_CLASS: Record<CardSize, string> = {
   lg: "w-[72px] rounded-lg",
   xl: "w-[104px] rounded-xl max-md:w-[var(--card-w,64px)]",
   fill: "w-full rounded-lg",
-  hand: "w-[clamp(44px,12vw,56px)] rounded-lg",
+  hand: "w-[clamp(46px,13vw,62px)] rounded-lg md:w-14",
   offer: "w-[clamp(40px,11vw,52px)] rounded-lg md:rounded-xl",
 };
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
