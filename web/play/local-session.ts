@@ -2,6 +2,7 @@ import { ClientBot } from "@/bots/client-bot.ts";
 import { botMeta } from "@/bots/registry.ts";
 import type { Seat } from "@/engine/types.ts";
 
+import { logFileName } from "./log-file-name.ts";
 import { BOT, HUMAN, PlayGame } from "./play-engine.ts";
 import { PlayError } from "./play-error.ts";
 import { advance, botStep, finishIfOver } from "./play-session-bots.ts";
@@ -99,6 +100,7 @@ export class LocalPlaySession {
               id: this.logId,
               human_won: this.game.winner === HUMAN,
               download_url: this.downloadUrl,
+              file_name: logFileName(this.rawLog),
               review_url: this.reviewUrl ?? "/reviewer?upload=1",
             },
     });
