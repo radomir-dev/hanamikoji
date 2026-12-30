@@ -4,7 +4,7 @@ export const plCore: Record<keyof typeof enCore, string> = {
   "lang.en": "English",
   "lang.pl": "Polski",
   "lang.switch": "Język",
-  "nav.debugger": "Piaskownica",
+  "nav.debugger": "Sandbox",
   "nav.reviewer": "Reviewer",
   "nav.play": "Gra",
   "nav.artwork": "Grafiki",

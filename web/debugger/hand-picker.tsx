@@ -18,7 +18,7 @@ export const HandPicker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) 
   const t = useT();
   const counts = countCards(hand);
   return (
-    <div className="card-picker grid grid-cols-7 gap-2 max-sm:grid-cols-4">
+    <div className="card-picker grid grid-cols-7 gap-2 max-md:gap-1">
       {CARD_COUNTS.map((total, card) => {
         const left = total - (counts[card] ?? 0);
         const disabled = left <= 0 || hand.length >= 6;
@@ -29,7 +29,7 @@ export const HandPicker = ({ hand, onAdd }: { hand: Card[]; onAdd: (card: Card) 
           <button
             key={card}
             type="button"
-            className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38]"
+            className="card-choice relative flex flex-col items-center rounded-[11px] px-2 py-2.5 disabled:opacity-[0.38] max-md:px-0.5 max-md:py-1"
             disabled={disabled}
             aria-label={t("game.card.ariaCopies", { color, item, count: left })}
             title={left > 0 ? t("game.card.add", { color, item }) : t("debugger.setup.noCopies")}

@@ -23,6 +23,11 @@ const carriedQuery = (themeParam: string | null, langParam: string | null): stri
   return search.toString();
 };
 
+const shellClass = (fullHeight: boolean): string =>
+  fullHeight
+    ? "flex flex-col min-h-screen max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden"
+    : "flex min-h-screen flex-col";
+
 const App = () => {
   const { themeParam, toggle } = useTheme();
   const [langParam] = useQueryState("lang", parseAsString);
@@ -40,10 +45,11 @@ const App = () => {
   };
 
   const Route = ROUTES[pathname].component;
+  const fullHeight = pathname === "/play" || pathname === "/debugger";
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={shellClass(fullHeight)}>
       <AppNav pathname={pathname} onNavigate={navigate} onToggleTheme={toggle} />
-      <div id="view" className="flex-1">
+      <div id="view" className={fullHeight ? "min-h-0 flex-1 max-md:overflow-hidden" : "flex-1"}>
         <Suspense fallback={null}>
           <Route />
         </Suspense>

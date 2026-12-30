@@ -11,7 +11,7 @@ export interface CardInfo {
   flag?: string;
 }
 
-export type CardSize = "sm" | "md" | "lg" | "xl" | "fill";
+export type CardSize = "xs" | "sm" | "md" | "lg" | "xl" | "fill";
 
 export interface CardFaceProps {
   card: number | null | undefined;
@@ -85,10 +85,11 @@ const cardInfo = (card: number | null | undefined): CardInfo | null | undefined 
 };
 
 const SIZE_CLASS: Record<CardSize, string> = {
+  xs: "w-3.5 rounded-[2px] text-[18px]",
   sm: "w-[26px] rounded text-[32px]",
   md: "w-11 rounded-md",
   lg: "w-[72px] rounded-lg",
-  xl: "w-[104px] rounded-xl",
+  xl: "w-[104px] rounded-xl max-md:w-[var(--card-w,64px)]",
   fill: "w-full rounded-lg",
 };
 const SUIT_BG = ["bg-suit-0", "bg-suit-1", "bg-suit-2", "bg-suit-3", "bg-suit-4", "bg-suit-5", "bg-suit-6"];
@@ -139,7 +140,7 @@ export const CardFace = ({ card, size = "md", muted = false, className }: CardFa
   }
   const title = cardName(t, card);
   const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
-  if (size === "sm" || size === "md") {
+  if (size === "sm" || size === "md" || size === "xs") {
     return <MiniFace classes={classes} card={card} title={title} />;
   }
   return <FullFace classes={classes} card={card} title={title} />;

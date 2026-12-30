@@ -27,7 +27,7 @@ const PickCard = ({ card, title, onPick }: { card: Card | null; title: string; o
 const PoolPick = ({ counts, title, onPick }: { counts: number[]; title: string; onPick: (card: Card) => void }) => {
   const t = useT();
   return (
-    <div className="flex flex-wrap items-start gap-4 px-0.5 py-1">
+    <div className="flex flex-wrap items-start gap-4 px-0.5 py-1 max-md:flex-nowrap max-md:gap-1 max-md:[--card-w:clamp(30px,min(11vw,9dvh),54px)]">
       {counts.map((count, card) =>
         count > 0 ? (
           <PickCard
@@ -90,9 +90,9 @@ const GroupPick = ({
         onPick(index);
       }}
     >
-      <span className="inline-flex gap-1.5">
+      <span className="inline-flex gap-1.5 max-md:gap-1">
         {group.map((card, i) => (
-          <CardFace key={i} card={card} size="xl" />
+          <CardFace key={i} card={card} size="xl" className="max-md:w-[58px]" />
         ))}
       </span>
     </PickButton>
@@ -102,7 +102,7 @@ const GroupPick = ({
 const GiftChoices = ({ cards, onPick }: { cards: (Card | null)[]; onPick: (i: number) => void }) => {
   const t = useT();
   return (
-    <div className="offer-row flex flex-wrap items-stretch gap-4">
+    <div className="offer-row flex flex-wrap items-stretch gap-4 max-md:gap-2">
       {cards.map((card, index) => (
         <PickCard
           key={index}
@@ -128,7 +128,7 @@ const OfferChoices = ({
     return <GiftChoices cards={pending.cards} onPick={onPick} />;
   }
   return (
-    <div className="offer-row flex flex-wrap items-stretch gap-x-12 gap-y-4">
+    <div className="offer-row flex flex-wrap items-stretch gap-x-12 gap-y-4 max-md:gap-x-8 max-md:gap-y-2 max-md:[--card-w:clamp(42px,min(15vw,11dvh),76px)]">
       {pending.groups.map((group, index) => (
         <GroupPick key={index} group={group} index={index} onPick={onPick} />
       ))}

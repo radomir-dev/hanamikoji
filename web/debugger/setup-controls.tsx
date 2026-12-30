@@ -21,8 +21,17 @@ const BotButton = ({ botName, enabled, onOpen }: { botName: string; enabled: boo
   const t = useT();
   const persona = personaFor(botName);
   return (
-    <Button variant="outline" className="w-44 justify-start gap-2" disabled={!enabled} onClick={onOpen}>
-      {persona ? <PersonaAvatar persona={persona} className="size-6" /> : <span className="size-6 shrink-0" />}
+    <Button
+      variant="outline"
+      className="w-44 justify-start gap-2 max-md:w-full max-md:min-w-0 max-md:gap-1 max-md:px-2 max-md:text-xs"
+      disabled={!enabled}
+      onClick={onOpen}
+    >
+      {persona ? (
+        <PersonaAvatar persona={persona} className="size-6 max-md:size-5" />
+      ) : (
+        <span className="size-6 shrink-0" />
+      )}
       <span className="truncate">{persona ? t(persona.titleKey) : botName}</span>
     </Button>
   );
@@ -65,7 +74,7 @@ const FirstToggle = ({
   return (
     <Button
       variant="outline"
-      className="w-44"
+      className="w-44 max-md:w-full max-md:px-2 max-md:text-xs"
       disabled={!enabled}
       onClick={() => {
         onFirstChange(first === 0 ? 1 : 0);
