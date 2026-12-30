@@ -8,7 +8,7 @@ import { add } from "@/review/log-store.ts";
 import { Lead, scoreLine, winReason } from "./play-prompts.tsx";
 import type { PlaySnapshot } from "./types.ts";
 
-const winnerTitle = (snapshot: PlaySnapshot, t: Translate): string => {
+export const winnerTitle = (snapshot: PlaySnapshot, t: Translate): string => {
   const { winner } = snapshot;
   if (snapshot.mode === "bots") {
     if (winner === "human") {
@@ -66,7 +66,7 @@ const ErrorEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame: 
   );
 };
 
-const logMessage = (log: PlaySnapshot["log"], mode: PlaySnapshot["mode"], t: Translate): string => {
+export const logMessage = (log: PlaySnapshot["log"], mode: PlaySnapshot["mode"], t: Translate): string => {
   if (log === null) {
     return "";
   }
@@ -87,7 +87,7 @@ const storePlayedLog = async (url: string): Promise<boolean> => {
   return raw !== undefined && add(raw, "played").ok;
 };
 
-const usePlayedLog = (log: PlaySnapshot["log"]): string => {
+export const usePlayedLog = (log: PlaySnapshot["log"]): string => {
   const [error, setError] = useState("");
   const id = log?.id ?? "";
   const url = log?.download_url ?? "";

@@ -1,4 +1,4 @@
-import { Eye, EyeOff, LogOut } from "lucide-react";
+import { Eye, EyeOff, LogOut, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -85,6 +85,8 @@ const RevealButton = ({ revealed, onToggle }: { revealed: boolean; onToggle: () 
   );
 };
 
+const isActive = (phase: PlayPhase): boolean => phase !== "game_over" && phase !== "error";
+
 interface TopbarSlotProps {
   snapshot: PlaySnapshot;
   status: { labelKey: MessageKey; tone: string };
@@ -94,6 +96,8 @@ interface TopbarSlotProps {
 
 const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
   const t = useT();
+  const ended = !isActive(snapshot.phase);
+  const label = t(ended ? "common.newGame" : "common.endGame");
   return (
     <>
       <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">
@@ -104,18 +108,16 @@ const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
       <Button
         variant="outline"
         className="max-md:size-8 max-md:px-0"
-        title={t("common.endGame")}
-        aria-label={t("common.endGame")}
+        title={label}
+        aria-label={label}
         onClick={onClick}
       >
-        <span className="max-md:hidden">{t("common.endGame")}</span>
-        <LogOut className="hidden max-md:block" />
+        <span className="max-md:hidden">{label}</span>
+        {ended ? <RotateCcw className="hidden max-md:block" /> : <LogOut className="hidden max-md:block" />}
       </Button>
     </>
   );
 };
-
-const isActive = (phase: PlayPhase): boolean => phase !== "game_over" && phase !== "error";
 
 const useEndGameControl = (phase: PlayPhase, onEndGame: () => void) => {
   const [confirming, setConfirming] = useState(false);

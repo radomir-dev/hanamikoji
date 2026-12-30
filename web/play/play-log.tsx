@@ -5,7 +5,8 @@ import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
 import { CardFace, ACTIONS } from "../components/cards.tsx";
-import type { PlayHistoryEntry, PlaySnapshot } from "./types.ts";
+import { PlayLogSummary } from "./play-log-summary.tsx";
+import type { PlayHistoryEntry, PlayRoundHistory, PlaySnapshot } from "./types.ts";
 
 const seatName = (t: Translate, snapshot: PlaySnapshot, seat: number): string => {
   if (seat === 0) {
@@ -124,21 +125,60 @@ const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   );
 };
 
-export const PlayLog = ({ snapshot, revealed }: { snapshot: PlaySnapshot; revealed: boolean }) => {
+const RoundLog = ({ snapshot, round }: { snapshot: PlaySnapshot; round: PlayRoundHistory }) => {
   const t = useT();
-  const history = revealed && snapshot.spectator !== null ? snapshot.spectator.history : snapshot.history;
   return (
-    <aside className="rounded-2xl border border-line bg-surface p-4 shadow-card max-md:hidden">
-      <h2 className="mb-3 font-serif text-lg font-semibold">{t("game.log.roundTitle", { round: snapshot.round })}</h2>
-      {history.length === 0 ? (
+    <section>
+      <h3 className="mt-3 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-text-2 uppercase">
+        {t("play.log.round", { round: round.round })}
+      </h3>
+      {round.entries.length === 0 ? (
         <p className="m-0 text-xs text-text-2">{t("game.log.empty")}</p>
       ) : (
         <ol className="m-0 flex list-none flex-col p-0">
-          {toItems(history, t)
-            .map((item) => <LogRow key={item.key} snapshot={snapshot} item={item} />)
+          {toItems(round.entries, t)
+            .map((item) => <LogRow key={`${round.round}-${item.key}`} snapshot={snapshot} item={item} />)
             .toReversed()}
         </ol>
       )}
+    </section>
+  );
+};
+
+const RoundLogs = ({ snapshot, rounds }: { snapshot: PlaySnapshot; rounds: PlayRoundHistory[] }) => {
+  const t = useT();
+  if (rounds.length === 0) {
+    return <p className="m-0 text-xs text-text-2">{t("game.log.empty")}</p>;
+  }
+  return rounds.toReversed().map((round) => <RoundLog key={round.round} snapshot={snapshot} round={round} />);
+};
+
+export const PlayLog = ({
+  snapshot,
+  revealed,
+  variant = "sidebar",
+}: {
+  snapshot: PlaySnapshot;
+  revealed: boolean;
+  variant?: "sidebar" | "inline";
+}) => {
+  const t = useT();
+  const rounds = revealed && snapshot.spectator !== null ? snapshot.spectator.match_history : snapshot.match_history;
+  const showSummary = snapshot.mode === "bots" && (snapshot.phase === "game_over" || snapshot.phase === "error");
+  return (
+    <aside
+      className={cn(
+        "rounded-2xl border border-line bg-surface p-4 shadow-card",
+        variant === "sidebar"
+          ? "max-h-[calc(100dvh-8rem)] overflow-y-auto max-md:hidden"
+          : "flex max-h-[min(55dvh,460px)] min-h-0 flex-1 flex-col max-md:max-h-none"
+      )}
+    >
+      <h2 className="mb-3 font-serif text-lg font-semibold">{t("play.log.match")}</h2>
+      <div className={variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined}>
+        {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
+        <RoundLogs snapshot={snapshot} rounds={rounds} />
+      </div>
     </aside>
   );
 };

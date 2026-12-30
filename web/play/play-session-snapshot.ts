@@ -1,6 +1,15 @@
+import type { HistoryEntry } from "../engine/types.ts";
 import { BOT, HUMAN } from "./play-engine.ts";
 import type { PlayGame } from "./play-engine.ts";
-import type { PlayBot, PlayHistoryEntry, PlayMode, PlayOffer, PlayPhase, PlaySnapshot } from "./types.ts";
+import type {
+  PlayBot,
+  PlayHistoryEntry,
+  PlayMode,
+  PlayOffer,
+  PlayPhase,
+  PlayRoundHistory,
+  PlaySnapshot,
+} from "./types.ts";
 
 export interface SnapshotSource {
   mode: PlayMode;
@@ -24,17 +33,36 @@ const offerOf = (game: PlayGame): PlayOffer | null => {
   return { kind: "competition", groups: [pending.groups[0], pending.groups[1]] };
 };
 
-const spectatorHistory = (history: PlayHistoryEntry[]): PlayHistoryEntry[] =>
-  history.map((entry) => {
-    if (entry.action === "secret" || entry.action === "trade_off") {
-      return { ...entry, cards: (entry.cards ?? []).map(() => null) };
-    }
-    return structuredClone(entry);
-  });
+type HideSecrets = "all" | "opponent" | "none";
 
-const historyFor = (mode: PlayMode, game: PlayGame): PlayHistoryEntry[] => {
-  const viewHistory = game.view(HUMAN).round_history;
-  return mode === "bots" ? spectatorHistory(viewHistory) : structuredClone(viewHistory);
+const maskCards = (entry: HistoryEntry, hideSecrets: HideSecrets): (number | null)[] | undefined => {
+  const hidden = hideSecrets === "all" || (hideSecrets === "opponent" && entry.seat !== HUMAN);
+  const mask = hidden && (entry.action === "secret" || entry.action === "trade_off");
+  return entry.cards?.map((card) => (mask ? null : card));
+};
+
+const cloneHistoryEntry = (entry: HistoryEntry, hideSecrets: HideSecrets): PlayHistoryEntry => {
+  if (entry.action === "competition") {
+    const groups = (entry.groups ?? []).map((group) => [...group]);
+    return { seat: entry.seat, action: entry.action, groups, choice: entry.choice ?? null };
+  }
+  const cards = maskCards(entry, hideSecrets);
+  if (entry.action === "gift") {
+    return { seat: entry.seat, action: entry.action, cards, choice: entry.choice ?? null };
+  }
+  return { seat: entry.seat, action: entry.action, cards };
+};
+
+const historyFor = (mode: PlayMode, history: HistoryEntry[]): PlayHistoryEntry[] =>
+  history.map((entry) => cloneHistoryEntry(entry, mode === "bots" ? "all" : "opponent"));
+
+const roundsFor = (mode: PlayMode, game: PlayGame): PlayRoundHistory[] => {
+  const allHistory = [...game.historyArchive, game.history];
+  const hide: HideSecrets = mode === "bots" ? "all" : "opponent";
+  return allHistory.map((entries, index) => ({
+    round: index + 1,
+    entries: entries.map((entry) => cloneHistoryEntry(entry, hide)),
+  }));
 };
 
 const uiSeat = (seat: number): 0 | 1 => (seat === HUMAN ? 0 : 1);
@@ -66,6 +94,10 @@ const spectatorOf = (mode: PlayMode, game: PlayGame): PlaySnapshot["spectator"] 
     secrets: [...game.secrets],
     discards: [[...game.discards[BOT]].toSorted((a, b) => a - b), [...game.discards[HUMAN]].toSorted((a, b) => a - b)],
     history: structuredClone(game.history),
+    match_history: [...game.historyArchive, game.history].map((entries, index) => ({
+      round: index + 1,
+      entries: entries.map((entry) => cloneHistoryEntry(entry, "none")),
+    })),
   };
 };
 
@@ -119,7 +151,8 @@ export const buildPlaySnapshot = (source: SnapshotSource): PlaySnapshot => {
       : (["secret", "trade_off", "gift", "competition"] as const).filter((name) => !game.used[HUMAN].has(name)),
     hand_counts: { human: game.hands[HUMAN].length, bot: game.hands[BOT].length },
     pending: offerOf(game),
-    history: historyFor(source.mode, game),
+    history: historyFor(source.mode, game.history),
+    match_history: roundsFor(source.mode, game),
     spectator: spectatorOf(source.mode, game),
     winner: winnerName(game.winner),
     error: source.error,

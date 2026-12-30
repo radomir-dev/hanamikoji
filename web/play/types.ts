@@ -26,6 +26,11 @@ export interface PlayHistoryEntry {
   choice?: number | null;
 }
 
+export interface PlayRoundHistory {
+  round: number;
+  entries: PlayHistoryEntry[];
+}
+
 export interface PlayLogInfo {
   id: string;
   human_won: boolean;
@@ -39,6 +44,7 @@ export interface PlaySpectator {
   secrets: (number | null)[];
   discards: number[][];
   history: PlayHistoryEntry[];
+  match_history: PlayRoundHistory[];
 }
 
 export type PlayPhase = "bot_turn" | "human_action" | "human_choice" | "round_end" | "game_over" | "error";
@@ -69,6 +75,7 @@ export interface PlaySnapshot {
   hand_counts: { human: number; bot: number };
   pending: PlayOffer | null;
   history: PlayHistoryEntry[];
+  match_history: PlayRoundHistory[];
   spectator: PlaySpectator | null;
   winner: "human" | "bot" | "draw" | null;
   error: string | null;

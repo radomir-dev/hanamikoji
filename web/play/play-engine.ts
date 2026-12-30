@@ -31,6 +31,7 @@ export class PlayGame {
   discards: [number[], number[]] = [[], []];
   used: [Set<ActionName>, Set<ActionName>] = [new Set(), new Set()];
   history: HistoryEntry[] = [];
+  historyArchive: HistoryEntry[][] = [];
   roundRecords: PlayRoundRecord[] = [];
   roundRecord: PlayRoundRecord | null = null;
   moveId = 0;

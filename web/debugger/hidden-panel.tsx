@@ -102,7 +102,11 @@ export const HiddenPanel = ({ session }: { session: SessionSnapshot }) => {
   return (
     <Panel className="p-4">
       <SectionTitle title={t("debugger.hidden.title")} hint={total} />
-      <p className="-mt-1 mb-2.5 text-[11px] leading-normal text-text-2">{t("debugger.hidden.lead")}</p>
+      <p className="-mt-1 mb-2.5 text-[11px] leading-normal text-text-2">
+        {t("debugger.hidden.leadBefore")}
+        <span className="whitespace-nowrap">{t("debugger.hidden.leadTerm")}</span>
+        {t("debugger.hidden.leadAfter")}
+      </p>
       <div className="flex flex-col gap-2">
         {groupsFor(hidden).map((group) => (
           <HiddenGroup key={group.key} group={group} />
