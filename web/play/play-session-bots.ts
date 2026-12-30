@@ -1,5 +1,6 @@
 import type { Offer, Seat } from "@/engine/types.ts";
 import { IllegalMoveError } from "@/engine/validation.ts";
+import { encodeToken } from "@/lib/state-codec.ts";
 import { add } from "@/review/log-store.ts";
 
 import type { LocalPlaySession } from "./local-session.ts";
@@ -21,7 +22,16 @@ export const offerOf = (session: LocalPlaySession): PlayOffer | null => {
   return { kind: "competition", groups: [pending.groups[0], pending.groups[1]] };
 };
 
-export const buildLog = (session: LocalPlaySession): void => {
+const reviewUrlFor = async (raw: unknown): Promise<string> => {
+  try {
+    const token = await encodeToken(raw);
+    return `/reviewer?log=${token}`;
+  } catch {
+    return "/reviewer?upload=1";
+  }
+};
+
+export const buildLog = async (session: LocalPlaySession): Promise<void> => {
   if (session.rawLog !== null || session.logId !== null) {
     return;
   }
@@ -36,13 +46,14 @@ export const buildLog = (session: LocalPlaySession): void => {
   session.rawLog = raw;
   const stored = add(raw, "played");
   session.logId = stored.ok ? stored.id : `play-${session.seed}`;
+  session.reviewUrl = await reviewUrlFor(raw);
   session.downloadUrl = URL.createObjectURL(new Blob([JSON.stringify(raw, null, 2)], { type: "application/json" }));
 };
 
-export const finishIfOver = (session: LocalPlaySession): void => {
+export const finishIfOver = async (session: LocalPlaySession): Promise<void> => {
   if (session.game.winner !== null) {
     session.closeClients();
-    buildLog(session);
+    await buildLog(session);
   }
 };
 
@@ -144,16 +155,19 @@ export const botStep = async (session: LocalPlaySession, seat: Seat): Promise<vo
 };
 
 export const advance = async (session: LocalPlaySession): Promise<void> => {
+  if (session.closed) {
+    return;
+  }
   if (session.mode === "bots") {
-    finishIfOver(session);
+    await finishIfOver(session);
     return;
   }
   if (session.error !== null || session.game.winner !== null || session.game.waiting.kind === "round_end") {
-    finishIfOver(session);
+    await finishIfOver(session);
     return;
   }
   if (session.game.waiting.seat === HUMAN) {
-    finishIfOver(session);
+    await finishIfOver(session);
     return;
   }
   await botStep(session, session.game.waiting.seat);

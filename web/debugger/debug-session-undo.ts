@@ -17,7 +17,7 @@ const replayCommands = async (
   try {
     await runner(session, first.name, first.payload);
   } catch {
-    // the replayed history stops at the first command the bot no longer accepts
+    return;
   }
   await replayCommands(session, rest, runner);
 };

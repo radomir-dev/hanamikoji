@@ -1,9 +1,9 @@
 import { BOT_META, botMeta } from "@/bots/registry.ts";
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
+import { decodeToken } from "@/lib/state-codec.ts";
 
 import { CARD_COUNTS } from "../components/cards.tsx";
 import { LocalDebugSession } from "./local-debug-session.ts";
-import { decodeToken } from "./session-codec.ts";
 import type { ApiOptions, BotOption, BotsResponse, Card, SessionResponse } from "./types.ts";
 
 export const parseHand = (value: string | null): Card[] => {
@@ -101,8 +101,8 @@ class LocalDebugger {
     const meta = requireMeta(body.bot);
     const first = typeof body.first_player === "number" ? body.first_player : 0;
     try {
-      this.session?.close();
       const session = new LocalDebugSession(meta.name, timeoutFor(meta), body.hand, first);
+      this.session?.close();
       this.session = session;
       return { session: await session.snapshot() };
     } catch (error) {

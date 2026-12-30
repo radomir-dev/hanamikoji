@@ -5,6 +5,7 @@ import type { Seat } from "@/engine/types.ts";
 import { BOT, HUMAN, PlayGame } from "./play-engine.ts";
 import { PlayError } from "./play-error.ts";
 import { advance, botStep, finishIfOver } from "./play-session-bots.ts";
+import { SessionClosedError } from "./play-session-closed-error.ts";
 import { buildPlaySnapshot, playPhase } from "./play-session-snapshot.ts";
 import type { RawPlayLog, DecisionRecord } from "./session-log.ts";
 import type { PlayBot, PlayMode, PlayPhase, PlaySnapshot } from "./types.ts";
@@ -39,6 +40,8 @@ export class LocalPlaySession {
   rawLog: RawPlayLog | null = null;
   logId: string | null = null;
   downloadUrl: string | null = null;
+  reviewUrl: string | null = null;
+  closed = false;
 
   constructor(mode: PlayMode, setup: Setup, botClient: ClientBot, opponentClient: ClientBot | null) {
     this.mode = mode;
@@ -96,7 +99,7 @@ export class LocalPlaySession {
               id: this.logId,
               human_won: this.game.winner === HUMAN,
               download_url: this.downloadUrl,
-              review_url: "/reviewer?log=",
+              review_url: this.reviewUrl ?? "/reviewer?upload=1",
             },
     });
   }
@@ -108,6 +111,9 @@ export class LocalPlaySession {
       throw new PlayError(errorText(error));
     }
     await advance(this);
+    if (this.closed) {
+      throw new SessionClosedError();
+    }
     return this.snapshot();
   }
 
@@ -137,7 +143,10 @@ export class LocalPlaySession {
       throw new PlayError("no bot move pending");
     }
     await botStep(this, this.game.waiting.seat);
-    finishIfOver(this);
+    await finishIfOver(this);
+    if (this.closed) {
+      throw new SessionClosedError();
+    }
     return this.snapshot();
   }
 
@@ -151,6 +160,7 @@ export class LocalPlaySession {
   }
 
   close(): void {
+    this.closed = true;
     this.closeClients();
   }
 }

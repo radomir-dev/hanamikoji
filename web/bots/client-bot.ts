@@ -20,6 +20,7 @@ export class ClientBot {
   private readonly worker: Worker;
   private readonly timeoutMs: number;
   private pending = false;
+  private handler: ReplyHandler | null = null;
   private nextId = 1;
   private closed = false;
   private readonly failure: string | null = null;
@@ -62,10 +63,25 @@ export class ClientBot {
   close(): void {
     this.closed = true;
     this.pending = false;
+    this.handler?.cancel("bot is closed");
+    this.handler = null;
     this.worker.terminate();
   }
 
-  private async request(message: Record<string, unknown>, expected: "action" | "choice"): Promise<WorkerReply> {
+  private createHandler(id: number, expected: "action" | "choice"): ReplyHandler {
+    return new ReplyHandler({
+      worker: this.worker,
+      id,
+      expected,
+      timeoutMs: this.timeoutMs,
+      name: this.name,
+      markDone: () => {
+        this.pending = false;
+      },
+    });
+  }
+
+  private assertReady(): void {
     if (this.closed) {
       throw new BotError("bot is closed");
     }
@@ -75,24 +91,23 @@ export class ClientBot {
     if (this.pending) {
       throw new BotError("another bot request is pending");
     }
+  }
+
+  private async request(message: Record<string, unknown>, expected: "action" | "choice"): Promise<WorkerReply> {
+    this.assertReady();
     const id = this.nextId;
     this.nextId += 1;
     this.pending = true;
+    const handler = this.createHandler(id, expected);
+    this.handler = handler;
     this.worker.postMessage({ ...message, id }, []);
     try {
-      const handler = new ReplyHandler({
-        worker: this.worker,
-        id,
-        expected,
-        timeoutMs: this.timeoutMs,
-        name: this.name,
-        markDone: () => {
-          this.pending = false;
-        },
-      });
       return await handler.wait();
     } finally {
       this.pending = false;
+      if (this.handler === handler) {
+        this.handler = null;
+      }
     }
   }
 }

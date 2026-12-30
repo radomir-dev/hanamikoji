@@ -9,7 +9,7 @@ import { restoreDebugSession } from "./debug-session-restore.ts";
 import type { BotLogEntry, DecisionRecord, SessionCommand, SessionHost } from "./debug-session-types.ts";
 import { isActionPayload } from "./debug-session-types.ts";
 import { buildSnapshot } from "./debug-snapshot.ts";
-import { encodeToken } from "./session-codec.ts";
+import { encodeToken } from "@/lib/state-codec.ts";
 import type { ActionPayload, BotDecision, LogEntry, SessionBot, SessionSnapshot } from "./types.ts";
 
 export class LocalDebugSession implements SessionHost {

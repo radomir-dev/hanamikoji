@@ -66,6 +66,6 @@ createRoot(root).render(
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(withBase("/sw.js"));
+    navigator.serviceWorker.register(withBase("/sw.js")).catch(() => null);
   });
 }

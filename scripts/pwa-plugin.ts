@@ -53,6 +53,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+  if (url.pathname.startsWith(BASE + "api/")) return;
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)

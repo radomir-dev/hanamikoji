@@ -11,24 +11,11 @@ export interface ReplyWaiter {
   markDone: (() => void) | null;
 }
 
-const settleReply = (
-  reply: WorkerReply,
-  expected: "action" | "choice",
-  deferred: PromiseWithResolvers<WorkerReply>
-): void => {
-  if (reply.type === "error") {
-    deferred.reject(new BotError(reply.message));
-  } else if (reply.type === expected) {
-    deferred.resolve(reply);
-  } else {
-    deferred.reject(new BotError(`unexpected bot reply: ${reply.type}`));
-  }
-};
-
 export class ReplyHandler {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly deferred = Promise.withResolvers<WorkerReply>();
   private readonly waiter: ReplyWaiter;
+  private done = false;
 
   constructor(waiter: ReplyWaiter) {
     this.waiter = waiter;
@@ -36,14 +23,35 @@ export class ReplyHandler {
 
   async wait(): Promise<WorkerReply> {
     this.timer = setTimeout(() => {
+      const message = `${this.waiter.name} timed out after ${(this.waiter.timeoutMs / 1000).toFixed(2)}s`;
       this.waiter.worker.terminate();
       this.waiter.markDone?.();
-      this.deferred.reject(
-        new BotError(`${this.waiter.name} timed out after ${(this.waiter.timeoutMs / 1000).toFixed(2)}s`)
-      );
+      this.finish(new BotError(message));
     }, this.waiter.timeoutMs);
     this.waiter.worker.addEventListener("message", this.handleMessage);
     return await this.deferred.promise;
+  }
+
+  cancel(message: string): void {
+    this.finish(new BotError(message));
+  }
+
+  private finish(error?: BotError, reply?: WorkerReply): void {
+    if (this.done) {
+      return;
+    }
+    this.done = true;
+    if (this.timer !== null) {
+      clearTimeout(this.timer);
+    }
+    this.waiter.worker.removeEventListener("message", this.handleMessage);
+    if (error !== undefined) {
+      this.deferred.reject(error);
+      return;
+    }
+    if (reply !== undefined) {
+      this.deferred.resolve(reply);
+    }
   }
 
   private readonly handleMessage = (event: MessageEvent<unknown>): void => {
@@ -51,11 +59,15 @@ export class ReplyHandler {
     if (!isWorkerReply(reply) || !("id" in reply) || reply.id !== this.waiter.id) {
       return;
     }
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-    }
-    this.waiter.worker.removeEventListener("message", this.handleMessage);
     this.waiter.markDone?.();
-    settleReply(reply, this.waiter.expected, this.deferred);
+    if (reply.type === "error") {
+      this.finish(new BotError(reply.message));
+      return;
+    }
+    if (reply.type !== this.waiter.expected) {
+      this.finish(new BotError(`unexpected bot reply: ${reply.type}`));
+      return;
+    }
+    this.finish(undefined, reply);
   };
 }
