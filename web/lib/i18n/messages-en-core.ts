@@ -2,7 +2,7 @@ export const enCore = {
   "lang.en": "English",
   "lang.pl": "Polski",
   "lang.switch": "Language",
-  "nav.debugger": "Debugger",
+  "nav.debugger": "Sandbox",
   "nav.reviewer": "Reviewer",
   "nav.play": "Play",
   "nav.artwork": "Artwork",

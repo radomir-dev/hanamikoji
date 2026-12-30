@@ -16,6 +16,7 @@ export const NAV_SLOT_ID = "app-nav-slot";
 type Navigate = (path: RoutePath) => void;
 
 const TABS: { path: RoutePath; labelKey: MessageKey; views: RoutePath[] }[] = [
+  { path: "/play", labelKey: "nav.play", views: ["/play"] },
   { path: "/debugger", labelKey: "nav.debugger", views: ["/debugger"] },
   ...(import.meta.env.VITE_PUBLIC === "1"
     ? []
@@ -26,7 +27,6 @@ const TABS: { path: RoutePath; labelKey: MessageKey; views: RoutePath[] }[] = [
           views: ["/reviewer" as const, "/review" as const],
         },
       ]),
-  { path: "/play", labelKey: "nav.play", views: ["/play"] },
   ...(import.meta.env.DEV
     ? [{ path: "/artwork" as const, labelKey: "nav.artwork" as const, views: ["/artwork" as const] }]
     : []),
