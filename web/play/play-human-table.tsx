@@ -4,7 +4,7 @@ import { PlayBoardSlots } from "./play-board-slots.tsx";
 import { PlayCardLayer } from "./play-card-layer.tsx";
 import { SlotContext } from "./play-slot-context.ts";
 import { useSlotLayout } from "./play-slot-layout.ts";
-import { BottomPanel, TopPanel } from "./play-table-panels.tsx";
+import { BottomPanel, OfferStrip, TopPanel } from "./play-table-panels.tsx";
 import { topSeat } from "./play-table.tsx";
 import type { PlaySnapshot } from "./types.ts";
 import { usePlayCards } from "./use-play-cards.ts";
@@ -29,6 +29,7 @@ export const PlayHumanTable = ({ snapshot, actionError, onAction, onChoice, onNe
     >
       <SlotContext.Provider value={layout.registerSlot}>
         <TopPanel snapshot={snapshot} top={top} cards={cards} />
+        <OfferStrip snapshot={snapshot} cards={cards} />
         <PlayBoardSlots snapshot={snapshot} pieces={cards.pieces} topName={top.name} bottomName={t("common.you")} />
         <BottomPanel snapshot={snapshot} cards={cards} actionError={actionError} onNextRound={onNextRound} />
         <PlayCardLayer

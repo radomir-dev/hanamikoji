@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { TILE_INDEX } from "@/components/artwork/card-art.tsx";
+import { cn } from "@/lib/utils";
 
 import { CardFace } from "../components/cards.tsx";
 import { cardRect, createRectContext, tileRect } from "./play-card-rects.ts";
@@ -31,7 +32,7 @@ const OUTLINE = "pointer-events-none absolute -inset-0.5 rounded-lg outline-[3px
 const CardView = ({ card, selected }: { card: CardPiece; selected: boolean }) => (
   <div className="relative size-full" style={{ perspective: "900px" }}>
     <div
-      className="relative size-full transition-transform duration-300 ease-out"
+      className="relative size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
       style={{ ...FLIP_STYLE, transform: `rotateY(${card.faceUp ? 0 : 180}deg)` }}
     >
       <div className="absolute inset-0" style={FRONT_STYLE}>
@@ -51,18 +52,15 @@ const tileImage = (tile: TilePiece, starter: boolean): string => {
 };
 
 const TileView = ({ tile, starter, selected }: { tile: TilePiece; starter: boolean; selected: boolean }) => (
-  <div className="relative size-full" style={{ perspective: "900px" }}>
-    <div
-      className="relative size-full transition-transform duration-300 ease-out"
-      style={{ ...FLIP_STYLE, transform: `rotateY(${tile.faceUp ? 0 : 180}deg)` }}
-    >
-      <div className="absolute inset-0" style={FRONT_STYLE}>
-        <img src={tileImage(tile, starter)} alt="" className="block size-full rounded-[10%] object-cover shadow-card" />
-      </div>
-      <div className="absolute inset-0" style={BACK_STYLE}>
-        <CardBack />
-      </div>
-    </div>
+  <div className="relative size-full">
+    <img
+      src={tileImage(tile, starter)}
+      alt=""
+      className={cn(
+        "block size-full rounded-[10%] object-cover shadow-card transition-[filter] duration-300 motion-reduce:transition-none",
+        !tile.faceUp && "grayscale"
+      )}
+    />
     {selected ? <span className={OUTLINE} /> : null}
   </div>
 );
@@ -74,7 +72,7 @@ const CardLayerItem = ({ card, ctx, selected }: { card: CardPiece; ctx: RectCont
   }
   return (
     <div
-      className="absolute transition-[transform,width,height] duration-300 ease-out"
+      className="absolute transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none"
       style={positionStyle(rect, selected ? 30 : 20)}
     >
       <CardView card={card} selected={selected} />
@@ -103,7 +101,10 @@ const TileLayerItem = ({
   }
   const selected = tile.owner === "human" && tile.faceUp && tile.action === selectedAction;
   return (
-    <div className="absolute transition-[transform,width,height] duration-300 ease-out" style={positionStyle(rect, 40)}>
+    <div
+      className="absolute transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none"
+      style={positionStyle(rect, 40)}
+    >
       <TileView tile={tile} starter={starter} selected={selected} />
     </div>
   );

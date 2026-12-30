@@ -19,7 +19,7 @@ export const moveToPlayed = (
     slot = 0;
   }
   const zone = spec.owner === "human" ? "human-played" : "bot-played";
-  const faceUp = spec.owner === "human" && spec.action === "trade_off";
+  const faceUp = spec.owner === "human";
   return reindexStacks(updateCards(cards, ids, { zone, slot, faceUp, action: spec.action }));
 };
 
@@ -33,7 +33,7 @@ export const takeBotOffer = (cards: CardPiece[], offer: PlayOffer): { cards: Car
       return card;
     }
     const index = ids.indexOf(card.id);
-    return { ...card, zone: "offer" as const, slot: index, value: values[index] ?? null, faceUp: false };
+    return { ...card, zone: "offer" as const, slot: index, value: values[index] ?? null, faceUp: true };
   });
   return { cards: next, ids };
 };

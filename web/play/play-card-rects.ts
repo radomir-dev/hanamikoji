@@ -27,9 +27,10 @@ export const createRectContext = (
 ): RectContext => ({ pieces, rects, totals: stackTotals(pieces), snapshot });
 
 const handRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
+  const owner = card.zone === "human-hand" ? "human" : "bot";
   const list = ctx.pieces.filter((item) => item.zone === card.zone);
-  const slot = 7 - list.length + list.indexOf(card);
-  return ctx.rects[`${card.zone}-${slot}`] ?? null;
+  const slot = 8 - list.length + list.indexOf(card);
+  return ctx.rects[`${owner}-slot-${slot}`] ?? null;
 };
 
 const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
@@ -39,11 +40,11 @@ const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
   if (card.action === "secret") {
     slot = 0;
   }
-  const rect = ctx.rects[`${owner}-action-${slot}`];
+  const rect = ctx.rects[`${owner}-slot-${slot}`];
   if (!rect) {
     return null;
   }
-  const offset = Math.round(rect.w * 0.1) * (card.stackIndex ?? 0);
+  const offset = Math.round(rect.w * 0.16) * (card.stackIndex ?? 0);
   return { ...rect, x: rect.x + offset, y: rect.y + offset };
 };
 
@@ -79,8 +80,9 @@ export const tileRect = (tile: TilePiece, rects: Record<string, SlotRect>): Slot
   if (!rect) {
     return null;
   }
-  if (tile.target.includes("-action-")) {
-    return { x: rect.x, y: rect.y + (rect.h - rect.w) / 2, w: rect.w, h: rect.w };
+  if (tile.target.includes("-slot-")) {
+    const size = Math.round(rect.w * 0.58);
+    return { x: rect.x + rect.w - size, y: rect.y + rect.h - size, w: size, h: size };
   }
   return rect;
 };

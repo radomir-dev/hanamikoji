@@ -51,7 +51,7 @@ const CompactButton = ({
 }) => (
   <Button
     variant={outline === true ? "outline" : "default"}
-    className="max-md:h-7 max-md:px-2 max-md:text-[11px]"
+    className="h-7 px-2 text-[11px] md:h-8"
     disabled={disabled}
     title={title}
     onClick={onClick}
