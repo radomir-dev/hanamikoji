@@ -73,6 +73,7 @@ export const plCore: Record<keyof typeof enCore, string> = {
   "game.table.freeGeisha": "wolna gejsza",
   "game.table.favorLabel": "Żeton przychylności: {name}",
   "game.table.cardLabel": "{card}, {owner}",
+  "game.versus.whoStarts": "Kto zaczyna",
   "game.versus.startsTop": "Zaczyna górna postać, kliknij aby zmienić",
   "game.versus.startsBottom": "Zaczyna dolna postać, kliknij aby zmienić",
   "game.versus.starts": "Zaczyna",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { seedCards } from "./play-card-deal.ts";
-import { firstAvailable } from "./play-card-queries.ts";
+import { firstAvailable, sortHumanHand } from "./play-card-queries.ts";
 import { cardTurnKey, createRuntime, syncRuntime } from "./play-card-sync.ts";
 import type { CardRuntime } from "./play-card-sync.ts";
 import type { CardPiece } from "./play-cards-model.ts";
@@ -48,7 +48,7 @@ const useCardPieces = (snapshot: PlaySnapshot) => {
       syncRuntime(runtime.current, snapshot, setCards);
     }
   }, [snapshot, setCards]);
-  const hand = pieces.filter((card) => card.zone === "human-hand");
+  const hand = sortHumanHand(pieces.filter((card) => card.zone === "human-hand"));
   return { pieces, hand, setCards, runtime };
 };
 

@@ -14,7 +14,7 @@ const PublicAnchor = ({ id, count }: { id: string; count: number }) => {
   if (count === 0) {
     return <span className="text-[10px] text-text-2 opacity-[0.65] md:text-sm">—</span>;
   }
-  return <div ref={ref} className="h-[24px] w-[16px] md:h-[39px] md:w-[26px]" />;
+  return <div ref={ref} className="h-[24px] w-full md:h-[48px]" />;
 };
 
 const ownerInfo = (

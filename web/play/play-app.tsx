@@ -11,6 +11,7 @@ import { PlaySetup } from "./play-setup.tsx";
 import { usePlayStore } from "./play-state.ts";
 import type { PlayUiState } from "./play-state.ts";
 import type { PlayBotOption, PlayMode } from "./types.ts";
+import { useRoundPresentation } from "./use-round-presentation.ts";
 
 const fallbackBot = (bots: PlayBotOption[]): string => {
   const names = bots.map((bot) => bot.name);
@@ -57,11 +58,11 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   }, [shouldStep, setState]);
 };
 
-const ROUND_END_PAUSE_MS = 500;
+const ROUND_END_PAUSE_MS = 3200;
 
-const useBotsAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
+const useAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
   const { session } = state;
-  const waiting = session?.mode === "bots" && session.phase === "round_end" && !state.busy && state.actionError === "";
+  const waiting = session !== null && session.phase === "round_end" && !state.busy && state.actionError === "";
   const round = session?.round;
   useEffect(() => {
     const timer = waiting
@@ -82,9 +83,6 @@ const gameHandlers = (setState: SetPlayState) => ({
   onChoice: (choice: number) => {
     void runCommand(setState, async () => await submitPlayChoice(choice));
   },
-  onNextRound: () => {
-    void runCommand(setState, nextRound);
-  },
   onNewGame: () => {
     resetGame(setState);
   },
@@ -92,14 +90,15 @@ const gameHandlers = (setState: SetPlayState) => ({
 
 const PlayScreen = ({ state, setState }: ScreenProps) => {
   useBotsAutoStep(state, setState);
-  useBotsAutoNextRound(state, setState);
+  useAutoNextRound(state, setState);
+  const display = useRoundPresentation(state.session);
   const [revealParam, setRevealParam] = useQueryState("reveal", parseAsBoolean.withDefault(false));
   if (state.session === null) {
     return null;
   }
   return (
     <PlayGame
-      snapshot={state.session}
+      snapshot={display ?? state.session}
       busy={state.busy || state.starting}
       actionError={state.actionError}
       revealed={state.session.mode === "bots" && revealParam}
@@ -138,6 +137,7 @@ const setParamHandler = (setter: Query["setBotParam"], setState: SetPlayState) =
 
 const startHandler = (query: Query, setState: SetPlayState) => () => {
   void query.setBotParam(query.botName, { history: "replace" });
+  void query.setFirstParam(query.first, { history: "replace" });
   void query.setModeParam(query.mode, { history: "replace" });
   if (query.mode === "bots") {
     void query.setOpponentParam(query.opponentName, { history: "replace" });

@@ -4,7 +4,8 @@ import { useT } from "@/lib/i18n/use-t.ts";
 import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
-import { CardFace, ACTIONS } from "../components/cards.tsx";
+import { ACTIONS } from "../components/cards.tsx";
+import { EntryCards } from "./play-log-cards.tsx";
 import { asideClass, LogHeader } from "./play-log-header.tsx";
 import { PlayLogSummary } from "./play-log-summary.tsx";
 import type { PlayHistoryEntry, PlayRoundHistory, PlaySnapshot } from "./types.ts";
@@ -14,36 +15,6 @@ const seatName = (t: Translate, snapshot: PlaySnapshot, seat: number): string =>
     return snapshot.bot.name;
   }
   return snapshot.mode === "bots" ? (snapshot.opponent?.name ?? t("common.bot")) : t("common.you");
-};
-
-const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
-  <span className="inline-flex shrink-0 gap-1">
-    {cards.map((card, index) =>
-      card === null ? (
-        <span
-          key={index}
-          className="grid h-[27px] w-[18px] place-items-center rounded-[3px] border border-dashed border-line text-[10px] text-text-2"
-        >
-          ?
-        </span>
-      ) : (
-        <CardFace key={index} card={card} size="sm" className="w-[18px] rounded-[3px]" />
-      )
-    )}
-  </span>
-);
-
-const EntryCards = ({ entry }: { entry: PlayHistoryEntry }) => {
-  if (entry.groups !== undefined) {
-    return (
-      <span className="inline-flex shrink-0 flex-nowrap gap-2">
-        {entry.groups.map((group, index) => (
-          <KnownCards key={index} cards={group} />
-        ))}
-      </span>
-    );
-  }
-  return entry.cards === undefined ? null : <KnownCards cards={entry.cards} />;
 };
 
 interface LogItem {
@@ -179,6 +150,20 @@ const LogContent = ({
   );
 };
 
+const lastBotPreview = (
+  snapshot: PlaySnapshot,
+  rounds: PlayRoundHistory[],
+  t: Translate
+): { name: string; label: string; entry: PlayHistoryEntry } | undefined => {
+  const lastBot = rounds
+    .flatMap((round) => toItems(round.entries, t))
+    .toReversed()
+    .find((item) => item.seat === 0);
+  return lastBot === undefined
+    ? undefined
+    : { name: seatName(t, snapshot, lastBot.seat), label: lastBot.label, entry: lastBot.cards };
+};
+
 export const PlayLog = ({
   snapshot,
   revealed,
@@ -191,6 +176,7 @@ export const PlayLog = ({
   const t = useT();
   const [open, setOpen] = useState(false);
   const rounds = revealed && snapshot.spectator !== null ? snapshot.spectator.match_history : snapshot.match_history;
+  const preview = lastBotPreview(snapshot, rounds, t);
   return (
     <aside
       className={cn("rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2", asideClass(variant, open))}
@@ -198,6 +184,7 @@ export const PlayLog = ({
       <LogHeader
         title={t("play.log.match")}
         open={open}
+        preview={preview}
         onToggle={() => {
           setOpen((value) => !value);
         }}

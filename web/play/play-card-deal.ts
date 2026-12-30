@@ -38,7 +38,7 @@ const reconcileHumanHand = (cards: CardPiece[], hand: number[], keep: Set<string
   }
   const kept = cards.filter((card) => card.zone !== "human-hand" || keep.has(card.id) || keptIds.has(card.id));
   const added = remaining.map((value) => makeCard(value, true, "human-hand"));
-  return [...added, ...kept];
+  return [...kept, ...added];
 };
 
 const reconcileBotHand = (cards: CardPiece[], count: number): CardPiece[] => {

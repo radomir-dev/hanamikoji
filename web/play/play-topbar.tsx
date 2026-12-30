@@ -97,7 +97,7 @@ interface TopbarSlotProps {
 const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
   const t = useT();
   const ended = !isActive(snapshot.phase);
-  const label = t(ended ? "common.newGame" : "common.endGame");
+  const label = t(ended ? "play.playAgain" : "common.endGame");
   return (
     <>
       <span className="mr-0.5 text-[11.5px] whitespace-nowrap text-text-2 max-sm:hidden">

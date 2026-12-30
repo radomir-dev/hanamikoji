@@ -15,19 +15,15 @@ export const offerValues = (offer: PlayOffer): number[] => {
   return offer.groups.flat();
 };
 
-export const offerChoices = (offer: PlayOffer, index: number): number => {
-  if (offer.kind === "gift") {
-    return index;
-  }
-  return index < 2 ? 0 : 1;
-};
-
 export const needsFor = (action: ActionName | null): number => {
   if (action === null) {
     return 0;
   }
   return ACTIONS[action].needs;
 };
+
+export const sortHumanHand = (cards: CardPiece[]): CardPiece[] =>
+  cards.toSorted((a, b) => (a.value ?? 99) - (b.value ?? 99));
 
 export const firstAvailable = (snapshot: PlaySnapshot): ActionName | null =>
   ACTION_ORDER.find((name) => snapshot.available_actions.includes(name)) ?? null;

@@ -2,14 +2,43 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export const LogHeader = ({ title, open, onToggle }: { title: string; open: boolean; onToggle: () => void }) => (
+import { EntryCards } from "./play-log-cards.tsx";
+import type { PlayHistoryEntry } from "./types.ts";
+
+interface LogPreview {
+  name: string;
+  label: string;
+  entry: PlayHistoryEntry;
+}
+
+const PreviewLine = ({ preview }: { preview: LogPreview }) => (
+  <span className="flex min-w-0 flex-1 items-center justify-end gap-1.5 overflow-hidden md:hidden">
+    <span className="min-w-0 truncate text-[11px] text-text-2">
+      {preview.name} · {preview.label}
+    </span>
+    <EntryCards entry={preview.entry} />
+  </span>
+);
+
+export const LogHeader = ({
+  title,
+  open,
+  preview,
+  onToggle,
+}: {
+  title: string;
+  open: boolean;
+  preview?: LogPreview;
+  onToggle: () => void;
+}) => (
   <button
     type="button"
     className="mb-1 flex w-full items-center justify-between gap-2 text-left md:pointer-events-none md:mb-3"
     aria-expanded={open}
     onClick={onToggle}
   >
-    <span className="font-serif text-lg font-semibold max-md:text-base">{title}</span>
+    <span className="shrink-0 font-serif text-lg font-semibold max-md:text-base">{title}</span>
+    {preview !== undefined && !open ? <PreviewLine preview={preview} /> : null}
     <ChevronDown
       className={cn("size-5 shrink-0 text-text-2 transition-transform md:hidden", open && "rotate-180")}
       aria-hidden="true"

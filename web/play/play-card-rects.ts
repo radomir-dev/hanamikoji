@@ -1,6 +1,18 @@
+import { sortHumanHand } from "./play-card-queries.ts";
 import type { CardPiece, TilePiece } from "./play-cards-model.ts";
 import type { SlotRect } from "./play-slot-context.ts";
-import type { PlaySnapshot } from "./types.ts";
+import type { ActionName, PlaySnapshot } from "./types.ts";
+
+export const groupBadgesFor = (action: ActionName | null, selectedIds: string[]): Map<string, string> => {
+  const badges = new Map<string, string>();
+  if (action !== "competition") {
+    return badges;
+  }
+  for (const [index, id] of selectedIds.entries()) {
+    badges.set(id, index < 2 ? "1" : "2");
+  }
+  return badges;
+};
 
 export interface RectContext {
   pieces: CardPiece[];
@@ -43,7 +55,7 @@ const handRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
   if (card.zone === "bot-hand") {
     return botHandRect(card, ctx);
   }
-  const list = ctx.pieces.filter((item) => item.zone === "human-hand");
+  const list = sortHumanHand(ctx.pieces.filter((item) => item.zone === "human-hand"));
   const slot = 7 - list.length + list.indexOf(card);
   return ctx.rects[`human-hand-${slot}`] ?? null;
 };
@@ -61,6 +73,23 @@ const playedRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
   return { ...rect, x: rect.x + offsetX, y: rect.y + offsetY };
 };
 
+const publicLayout = (rect: SlotRect, total: number) => {
+  const big = rect.h >= 40;
+  const baseWidth = big ? 28 : 16;
+  const gap = big ? 2 : 1;
+  const sideBySide = total * baseWidth + (total - 1) * gap <= rect.w;
+  const step = sideBySide || total === 1 ? baseWidth + gap : (rect.w - baseWidth) / (total - 1);
+  const height = baseWidth * 1.5;
+  const totalWidth = Math.min(rect.w, baseWidth + step * (total - 1));
+  return {
+    startX: rect.x + (rect.w - totalWidth) / 2,
+    y: rect.y + (rect.h - height) / 2,
+    step,
+    width: baseWidth,
+    height,
+  };
+};
+
 const publicRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
   const side = card.zone === "public-top" ? "top" : "bottom";
   const rect = ctx.rects[`public-${side}-${card.geisha}`];
@@ -68,11 +97,13 @@ const publicRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {
     return null;
   }
   const key = `${card.zone}-${card.geisha}`;
-  const total = ctx.totals.get(key) ?? 1;
-  const offset = Math.max(2, Math.round(rect.w * 0.18));
-  const width = rect.w + (total - 1) * offset;
-  const x = rect.x + (rect.w - width) / 2 + (card.stackIndex ?? 0) * offset;
-  return { x, y: rect.y, w: rect.w, h: rect.h };
+  const layout = publicLayout(rect, Math.max(1, ctx.totals.get(key) ?? 1));
+  return {
+    x: layout.startX + (card.stackIndex ?? 0) * layout.step,
+    y: layout.y,
+    w: layout.width,
+    h: layout.height,
+  };
 };
 
 export const cardRect = (card: CardPiece, ctx: RectContext): SlotRect | null => {

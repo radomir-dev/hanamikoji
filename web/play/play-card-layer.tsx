@@ -4,16 +4,23 @@ import { TILE_INDEX } from "@/components/artwork/card-art.tsx";
 import { cn } from "@/lib/utils";
 
 import { CardFace } from "../components/cards.tsx";
-import { cardRect, createRectContext, tileRect } from "./play-card-rects.ts";
+import { cardRect, createRectContext, groupBadgesFor, tileRect } from "./play-card-rects.ts";
 import type { RectContext } from "./play-card-rects.ts";
 import type { CardPiece, TilePiece } from "./play-cards-model.ts";
 import { DiscardMarker } from "./play-discard-marker.tsx";
 import type { SlotRect } from "./play-slot-context.ts";
 import type { ActionName, PlaySnapshot } from "./types.ts";
+import { useCardMotion } from "./use-card-motion.ts";
 
 const BACK_URL = `${import.meta.env.BASE_URL}art/rewers.webp`;
 
-const CardBack = () => <img src={BACK_URL} alt="" className="block size-full rounded-lg object-cover shadow-card" />;
+const CardBack = ({ simplified = false, square = false }: { simplified?: boolean; square?: boolean }) => (
+  <img
+    src={simplified ? `${import.meta.env.BASE_URL}mini/rewers.svg` : BACK_URL}
+    alt=""
+    className={cn("block size-full object-cover shadow-card", square ? "rounded-none" : "rounded-lg")}
+  />
+);
 
 const positionStyle = (rect: SlotRect, z: number): CSSProperties => ({
   position: "absolute",
@@ -30,25 +37,39 @@ const FRONT_STYLE = { backfaceVisibility: "hidden" as const };
 const BACK_STYLE = { backfaceVisibility: "hidden" as const, transform: "rotateY(180deg)" };
 const OUTLINE = "pointer-events-none absolute -inset-0.5 rounded-lg outline-[3px] outline-primary outline-offset-1";
 
-const CardView = ({ card, selected, badge }: { card: CardPiece; selected: boolean; badge?: string }) => (
+const CardBadge = ({ label }: { label: string }) => (
+  <span className="absolute right-0.5 bottom-0.5 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-surface">
+    {label}
+  </span>
+);
+
+interface CardViewProps {
+  card: CardPiece;
+  selected: boolean;
+  badge?: string;
+  simplified: boolean;
+  square: boolean;
+}
+
+const CardView = ({ card, selected, badge, simplified, square }: CardViewProps) => (
   <div className="relative size-full" style={{ perspective: "900px" }}>
     <div
       className="relative size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
       style={{ ...FLIP_STYLE, transform: `rotateY(${card.faceUp ? 0 : 180}deg)` }}
     >
       <div className="absolute inset-0" style={FRONT_STYLE}>
-        {card.value === null ? <CardBack /> : <CardFace card={card.value} size="fill" />}
+        {card.value === null ? (
+          <CardBack simplified={simplified} square={square} />
+        ) : (
+          <CardFace card={card.value} size={simplified ? "fill-simple" : "fill"} square={square} />
+        )}
       </div>
       <div className="absolute inset-0" style={BACK_STYLE}>
-        <CardBack />
+        <CardBack simplified={simplified} square={square} />
       </div>
     </div>
     {selected ? <span className={OUTLINE} /> : null}
-    {badge === undefined ? null : (
-      <span className="absolute right-0.5 bottom-0.5 grid size-4 place-items-center rounded-full bg-primary text-[10px] font-bold text-surface">
-        {badge}
-      </span>
-    )}
+    {badge === undefined ? null : <CardBadge label={badge} />}
   </div>
 );
 
@@ -76,22 +97,28 @@ const CardLayerItem = ({
   ctx,
   selected,
   badge,
+  simplified,
 }: {
   card: CardPiece;
   ctx: RectContext;
   selected: boolean;
   badge?: string;
+  simplified: boolean;
 }) => {
   const rect = cardRect(card, ctx);
+  const ref = useCardMotion(card.id, rect, card.zone !== "offer");
   if (!rect) {
     return null;
   }
   return (
-    <div
-      className="absolute transition-[transform,width,height] duration-300 ease-out motion-reduce:transition-none"
-      style={positionStyle(rect, selected ? 30 : 20)}
-    >
-      <CardView card={card} selected={selected} badge={badge} />
+    <div ref={ref} className="absolute" style={positionStyle(rect, selected ? 30 : 20)}>
+      <CardView
+        card={card}
+        selected={selected}
+        badge={badge}
+        simplified={simplified}
+        square={card.zone === "public-top" || card.zone === "public-bottom"}
+      />
     </div>
   );
 };
@@ -126,28 +153,15 @@ const TileLayerItem = ({
   );
 };
 
-const groupBadgesFor = (action: ActionName | null, selectedIds: string[]): Map<string, string> => {
-  const badges = new Map<string, string>();
-  if (action !== "competition") {
-    return badges;
-  }
-  for (const [index, id] of selectedIds.entries()) {
-    badges.set(id, index < 2 ? "1" : "2");
-  }
-  return badges;
-};
-
-const CardItems = ({
-  pieces,
-  ctx,
-  selected,
-  badges,
-}: {
+interface CardItemsProps {
   pieces: CardPiece[];
   ctx: RectContext;
   selected: Set<string>;
   badges: Map<string, string>;
-}) => (
+  simplified: boolean;
+}
+
+const CardItems = ({ pieces, ctx, selected, badges, simplified }: CardItemsProps) => (
   <>
     {pieces.map((card) => (
       <CardLayerItem
@@ -156,10 +170,21 @@ const CardItems = ({
         ctx={ctx}
         selected={selected.has(card.id)}
         badge={selected.has(card.id) ? badges.get(card.id) : undefined}
+        simplified={simplified}
       />
     ))}
   </>
 );
+
+interface PlayCardLayerProps {
+  pieces: CardPiece[];
+  tiles: TilePiece[];
+  rects: Record<string, SlotRect>;
+  selectedIds: string[];
+  selectedAction: ActionName | null;
+  snapshot: PlaySnapshot;
+  simplified: boolean;
+}
 
 export const PlayCardLayer = ({
   pieces,
@@ -168,20 +193,15 @@ export const PlayCardLayer = ({
   selectedIds,
   selectedAction,
   snapshot,
-}: {
-  pieces: CardPiece[];
-  tiles: TilePiece[];
-  rects: Record<string, SlotRect>;
-  selectedIds: string[];
-  selectedAction: ActionName | null;
-  snapshot: PlaySnapshot;
-}) => (
+  simplified,
+}: PlayCardLayerProps) => (
   <div className="pointer-events-none absolute inset-0 z-20 overflow-visible">
     <CardItems
       pieces={pieces}
       ctx={createRectContext(pieces, rects, snapshot)}
       selected={new Set(selectedIds)}
       badges={groupBadgesFor(selectedAction, selectedIds)}
+      simplified={simplified}
     />
     {tiles.map((tile) => (
       <TileLayerItem key={tile.id} tile={tile} rects={rects} snapshot={snapshot} selectedAction={selectedAction} />

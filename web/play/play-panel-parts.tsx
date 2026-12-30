@@ -37,26 +37,6 @@ export const HumanIdentity = ({ snapshot }: { snapshot: PlaySnapshot }) => {
   return <IdentityText label={label} score={snapshot.score.human} geishas={snapshot.geishas.human} />;
 };
 
-export const BotPilesLine = ({ snapshot }: { snapshot: PlaySnapshot }) => {
-  const t = useT();
-  const secretUsed = snapshot.used.bot.includes("secret");
-  const discards = snapshot.used.bot.includes("trade_off") ? 2 : 0;
-  const discardText = discards === 0 ? "—" : `${discards}`;
-  return (
-    <div className="flex items-center justify-center gap-2 text-[13px] text-text-2">
-      <span>
-        {t("game.table.hand")}: {snapshot.hand_counts.bot}
-      </span>
-      <span>
-        {t("game.table.secret")}: {secretUsed ? "✓" : "—"}
-      </span>
-      <span>
-        {t("game.table.discards")}: {discardText}
-      </span>
-    </div>
-  );
-};
-
 const offerSecondary = (kind: "gift" | "competition", pickable: boolean, t: Translate): string => {
   if (!pickable) {
     return t("play.busy");
@@ -71,7 +51,7 @@ export const OfferHeading = ({ snapshot }: { snapshot: PlaySnapshot }) => {
   const t = useT();
   const offer = snapshot.pending;
   if (offer === null) {
-    return <BotPilesLine snapshot={snapshot} />;
+    return null;
   }
   const kind = offer.kind === "gift" ? "gift" : "competition";
   const secondary = offerSecondary(kind, snapshot.phase === "human_choice", t);

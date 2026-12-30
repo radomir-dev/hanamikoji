@@ -11,12 +11,13 @@ export interface CardInfo {
   flag?: string;
 }
 
-export type CardSize = "xs" | "sm" | "md" | "lg" | "xl" | "fill" | "hand" | "offer";
+export type CardSize = "xs" | "sm" | "md" | "lg" | "xl" | "fill" | "fill-simple" | "hand" | "offer";
 
 export interface CardFaceProps {
   card: number | null | undefined;
   size?: CardSize;
   muted?: boolean;
+  square?: boolean;
   className?: string;
 }
 
@@ -91,6 +92,7 @@ const SIZE_CLASS: Record<CardSize, string> = {
   lg: "w-[72px] rounded-lg",
   xl: "w-[104px] rounded-xl max-md:w-[var(--card-w,64px)]",
   fill: "w-full rounded-lg",
+  "fill-simple": "size-full rounded-lg",
   hand: "w-[clamp(46px,13vw,62px)] rounded-lg md:w-14",
   offer: "w-[clamp(40px,11vw,52px)] rounded-lg md:rounded-xl",
 };
@@ -128,24 +130,44 @@ const MiniFace = ({ classes, card, title }: { classes: string; card: number; tit
   </span>
 );
 
-const FullFace = ({ classes, card, title }: { classes: string; card: number; title: string }) => (
+const FullFace = ({
+  classes,
+  card,
+  title,
+  square,
+}: {
+  classes: string;
+  card: number;
+  title: string;
+  square: boolean;
+}) => (
   <span className={classes} aria-label={title} title={title}>
-    <GiftArt card={card} label={title} />
+    <GiftArt card={card} label={title} square={square} />
   </span>
 );
 
-export const CardFace = ({ card, size = "md", muted = false, className }: CardFaceProps) => {
+const isMiniSize = (size: CardSize): boolean =>
+  size === "sm" || size === "md" || size === "xs" || size === "fill-simple";
+
+export const CardFace = ({ card, size = "md", muted = false, square = false, className }: CardFaceProps) => {
   const t = useT();
   const info = cardInfo(card);
   if (!info || card === null || card === undefined) {
     return <UnknownFace size={size} className={className} />;
   }
   const title = cardName(t, card);
-  const classes = cn(FACE_BASE, SIZE_CLASS[size], SUIT_BG[card], muted && "opacity-40 grayscale", className);
-  if (size === "sm" || size === "md" || size === "xs") {
+  const classes = cn(
+    FACE_BASE,
+    SIZE_CLASS[size],
+    SUIT_BG[card],
+    muted && "opacity-40 grayscale",
+    square && "rounded-none",
+    className
+  );
+  if (isMiniSize(size)) {
     return <MiniFace classes={classes} card={card} title={title} />;
   }
-  return <FullFace classes={classes} card={card} title={title} />;
+  return <FullFace classes={classes} card={card} title={title} square={square} />;
 };
 
 export const CardStack = ({ cards, size = "sm", nowrap = false }: CardStackProps) => {

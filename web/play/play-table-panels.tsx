@@ -28,15 +28,57 @@ export const TopPanel = ({ snapshot, top }: { snapshot: PlaySnapshot; top: Table
   </section>
 );
 
-export const OfferStrip = ({ snapshot, cards }: { snapshot: PlaySnapshot; cards: PlayCardsApi }) => (
-  <div className="flex min-h-[78px] flex-col items-center justify-center gap-1 md:min-h-[96px]">
+const LiveOffer = ({ snapshot, cards }: { snapshot: PlaySnapshot; cards: PlayCardsApi }) => (
+  <>
     <OfferHeading snapshot={snapshot} />
     <OfferSlots
+      key={snapshot.pending === null ? "none" : `${snapshot.pending.kind}-${snapshot.round}-${snapshot.turns_taken}`}
       snapshot={snapshot}
       onChoice={(index) => {
         cards.chooseOffer(index);
       }}
     />
+  </>
+);
+
+const RoundEndHeading = ({ snapshot }: { snapshot: PlaySnapshot }) => {
+  const t = useT();
+  return (
+    <strong className="text-[13px] leading-none font-bold text-primary">
+      {t("play.round.end", { round: snapshot.round })}
+    </strong>
+  );
+};
+
+const StripContent = ({
+  snapshot,
+  cards,
+  onNewGame,
+}: {
+  snapshot: PlaySnapshot;
+  cards: PlayCardsApi;
+  onNewGame: () => void;
+}) => {
+  if (snapshot.phase === "game_over" || snapshot.phase === "error") {
+    return <PlayLogSummary snapshot={snapshot} onNewGame={onNewGame} compact />;
+  }
+  if (snapshot.phase === "round_end") {
+    return <RoundEndHeading snapshot={snapshot} />;
+  }
+  return <LiveOffer snapshot={snapshot} cards={cards} />;
+};
+
+export const OfferStrip = ({
+  snapshot,
+  cards,
+  onNewGame,
+}: {
+  snapshot: PlaySnapshot;
+  cards: PlayCardsApi;
+  onNewGame: () => void;
+}) => (
+  <div className="flex min-h-[78px] flex-col items-center justify-center gap-1 md:min-h-[96px]">
+    <StripContent snapshot={snapshot} cards={cards} onNewGame={onNewGame} />
   </div>
 );
 
@@ -44,17 +86,15 @@ const BottomIdentityRow = ({
   snapshot,
   cards,
   actionError,
-  onNextRound,
 }: {
   snapshot: PlaySnapshot;
   cards: PlayCardsApi;
   actionError: string;
-  onNextRound: () => void;
 }) => (
   <div className="flex h-9 min-w-0 items-center gap-2 md:h-10">
     <HumanIdentity snapshot={snapshot} />
     <div className="ml-auto min-w-0 flex-1">
-      <PlayControls snapshot={snapshot} cards={cards} actionError={actionError} onNextRound={onNextRound} />
+      <PlayControls snapshot={snapshot} cards={cards} actionError={actionError} />
     </div>
   </div>
 );
@@ -91,26 +131,17 @@ export const BottomPanel = ({
   snapshot,
   cards,
   actionError,
-  onNextRound,
 }: {
   snapshot: PlaySnapshot;
   cards: PlayCardsApi;
   actionError: string;
-  onNextRound: () => void;
 }) => {
   const t = useT();
-  const ended = snapshot.phase === "game_over" || snapshot.phase === "error";
   return (
     <section className={BOTTOM_CLASS} aria-label={t("common.you")}>
-      {ended ? (
-        <PlayLogSummary snapshot={snapshot} />
-      ) : (
-        <>
-          <BottomIdentityRow snapshot={snapshot} cards={cards} actionError={actionError} onNextRound={onNextRound} />
-          <BottomTilesRow snapshot={snapshot} cards={cards} />
-          <BottomHandRow snapshot={snapshot} cards={cards} />
-        </>
-      )}
+      <BottomIdentityRow snapshot={snapshot} cards={cards} actionError={actionError} />
+      <BottomTilesRow snapshot={snapshot} cards={cards} />
+      <BottomHandRow snapshot={snapshot} cards={cards} />
     </section>
   );
 };

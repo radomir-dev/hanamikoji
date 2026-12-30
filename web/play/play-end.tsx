@@ -33,16 +33,14 @@ const LogActions = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame
   const { log } = snapshot;
   return (
     <div className="mt-auto flex flex-wrap items-center justify-end gap-2.5 pt-1">
-      {log === null ? null : (
+      {log === null || import.meta.env.VITE_PUBLIC === "1" ? null : (
         <>
           <a className={buttonVariants({ variant: "outline" })} href={log.download_url} download={log.file_name}>
             {t("play.log.download")}
           </a>
-          {import.meta.env.VITE_PUBLIC === "1" ? null : (
-            <a className={buttonVariants({ variant: "outline" })} href={log.review_url}>
-              {t("play.log.openReview")}
-            </a>
-          )}
+          <a className={buttonVariants({ variant: "outline" })} href={log.review_url}>
+            {t("play.log.openReview")}
+          </a>
         </>
       )}
       <Button onClick={onNewGame}>{t("common.newGame")}</Button>
@@ -67,7 +65,7 @@ const ErrorEnd = ({ snapshot, onNewGame }: { snapshot: PlaySnapshot; onNewGame: 
 };
 
 export const logMessage = (log: PlaySnapshot["log"], mode: PlaySnapshot["mode"], t: Translate): string => {
-  if (log === null) {
+  if (log === null || import.meta.env.VITE_PUBLIC === "1") {
     return "";
   }
   if (mode === "bots") {
@@ -94,7 +92,7 @@ export const usePlayedLog = (log: PlaySnapshot["log"]): string => {
   useEffect(() => {
     let cancelled = false;
     const save = async () => {
-      if (id === "" || url === "") {
+      if (import.meta.env.VITE_PUBLIC === "1" || id === "" || url === "") {
         return;
       }
       const stored = await storePlayedLog(url);

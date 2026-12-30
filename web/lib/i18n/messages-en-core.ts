@@ -71,6 +71,7 @@ export const enCore = {
   "game.table.freeGeisha": "unclaimed geisha",
   "game.table.favorLabel": "Favor token: {name}",
   "game.table.cardLabel": "{card}, {owner}",
+  "game.versus.whoStarts": "Who starts",
   "game.versus.startsTop": "Top card starts, click to change",
   "game.versus.startsBottom": "Bottom card starts, click to change",
   "game.versus.starts": "Starts",

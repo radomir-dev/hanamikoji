@@ -2,28 +2,8 @@ import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/use-t.ts";
 
 import { ACTIONS } from "../components/cards.tsx";
-import { scoreLine } from "./play-prompts.tsx";
 import type { PlaySnapshot } from "./types.ts";
 import type { PlayCardsApi } from "./use-play-cards.ts";
-
-const RoundControls = ({ snapshot, onNextRound }: { snapshot: PlaySnapshot; onNextRound: () => void }) => {
-  const t = useT();
-  return (
-    <div className="flex min-w-0 items-center gap-2">
-      <span className="min-w-0 truncate text-xs text-text-2">
-        {t("play.round.end", { round: snapshot.round })} · {scoreLine(snapshot, t)}
-      </span>
-      <Button
-        className="ml-auto h-9 shrink-0 px-2.5 text-xs md:h-10"
-        onClick={() => {
-          onNextRound();
-        }}
-      >
-        {t("play.round.next")}
-      </Button>
-    </div>
-  );
-};
 
 const CountText = ({ count, needs, error }: { count: number; needs: number; error: string }) => {
   if (error !== "") {
@@ -109,19 +89,14 @@ export const PlayControls = ({
   snapshot,
   cards,
   actionError,
-  onNextRound,
 }: {
   snapshot: PlaySnapshot;
   cards: PlayCardsApi;
   actionError: string;
-  onNextRound: () => void;
 }) => {
   const t = useT();
-  if (snapshot.phase === "game_over" || snapshot.phase === "error") {
+  if (snapshot.phase === "game_over" || snapshot.phase === "error" || snapshot.phase === "round_end") {
     return null;
-  }
-  if (snapshot.phase === "round_end") {
-    return <RoundControls snapshot={snapshot} onNextRound={onNextRound} />;
   }
   if (snapshot.phase === "human_action") {
     return <ActionControls cards={cards} actionError={actionError} />;

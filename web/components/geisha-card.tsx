@@ -20,7 +20,7 @@ export const GeishaCard = ({
     </span>
     <span
       className={cn(
-        "absolute top-1/2 left-1/2 block aspect-square w-[36%] -translate-x-1/2 -translate-y-1/2 transition-transform select-none",
+        "absolute top-1/2 left-1/2 block aspect-square w-[36%] -translate-x-1/2 -translate-y-1/2 transition-transform duration-700 ease-out select-none motion-reduce:transition-none",
         favor === "me" && "translate-y-[calc(-50%+170%)]",
         favor === "opp" && "translate-y-[calc(-50%-170%)]"
       )}

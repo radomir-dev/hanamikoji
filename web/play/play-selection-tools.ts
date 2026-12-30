@@ -1,6 +1,6 @@
 import { actionPayload } from "./play-api.ts";
 import { moveHumanOffer, moveToPlayed } from "./play-card-moves.ts";
-import { needsFor, offerChoices, preselectedIds } from "./play-card-queries.ts";
+import { needsFor, preselectedIds } from "./play-card-queries.ts";
 import type { CardRuntime } from "./play-card-sync.ts";
 import type { CardPiece } from "./play-cards-model.ts";
 import type { ActionName, PlayOffer, PlaySnapshot } from "./types.ts";
@@ -110,5 +110,11 @@ export const chooseOfferValue = (snapshot: PlaySnapshot, index: number): number 
   if (snapshot.phase !== "human_choice" || snapshot.pending === null) {
     return null;
   }
-  return offerChoices(snapshot.pending, index);
+  if (snapshot.pending.kind === "gift" && (index < 0 || index >= snapshot.pending.cards.length)) {
+    return null;
+  }
+  if (snapshot.pending.kind === "competition" && index !== 0 && index !== 1) {
+    return null;
+  }
+  return index;
 };
