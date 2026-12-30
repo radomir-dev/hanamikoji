@@ -39,6 +39,7 @@ const TITLE_KEYS: Record<string, MessageKey> = {
   "28": "persona.title.28",
   "29": "persona.title.29",
   "30": "persona.title.30",
+  "31": "persona.title.31",
 };
 
 const BIO_KEYS: Record<string, MessageKey> = {
@@ -72,6 +73,7 @@ const BIO_KEYS: Record<string, MessageKey> = {
   "28": "persona.bio.28",
   "29": "persona.bio.29",
   "30": "persona.bio.30",
+  "31": "persona.bio.31",
 };
 
 const LEVELS: Record<string, number> = {};
@@ -96,27 +98,45 @@ const BOTS_BY_ELO = [
   "low_sum",
 ];
 
+const BOT_AVATARS: Record<string, string> = {
+  round_rollout: "07",
+  uct_mcts: "02",
+  value_rollout: "14",
+  possession_rules: "03",
+  tanh_margin: "06",
+  greedy: "15",
+  weighted_sum: "13",
+  high_sum: "21",
+  low_sum: "27",
+  uniform_moves: "19",
+  extremes_gift: "04",
+  five_obsessed: "10",
+  random: "12",
+  coop: "31",
+};
+
+export const MEME_BOTS: readonly string[] = ["coop"];
+
 export const AVATAR_IDS = Array.from({ length: 30 }, (_, index) => String(index + 1).padStart(2, "0"));
 
-export const avatarPersona = (id: string): Persona | undefined => {
-  if (!AVATAR_IDS.includes(id)) {
-    return undefined;
-  }
+const buildPersona = (id: string, level: number): Persona | undefined => {
   const titleKey = TITLE_KEYS[id];
   const bioKey = BIO_KEYS[id];
   if (titleKey === undefined || bioKey === undefined) {
     return undefined;
   }
-  return {
-    id,
-    titleKey,
-    bioKey,
-    level: LEVELS[id] ?? 1,
-    avatar: `${import.meta.env.BASE_URL}avatars/${id}.webp`,
-  };
+  return { id, titleKey, bioKey, level, avatar: `${import.meta.env.BASE_URL}avatars/${id}.webp` };
+};
+
+export const avatarPersona = (id: string): Persona | undefined =>
+  AVATAR_IDS.includes(id) ? buildPersona(id, LEVELS[id] ?? 1) : undefined;
+
+const levelForRank = (botName: string): number => {
+  const index = BOTS_BY_ELO.indexOf(botName);
+  return index === -1 ? 1 : (LEVELS[String(index + 1).padStart(2, "0")] ?? 1);
 };
 
 export const personaFor = (botName: string): Persona | undefined => {
-  const index = BOTS_BY_ELO.indexOf(botName);
-  return index === -1 ? undefined : avatarPersona(String(index + 1).padStart(2, "0"));
+  const id = BOT_AVATARS[botName];
+  return id === undefined ? undefined : buildPersona(id, levelForRank(botName));
 };

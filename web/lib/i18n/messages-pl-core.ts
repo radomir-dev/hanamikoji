@@ -77,6 +77,7 @@ export const plCore: Record<keyof typeof enCore, string> = {
   "game.persona.levelTitle": "Poziom {level}/5",
   "game.persona.levelSr": "Poziom {level} z 5",
   "game.persona.noAvatar": "Bez awatara",
+  "game.persona.memeBots": "Boty memiczne",
   "game.persona.winRate": "{percent}% wygranych vs boty ({wins}/{games})",
   "game.round.short": "Runda {round}",
   "game.round.starts": "Zaczyna: {starter}",

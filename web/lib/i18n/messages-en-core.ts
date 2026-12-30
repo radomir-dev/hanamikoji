@@ -75,6 +75,7 @@ export const enCore = {
   "game.persona.levelTitle": "Level {level}/5",
   "game.persona.levelSr": "Level {level} of 5",
   "game.persona.noAvatar": "No avatar",
+  "game.persona.memeBots": "Meme bots",
   "game.persona.winRate": "{percent}% wins vs bots ({wins}/{games})",
   "game.round.short": "Round {round}",
   "game.round.starts": "Starts: {starter}",

@@ -46,6 +46,7 @@
     "name": "coop",
     "command": ["node", "web/bots/serve-bot.ts", "coop"],
     "language": "TypeScript",
+    "tournament": false,
     "timeout": 4.0,
     "source": "own cooperative bot in web/bots/coop.ts that steers rounds toward a no-winner target"
   },

@@ -31,6 +31,7 @@ export const plPersonas: Record<keyof typeof enPersonas, string> = {
   "persona.title.28": "Latarnik",
   "persona.title.29": "Marzyciel",
   "persona.title.30": "Przybysz",
+  "persona.title.31": "Bliźniaczki",
   "persona.bio.01": "Gra spokojnie i nigdy nie zdradza, co ma na ręku.",
   "persona.bio.02": "Przywykł wygrywać, więc rzadko widzi powód, by się śpieszyć.",
   "persona.bio.03": "Wychowany w pałacu, liczy każdy ruch z dworską precyzją.",
@@ -61,4 +62,6 @@ export const plPersonas: Record<keyof typeof enPersonas, string> = {
   "persona.bio.28": "Świeci innym, a sam gra po omacku.",
   "persona.bio.29": "Gra tak, jak sobie wyobraża, że powinno być.",
   "persona.bio.30": "Wpadł przypadkiem, ale został na partię.",
+  "persona.bio.31":
+    "Gra tak, żeby nikt nie wygrał: zwykle zostawia jedną gejszę neutralną, więc partia się nie kończy.",
 };

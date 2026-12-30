@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useT } from "@/lib/i18n/use-t.ts";
 import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
-import { personaFor } from "@/personas.ts";
+import { MEME_BOTS, personaFor } from "@/personas.ts";
 
 export interface PickableBot {
   name: string;
@@ -64,16 +64,14 @@ interface PersonaPickerProps {
   onBotChange: (value: string) => void;
 }
 
-const PersonaGrid = ({
-  bots,
-  botName,
-  onPick,
-}: {
+interface GridProps {
   bots: PickableBot[];
   botName: string;
   onPick: (name: string) => void;
-}) => (
-  <div className="grid max-h-[60vh] grid-cols-1 gap-2 overflow-y-auto pr-1 md:grid-cols-2">
+}
+
+const CardColumns = ({ bots, botName, onPick }: GridProps) => (
+  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
     {bots.map((bot) => (
       <PersonaCard
         key={bot.name}
@@ -86,6 +84,24 @@ const PersonaGrid = ({
     ))}
   </div>
 );
+
+const PersonaGrid = ({ bots, botName, onPick }: GridProps) => {
+  const t = useT();
+  const memes = bots.filter((bot) => MEME_BOTS.includes(bot.name));
+  return (
+    <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1">
+      <CardColumns bots={bots.filter((bot) => !MEME_BOTS.includes(bot.name))} botName={botName} onPick={onPick} />
+      {memes.length === 0 ? null : (
+        <>
+          <h3 className="mt-2 text-xs font-semibold tracking-wide text-text-2 uppercase">
+            {t("game.persona.memeBots")}
+          </h3>
+          <CardColumns bots={memes} botName={botName} onPick={onPick} />
+        </>
+      )}
+    </div>
+  );
+};
 
 const PersonaDialog = ({
   label,
