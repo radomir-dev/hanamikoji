@@ -12,18 +12,18 @@ import { createWillClever, createWillMax, createWillMin, createWillRandom } from
 type BotFactory = () => Bot;
 
 const FACTORIES: Record<string, BotFactory> = {
-  buaa_montecarlo: () => buaaMontecarlo,
-  claude_ai: () => claudeAi,
-  felix_pink5: () => felixPink5,
-  felix_smarter_keri: () => createFelixKeriBot(true),
+  round_rollout: () => buaaMontecarlo,
+  tanh_margin: () => claudeAi,
+  five_obsessed: () => felixPink5,
+  extremes_gift: () => createFelixKeriBot(true),
   greedy: () => greedy,
   random: () => randomBot,
-  triw_normal: () => triwNormal,
+  possession_rules: () => triwNormal,
   uct_mcts: () => uctMcts,
-  will_clever: () => createWillClever(),
-  will_max: () => createWillMax(),
-  will_min: () => createWillMin(),
-  will_random: () => createWillRandom(),
+  weighted_sum: () => createWillClever(),
+  high_sum: () => createWillMax(),
+  low_sum: () => createWillMin(),
+  uniform_moves: () => createWillRandom(),
 };
 
 export const BOT_NAMES = Object.keys(FACTORIES).toSorted();

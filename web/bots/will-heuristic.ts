@@ -196,10 +196,17 @@ const chooseOffer = (mode: WillMode, offer: Offer, rng: Random): number => {
   return chooseCompetition(offer.groups, active, rng);
 };
 
+const BOT_NAMES: Record<WillMode, string> = {
+  max: "high_sum",
+  min: "low_sum",
+  clever: "weighted_sum",
+  random: "uniform_moves",
+};
+
 export const createWillBot = (mode: WillMode, seed: number | bigint = 1): WillBot => {
   const rng = new Random(seed);
   return {
-    name: `will_${mode}`,
+    name: BOT_NAMES[mode],
     version: "1",
     chooseAction: (state) => chooseActionFor(mode, state, rng),
     respondOffer: (_state, offer) => chooseOffer(mode, offer, rng),

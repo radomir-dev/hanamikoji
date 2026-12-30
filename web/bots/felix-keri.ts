@@ -72,7 +72,7 @@ export interface SyncBot extends Bot {
 }
 
 export const createFelixKeriBot = (smarterReact: boolean): SyncBot => ({
-  name: smarterReact ? "felix_smarter_keri" : "felix_keri",
+  name: smarterReact ? "extremes_gift" : "felix_keri",
   version: "1",
   chooseAction: (state) => chooseNormal(state, new Random(stateSeed(state))),
   respondOffer: (state, offer) => chooseOffer(offer, new Random(stateSeed(state, offer)), smarterReact),

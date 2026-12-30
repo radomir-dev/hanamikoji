@@ -43,7 +43,7 @@ const seededNoise = (view: PlayerView): (() => number) => {
 };
 
 export const bot: Bot = {
-  name: "claude_ai",
+  name: "tanh_margin",
   version: "1",
   chooseAction: (state) => chooseWithNoise(state, seededNoise(state)),
   respondOffer: (state, offer) => chooseOffer(state, offer),

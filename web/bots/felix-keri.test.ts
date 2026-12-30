@@ -133,7 +133,7 @@ await test("both variants answer competition offers with a valid group", () => {
     const choice = createFelixKeriBot(smarterReact).respondOffer(view, competition);
     assert.ok(choice === 0 || choice === 1);
   }
-  assert.equal(createFelixKeriBot(true).name, "felix_smarter_keri");
+  assert.equal(createFelixKeriBot(true).name, "extremes_gift");
   assert.equal(bot.name, "felix_keri");
 });
 

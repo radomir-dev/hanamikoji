@@ -14,7 +14,7 @@ import type { PlayBotOption, PlayMode } from "./types.ts";
 
 const fallbackBot = (bots: PlayBotOption[]): string => {
   const names = bots.map((bot) => bot.name);
-  return names.includes("buaa_montecarlo") ? "buaa_montecarlo" : (bots[0]?.name ?? "");
+  return names.includes("round_rollout") ? "round_rollout" : (bots[0]?.name ?? "");
 };
 
 const activeBot = (bots: PlayBotOption[], param: string): string =>
@@ -26,7 +26,7 @@ const activeOpponent = (bots: PlayBotOption[], param: string, primary: string): 
     return param;
   }
   const others = names.filter((name) => name !== primary);
-  return others.includes("buaa_montecarlo") ? "buaa_montecarlo" : (others[0] ?? primary);
+  return others.includes("round_rollout") ? "round_rollout" : (others[0] ?? primary);
 };
 
 const modeValue = (param: string): PlayMode => (param === "bots" ? "bots" : "human");

@@ -18,7 +18,7 @@ export const isActionName = (value: string | null): value is ActionName =>
 
 export const findFallbackBot = (list: BotOption[]): string => {
   const names = list.map((bot) => bot.name);
-  return names.includes("buaa_montecarlo") ? "buaa_montecarlo" : (names[0] ?? "");
+  return names.includes("round_rollout") ? "round_rollout" : (names[0] ?? "");
 };
 
 export const syncSetupFromSnapshot = (snap: SessionSnapshot, ctx: DebuggerContext) => {

@@ -7,7 +7,7 @@ const chooseResponse = (view: PlayerView, offer: Offer): number =>
   offer.kind === "gift" ? chooseGiftResponse(view, offer) : chooseCompetitionResponse(view, offer);
 
 export const bot: Bot = {
-  name: "triw_normal",
+  name: "possession_rules",
   version: "1",
   chooseAction: (state) => chooseNormalAction(state),
   respondOffer: (state, offer) => chooseResponse(state, offer),

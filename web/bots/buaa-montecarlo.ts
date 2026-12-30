@@ -54,7 +54,7 @@ const chooseResponse = (view: PlayerView, offer: Offer, options: BuaaMontecarloO
 };
 
 export const createBuaaMontecarloBot = (options: BuaaMontecarloOptions = {}): Bot => ({
-  name: "buaa_montecarlo",
+  name: "round_rollout",
   version: "1",
   chooseAction: (state) => chooseNormal(state, options),
   respondOffer: (state, offer) => chooseResponse(state, offer, options),

@@ -1,26 +1,26 @@
 [
   {
-    "name": "buaa_montecarlo",
-    "command": ["node", "web/bots/serve-bot.ts", "buaa_montecarlo"],
+    "name": "round_rollout",
+    "command": ["node", "web/bots/serve-bot.ts", "round_rollout"],
     "language": "TypeScript",
     "timeout": 4.0,
     "source": "clean-room TypeScript implementation in web/bots/buaa-montecarlo.ts"
   },
   {
-    "name": "claude_ai",
-    "command": ["node", "web/bots/serve-bot.ts", "claude_ai"],
+    "name": "tanh_margin",
+    "command": ["node", "web/bots/serve-bot.ts", "tanh_margin"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/claude-ai.ts"
   },
   {
-    "name": "felix_pink5",
-    "command": ["node", "web/bots/serve-bot.ts", "felix_pink5"],
+    "name": "five_obsessed",
+    "command": ["node", "web/bots/serve-bot.ts", "five_obsessed"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/felix-pink5.ts"
   },
   {
-    "name": "felix_smarter_keri",
-    "command": ["node", "web/bots/serve-bot.ts", "felix_smarter_keri"],
+    "name": "extremes_gift",
+    "command": ["node", "web/bots/serve-bot.ts", "extremes_gift"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/felix-keri.ts"
   },
@@ -37,8 +37,8 @@
     "source": "TypeScript implementation in web/bots/random.ts"
   },
   {
-    "name": "triw_normal",
-    "command": ["node", "web/bots/serve-bot.ts", "triw_normal"],
+    "name": "possession_rules",
+    "command": ["node", "web/bots/serve-bot.ts", "possession_rules"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/triw-normal.ts"
   },
@@ -50,26 +50,26 @@
     "source": "own determinized UCT tree search in web/bots/uct-mcts.ts"
   },
   {
-    "name": "will_clever",
-    "command": ["node", "web/bots/serve-bot.ts", "will_clever"],
+    "name": "weighted_sum",
+    "command": ["node", "web/bots/serve-bot.ts", "weighted_sum"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/will-heuristic.ts"
   },
   {
-    "name": "will_max",
-    "command": ["node", "web/bots/serve-bot.ts", "will_max"],
+    "name": "high_sum",
+    "command": ["node", "web/bots/serve-bot.ts", "high_sum"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/will-heuristic.ts"
   },
   {
-    "name": "will_min",
-    "command": ["node", "web/bots/serve-bot.ts", "will_min"],
+    "name": "low_sum",
+    "command": ["node", "web/bots/serve-bot.ts", "low_sum"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/will-heuristic.ts"
   },
   {
-    "name": "will_random",
-    "command": ["node", "web/bots/serve-bot.ts", "will_random"],
+    "name": "uniform_moves",
+    "command": ["node", "web/bots/serve-bot.ts", "uniform_moves"],
     "language": "TypeScript",
     "source": "clean-room TypeScript implementation in web/bots/will-heuristic.ts"
   }

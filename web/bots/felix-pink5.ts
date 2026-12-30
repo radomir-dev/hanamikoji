@@ -90,7 +90,7 @@ const chooseResponse = (view: PlayerView, offer: Offer): number => {
 };
 
 export const bot: Bot = {
-  name: "felix_pink5",
+  name: "five_obsessed",
   version: "1",
   chooseAction: (state) => chooseAction(state),
   respondOffer: (state, offer) => chooseResponse(state, offer),

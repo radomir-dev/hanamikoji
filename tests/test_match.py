@@ -49,7 +49,7 @@ class MatchTest(unittest.TestCase):
 
     def test_parallel_matches_sequential(self):
         registry = {entry["name"]: entry for entry in load_registry(ROOT / "bots.json")}
-        bots = [registry["greedy"], registry["random"], registry["will_max"]]
+        bots = [registry["greedy"], registry["random"], registry["high_sum"]]
         with tempfile.TemporaryDirectory() as tmp:
             sequential = run_tournament(bots, 2, 30, 5.0, str(ROOT), Path(tmp) / "seq", jobs=1)
             parallel = run_tournament(bots, 2, 30, 5.0, str(ROOT), Path(tmp) / "par", jobs=3)
