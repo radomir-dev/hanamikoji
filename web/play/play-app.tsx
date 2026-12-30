@@ -57,7 +57,7 @@ const useBotsAutoStep = (state: PlayUiState, setState: SetPlayState) => {
   }, [shouldStep, setState]);
 };
 
-const ROUND_END_PAUSE_MS = 2500;
+const ROUND_END_PAUSE_MS = 500;
 
 const useBotsAutoNextRound = (state: PlayUiState, setState: SetPlayState) => {
   const { session } = state;
