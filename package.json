@@ -11,7 +11,8 @@
     "fix": "ultracite fix web vite.config.ts playwright.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings --type-aware --type-check web vite.config.ts playwright.config.ts",
-    "cls": "npm run build && playwright test"
+    "cls": "npm run build && playwright test",
+    "phone": "node scripts/serve-phone.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

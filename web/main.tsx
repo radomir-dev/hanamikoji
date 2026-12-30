@@ -1,11 +1,11 @@
 import "./tailwind.css";
 import { parseAsString, useQueryState } from "nuqs";
 import { NuqsAdapter } from "nuqs/adapters/react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { AppNav } from "./components/app-nav.tsx";
-import { ROUTES, normalizedPath } from "./components/routing.ts";
+import { ROUTES, normalizedPath, withBase } from "./components/routing.ts";
 import type { RoutePath } from "./components/routing.ts";
 import { usePopstate } from "./components/use-app-route.ts";
 import { resolveTheme, useTheme } from "./components/use-theme.ts";
@@ -35,7 +35,7 @@ const App = () => {
       return;
     }
     const query = carriedQuery(themeParam, langParam);
-    history.pushState(null, "", `${path}${query ? `?${query}` : ""}`);
+    history.pushState(null, "", `${withBase(path)}${query ? `?${query}` : ""}`);
     setPathname(path);
   };
 
@@ -44,7 +44,9 @@ const App = () => {
     <div className="flex min-h-screen flex-col">
       <AppNav pathname={pathname} onNavigate={navigate} onToggleTheme={toggle} />
       <div id="view" className="flex-1">
-        <Route />
+        <Suspense fallback={null}>
+          <Route />
+        </Suspense>
       </div>
     </div>
   );
@@ -61,3 +63,9 @@ createRoot(root).render(
     <App />
   </NuqsAdapter>
 );
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(withBase("/sw.js")).catch(() => null);
+  });
+}

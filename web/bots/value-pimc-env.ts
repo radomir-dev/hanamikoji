@@ -1,5 +1,5 @@
 export const envInt = (name: string, fallback: number): number => {
-  const raw = process.env[name];
+  const raw = typeof process === "undefined" ? undefined : process.env[name];
   if (raw === undefined) {
     return fallback;
   }
@@ -8,7 +8,7 @@ export const envInt = (name: string, fallback: number): number => {
 };
 
 export const envNumber = (name: string, fallback: number): number => {
-  const raw = process.env[name];
+  const raw = typeof process === "undefined" ? undefined : process.env[name];
   if (raw === undefined) {
     return fallback;
   }

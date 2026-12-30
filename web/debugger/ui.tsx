@@ -30,7 +30,7 @@ export const FormError = ({ message }: { message: string }) => (
 );
 
 export const PromptActions = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-10 items-center justify-end gap-2.5 pt-1">{children}</div>
+  <div className="mt-auto flex min-h-10 items-center justify-end gap-2.5 pt-1">{children}</div>
 );
 
 export const EmptyDash = () => <span className="text-text-2 opacity-[0.65]">—</span>;

@@ -27,16 +27,13 @@ const INITIAL: PlayUiState = {
 
 const isFinished = (session: PlaySnapshot): boolean => session.phase === "game_over" || session.phase === "error";
 
-const loadData = async (): Promise<Pick<PlayUiState, "bots" | "session">> => {
-  const [bots, session] = await Promise.all([fetchBots(), fetchPlaySession()]);
+const loadData = (): Pick<PlayUiState, "bots" | "session"> => {
+  const bots = fetchBots();
+  const session = fetchPlaySession();
   if (session === null || !isFinished(session)) {
     return { bots, session };
   }
-  try {
-    await endPlay();
-  } catch {
-    // the finished game can still be cleared locally when the server has no session
-  }
+  endPlay();
   return { bots, session: null };
 };
 
@@ -44,9 +41,9 @@ export const usePlayStore = () => {
   const [state, setState] = useState<PlayUiState>(INITIAL);
   useEffect(() => {
     let cancelled = false;
-    const load = async () => {
+    const load = () => {
       try {
-        const data = await loadData();
+        const data = loadData();
         if (!cancelled) {
           setState((current) => ({ ...current, ...data, loading: false }));
         }
@@ -56,7 +53,7 @@ export const usePlayStore = () => {
         }
       }
     };
-    void load();
+    load();
     return () => {
       cancelled = true;
     };

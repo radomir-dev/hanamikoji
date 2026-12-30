@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { FEATURE_DIM } from "./value-pimc-features.ts";
+import rawWeights from "./value-pimc-weights.json" with { type: "json" };
 
 const HIDDEN = 128;
 const OUTPUT = 1;
@@ -14,8 +12,6 @@ export interface Network {
   w2: Float64Array;
   b2: Float64Array;
 }
-
-const WEIGHT_FILE = path.join(import.meta.dirname, "value-pimc-weights.json");
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -56,10 +52,7 @@ const parseNetwork = (raw: unknown): Network => {
 let cachedNetwork: Network | null = null;
 
 export const defaultNetwork = (): Network => {
-  if (cachedNetwork === null) {
-    const raw: unknown = JSON.parse(readFileSync(WEIGHT_FILE, "utf-8"));
-    cachedNetwork = parseNetwork(raw);
-  }
+  cachedNetwork ??= parseNetwork(rawWeights);
   return cachedNetwork;
 };
 

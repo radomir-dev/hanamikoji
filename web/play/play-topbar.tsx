@@ -20,7 +20,7 @@ const STATUS: Record<PlayPhase, { labelKey: MessageKey; tone: string }> = {
   error: { labelKey: "play.status.error", tone: "bg-danger-soft text-ink-red" },
 };
 
-const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => {
+const ConfirmEndGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) => {
   const t = useT();
   return (
     <Dialog
@@ -33,13 +33,13 @@ const ConfirmNewGame = ({ onCancel, onConfirm }: { onCancel: () => void; onConfi
     >
       <DialogContent showCloseButton={false} aria-modal="true" className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>{t("common.abandonConfirm")}</DialogTitle>
+          <DialogTitle>{t("common.endGameConfirm")}</DialogTitle>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={onCancel}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={onConfirm}>{t("common.newGame")}</Button>
+          <Button onClick={onConfirm}>{t("common.endGame")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -79,13 +79,12 @@ const RevealButton = ({ revealed, onToggle }: { revealed: boolean; onToggle: () 
 
 interface TopbarSlotProps {
   snapshot: PlaySnapshot;
-  busy: boolean;
   status: { labelKey: MessageKey; tone: string };
   onClick: () => void;
   reveal: { revealed: boolean; onToggle: () => void };
 }
 
-const TopbarSlot = ({ snapshot, busy, status, onClick, reveal }: TopbarSlotProps) => {
+const TopbarSlot = ({ snapshot, status, onClick, reveal }: TopbarSlotProps) => {
   const t = useT();
   return (
     <>
@@ -94,8 +93,8 @@ const TopbarSlot = ({ snapshot, busy, status, onClick, reveal }: TopbarSlotProps
       </span>
       <StatusPill status={status} />
       {snapshot.mode === "bots" ? <RevealButton {...reveal} /> : null}
-      <Button variant="outline" disabled={busy} onClick={onClick}>
-        {t("common.newGame")}
+      <Button variant="outline" onClick={onClick}>
+        {t("common.endGame")}
       </Button>
     </>
   );
@@ -103,17 +102,14 @@ const TopbarSlot = ({ snapshot, busy, status, onClick, reveal }: TopbarSlotProps
 
 const isActive = (phase: PlayPhase): boolean => phase !== "game_over" && phase !== "error";
 
-const useNewGameControl = (phase: PlayPhase, busy: boolean, onNewGame: () => void) => {
+const useEndGameControl = (phase: PlayPhase, onEndGame: () => void) => {
   const [confirming, setConfirming] = useState(false);
   const handleClick = () => {
-    if (busy) {
-      return;
-    }
     if (isActive(phase)) {
       setConfirming(true);
       return;
     }
-    onNewGame();
+    onEndGame();
   };
   return {
     confirming,
@@ -123,7 +119,7 @@ const useNewGameControl = (phase: PlayPhase, busy: boolean, onNewGame: () => voi
     },
     handleConfirm: () => {
       setConfirming(false);
-      onNewGame();
+      onEndGame();
     },
   };
 };
@@ -137,15 +133,15 @@ interface PlayTopbarProps {
 }
 
 export const PlayTopbar = ({ snapshot, busy, onNewGame, revealed, onToggleReveal }: PlayTopbarProps) => {
-  const control = useNewGameControl(snapshot.phase, busy, onNewGame);
+  const control = useEndGameControl(snapshot.phase, onNewGame);
   const slot = document.querySelector(`#${NAV_SLOT_ID}`);
   const status = busy ? STATUS.bot_turn : STATUS[snapshot.phase];
   const reveal = { revealed, onToggle: onToggleReveal };
-  const slotProps = { snapshot, busy, status, onClick: control.handleClick, reveal };
+  const slotProps = { snapshot, status, onClick: control.handleClick, reveal };
   return (
     <>
       {slot ? createPortal(<TopbarSlot {...slotProps} />, slot) : null}
-      {control.confirming ? <ConfirmNewGame onCancel={control.handleCancel} onConfirm={control.handleConfirm} /> : null}
+      {control.confirming ? <ConfirmEndGame onCancel={control.handleCancel} onConfirm={control.handleConfirm} /> : null}
     </>
   );
 };

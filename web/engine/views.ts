@@ -1,6 +1,24 @@
-import type { Game } from "./rules.ts";
 import { ACTION_NAMES, GEISHA_VALUES } from "./types.ts";
 import type { ActionName, HistoryEntry, Pending, PlayerView, Seat } from "./types.ts";
+
+export interface ViewSource {
+  hands: [number[], number[]];
+  secrets: [number | null, number | null];
+  discards: [number[], number[]];
+  public: [number[], number[]];
+  used: [Set<ActionName>, Set<ActionName>];
+  pending: Pending | null;
+  waiting: { kind: string; seat: Seat } | null;
+  drawn: number | null;
+  round: number;
+  turnsTaken: number;
+  firstPlayer: Seat;
+  marks: number[];
+  drawPile: number[];
+  history: HistoryEntry[];
+  activePlayer: () => number;
+  score: (player: number) => number;
+}
 
 export const offeredCards = (pending: Pending | null): number[] => {
   if (!pending) {
@@ -16,7 +34,7 @@ const decrementCard = (counts: number[], card: number): void => {
   counts[card] = (counts[card] ?? 0) - 1;
 };
 
-const unseenCounts = (game: Game, player: Seat): number[] => {
+const unseenCounts = (game: ViewSource, player: Seat): number[] => {
   const unseen: number[] = [...GEISHA_VALUES];
   for (const card of game.hands[player]) {
     decrementCard(unseen, card);
@@ -64,7 +82,7 @@ const cloneEntry = (entry: HistoryEntry, player: Seat): HistoryEntry => {
 
 const sortedNames = (names: Set<ActionName>): ActionName[] => [...names].toSorted();
 
-export const playerView = (game: Game, player: Seat): PlayerView => {
+export const playerView = (game: ViewSource, player: Seat): PlayerView => {
   const active = game.activePlayer();
   const used: [ActionName[], ActionName[]] = [sortedNames(game.used[0]), sortedNames(game.used[1])];
   const drawn = game.waiting?.kind === "action" && game.waiting.seat === player ? game.drawn : null;

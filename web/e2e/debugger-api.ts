@@ -1,126 +1,162 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 const BOT = "random";
-const HAND = [0, 1, 2, 3, 4, 5];
+const SETUP_HAND = "012345";
 const MAX_STEPS = 250;
-const ATTEMPTS = 3;
+const ATTEMPTS = 8;
 
-export interface DebuggerSession {
-  phase: string;
-  state: string;
-  available: string[];
-  pool: number[];
-}
+const tokenOf = (page: Page): string => new URL(page.url()).searchParams.get("h") ?? "";
 
-interface Command {
-  path: string;
-  body: object;
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-
-const isNumberArray = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every((item) => typeof item === "number");
-
-const parseSession = (value: unknown): DebuggerSession => {
-  const session = isRecord(value) ? value.session : null;
-  if (!isRecord(session)) {
-    throw new Error("response has no session");
+const targetVisible = async (page: Page, target: string): Promise<boolean> => {
+  if (target === "human_choice") {
+    return await page.locator(".offer-row").isVisible();
   }
-  const { phase, state, available_actions: available, hands } = session;
-  if (typeof phase !== "string" || typeof state !== "string" || !Array.isArray(available) || !isRecord(hands)) {
-    throw new Error("unexpected session shape");
+  if (target === "setup") {
+    return await page.locator(".card-picker").isVisible();
   }
-  const pool = hands.human;
-  if (!isNumberArray(pool)) {
-    throw new Error("unexpected hand shape");
-  }
-  return { phase, state, available: available.filter((name): name is string => typeof name === "string"), pool };
+  return false;
 };
 
-const post = async (request: APIRequestContext, path: string, body: object): Promise<DebuggerSession> => {
-  const response = await request.post(path, { data: body });
-  const data: unknown = await response.json();
-  if (!response.ok()) {
-    throw new Error(`${path} failed: ${response.status()} ${JSON.stringify(data)}`);
+const clickHandCards = async (page: Page, left: number): Promise<void> => {
+  if (left === 0) {
+    return;
   }
-  return parseSession(data);
+  const card = page.locator(".card-picker .card-choice:not([disabled])").first();
+  if ((await card.count()) === 0) {
+    return;
+  }
+  await card.click();
+  await clickHandCards(page, left - 1);
 };
 
-const humanAction = (session: DebuggerSession): Command => {
-  const { available, pool } = session;
-  if (available.includes("secret")) {
-    return { path: "/api/session/action", body: { action: { action: "secret" } } };
-  }
-  if (available.includes("trade_off")) {
-    return { path: "/api/session/action", body: { action: { action: "trade_off" } } };
-  }
-  if (available.includes("gift")) {
-    return { path: "/api/session/action", body: { action: { action: "gift", cards: pool.slice(0, 3) } } };
-  }
-  return {
-    path: "/api/session/action",
-    body: { action: { action: "competition", groups: [pool.slice(0, 2), pool.slice(2, 4)] } },
-  };
+const startSetupRound = async (page: Page): Promise<void> => {
+  await clickHandCards(page, 6);
+  await page.getByRole("button", { name: /Zacznij rundę|Start round/u }).click();
+  await page.waitForTimeout(150);
 };
 
-const commandFor = (session: DebuggerSession): Command => {
-  switch (session.phase) {
-    case "human_action": {
-      return humanAction(session);
-    }
-    case "bot_draw": {
-      return { path: "/api/session/draw", body: { card: session.pool[0] } };
-    }
-    case "bot_decision": {
-      return { path: "/api/session/confirm", body: {} };
-    }
-    case "bot_action": {
-      return { path: "/api/session/calculate", body: {} };
-    }
-    case "human_choice": {
-      return { path: "/api/session/choice", body: { choice: 0 } };
-    }
-    case "reveal_secret": {
-      return { path: "/api/session/reveal", body: { card: session.pool[0] } };
-    }
-    case "setup": {
-      return { path: "/api/session/hand", body: { cards: HAND } };
-    }
-    default: {
-      throw new Error(`cannot advance from phase ${session.phase}`);
-    }
+const tryPoolCards = async (page: Page, left: number): Promise<boolean> => {
+  const submit = page.locator(".prompt .mt-auto button:not([disabled])").last();
+  if ((await submit.count()) > 0) {
+    await submit.click();
+    await page.waitForTimeout(150);
+    return true;
   }
+  if (left === 0) {
+    return false;
+  }
+  const card = page.locator(".pool-card:not([disabled])").first();
+  if ((await card.count()) === 0) {
+    return false;
+  }
+  await card.click();
+  await page.waitForTimeout(20);
+  return await tryPoolCards(page, left - 1);
 };
 
-const drive = async (
-  request: APIRequestContext,
-  session: DebuggerSession,
-  target: string,
-  remaining: number
-): Promise<string | null> => {
-  if (session.phase === target) {
-    return session.state;
+const playActionTile = async (page: Page, index: number, total: number): Promise<boolean> => {
+  if (index >= total) {
+    throw new Error("could not submit a human action");
   }
-  if (session.phase === "game_over" || remaining <= 0) {
+  const tiles = page.locator(".action-tabs button:not([disabled])");
+  await tiles.nth(index).click();
+  await page.waitForTimeout(20);
+  if (await tryPoolCards(page, 4)) {
+    return true;
+  }
+  return await playActionTile(page, index + 1, total);
+};
+
+const playHumanAction = async (page: Page): Promise<void> => {
+  const total = await page.locator(".action-tabs button:not([disabled])").count();
+  await playActionTile(page, 0, total);
+};
+
+const clickPromptButton = async (page: Page, selector: string, waitMs: number): Promise<boolean> => {
+  const button = page.locator(selector).first();
+  if (!(await button.isVisible().catch(() => false))) {
+    return false;
+  }
+  await button.click();
+  await page.waitForTimeout(waitMs);
+  return true;
+};
+
+const clickFooterButton = async (page: Page): Promise<boolean> => {
+  const button = page.locator(".prompt .mt-auto button:not([disabled])").last();
+  if ((await button.count()) === 0) {
+    return false;
+  }
+  await button.click();
+  await page.waitForTimeout(200);
+  return true;
+};
+
+const driveStep = async (page: Page): Promise<void> => {
+  if (await clickPromptButton(page, ".offer-row .pick-card", 150)) {
+    return;
+  }
+  if (await page.locator(".card-picker").isVisible()) {
+    await startSetupRound(page);
+    return;
+  }
+  if (await page.locator(".action-tabs").isVisible()) {
+    await playHumanAction(page);
+    return;
+  }
+  if (await clickPromptButton(page, ".prompt .pick-card", 200)) {
+    return;
+  }
+  if (await clickFooterButton(page)) {
+    return;
+  }
+  await page.waitForTimeout(100);
+};
+
+const waitForToken = async (page: Page): Promise<string> => {
+  let token = tokenOf(page);
+  await expect.poll(() => tokenOf(page)).not.toBe("");
+  token = tokenOf(page);
+  return token;
+};
+
+const driveUntil = async (page: Page, target: string, step: number): Promise<string | null> => {
+  if (await targetVisible(page, target)) {
+    return await waitForToken(page);
+  }
+  if (step >= MAX_STEPS) {
     return null;
   }
-  const command = commandFor(session);
-  const next = await post(request, command.path, command.body);
-  return await drive(request, next, target, remaining - 1);
+  if (
+    await page
+      .getByRole("heading", { name: /Koniec gry|Game over/u })
+      .isVisible()
+      .catch(() => false)
+  ) {
+    return null;
+  }
+  await driveStep(page);
+  return await driveUntil(page, target, step + 1);
 };
 
-const debuggerAttempt = async (request: APIRequestContext, target: string, remaining: number): Promise<string> => {
-  const session = await post(request, "/api/session", { bot: BOT, hand: HAND, first_player: 0 });
-  const state = await drive(request, session, target, MAX_STEPS);
+const attemptAt = async (page: Page, target: string): Promise<string | null> => {
+  await page.goto(`/debugger?bot=${BOT}&setupHand=${SETUP_HAND}&first=0&lang=pl`);
+  await page.getByRole("button", { name: /Rozpocznij grę|Start game/u }).click();
+  await page.waitForTimeout(200);
+  return await driveUntil(page, target, 0);
+};
+
+const retryAt = async (page: Page, target: string, left: number): Promise<string> => {
+  const state = await attemptAt(page, target);
   if (state !== null) {
     return state;
   }
-  if (remaining <= 0) {
+  if (left <= 1) {
     throw new Error(`could not reach ${target}`);
   }
-  return await debuggerAttempt(request, target, remaining - 1);
+  return await retryAt(page, target, left - 1);
 };
 
-export const debuggerStateAt = async (request: APIRequestContext, target: string): Promise<string> =>
-  await debuggerAttempt(request, target, ATTEMPTS);
+export const debuggerStateAt = async (page: Page, target: string): Promise<string> =>
+  await retryAt(page, target, ATTEMPTS);

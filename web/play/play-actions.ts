@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 
 import { endPlay, errorMessage, startPlay } from "./play-api.ts";
+import { SessionClosedError } from "./play-session-closed-error.ts";
 import type { PlayUiState } from "./play-state.ts";
 import type { PlaySnapshot } from "./types.ts";
 
@@ -17,6 +18,9 @@ export const startGame = async (
     const session = await startPlay(botName, first, opponent);
     setState((current) => ({ ...current, session, starting: false }));
   } catch (error) {
+    if (error instanceof SessionClosedError) {
+      return;
+    }
     setState((current) => ({ ...current, starting: false, formError: errorMessage(error) }));
   }
 };
@@ -27,16 +31,15 @@ export const runCommand = async (setState: SetPlayState, command: () => Promise<
     const session = await command();
     setState((current) => ({ ...current, session, busy: false }));
   } catch (error) {
+    if (error instanceof SessionClosedError) {
+      return;
+    }
     setState((current) => ({ ...current, busy: false, actionError: errorMessage(error) }));
   }
 };
 
-export const resetGame = async (setState: SetPlayState): Promise<void> => {
+export const resetGame = (setState: SetPlayState): void => {
   setState((current) => ({ ...current, busy: true, actionError: "" }));
-  try {
-    await endPlay();
-  } catch {
-    // the game can still be reset locally when the server has no session
-  }
+  endPlay();
   setState((current) => ({ ...current, session: null, busy: false }));
 };

@@ -1,6 +1,9 @@
+import { BOT_META, botMeta } from "@/bots/registry.ts";
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
+import { decodeToken } from "@/lib/state-codec.ts";
 
 import { CARD_COUNTS } from "../components/cards.tsx";
+import { LocalDebugSession } from "./local-debug-session.ts";
 import type { ApiOptions, BotOption, BotsResponse, Card, SessionResponse } from "./types.ts";
 
 export const parseHand = (value: string | null): Card[] => {
@@ -29,13 +32,6 @@ export const parseCards = (value: string | null): Card[] => {
     .filter((card) => Number.isInteger(card) && card >= 0 && card <= 6);
 };
 
-const payloadError = (data: unknown): string | null => {
-  if (typeof data !== "object" || data === null || !("error" in data)) {
-    return null;
-  }
-  return typeof data.error === "string" ? data.error : null;
-};
-
 export const errorMessage = (error: unknown): string => {
   if (error instanceof Error) {
     return error.message;
@@ -58,32 +54,137 @@ const isBotOption = (value: unknown): value is BotOption =>
 export const isBotsResponse = (data: unknown): data is BotsResponse =>
   isRecord(data) && "bots" in data && Array.isArray(data.bots) && data.bots.every(isBotOption);
 
+const bots = (): BotOption[] =>
+  BOT_META.map((meta) => ({
+    name: meta.name,
+    language: meta.language,
+    source: meta.source,
+    wins: meta.wins,
+    games: meta.games,
+  }));
+
+const timeoutFor = (meta: { timeoutMs: number | null } | undefined): number => (meta?.timeoutMs ?? 2000) / 1000;
+
+const requireMeta = (name: unknown) => {
+  if (typeof name !== "string") {
+    throw new TypeError("unknown bot");
+  }
+  const meta = botMeta(name);
+  if (meta === undefined) {
+    throw new Error(`unknown bot: ${name}`);
+  }
+  return meta;
+};
+
+const hasBotName = (value: unknown): value is { bot: string } => isRecord(value) && typeof value.bot === "string";
+
+const decodeState = async (token: unknown): Promise<{ bot: string }> => {
+  if (typeof token !== "string" || token === "") {
+    throw new Error("state token is required");
+  }
+  let state: unknown;
+  try {
+    state = await decodeToken(token);
+  } catch (error) {
+    throw new Error(errorMessage(error), { cause: error });
+  }
+  if (!hasBotName(state)) {
+    throw new Error("invalid session state");
+  }
+  return state;
+};
+
+class LocalDebugger {
+  private session: LocalDebugSession | null = null;
+
+  async start(body: Record<string, unknown>): Promise<SessionResponse> {
+    const meta = requireMeta(body.bot);
+    const first = typeof body.first_player === "number" ? body.first_player : 0;
+    try {
+      const session = new LocalDebugSession(meta.name, timeoutFor(meta), body.hand, first);
+      this.session?.close();
+      this.session = session;
+      return { session: await session.snapshot() };
+    } catch (error) {
+      throw new Error(errorMessage(error), { cause: error });
+    }
+  }
+
+  async restore(body: Record<string, unknown>): Promise<SessionResponse> {
+    const state = await decodeState(body.state);
+    const meta = requireMeta(state.bot);
+    try {
+      const session = await LocalDebugSession.restore(meta.name, timeoutFor(meta), state);
+      this.session?.close();
+      this.session = session;
+      return { session: await session.snapshot() };
+    } catch (error) {
+      throw new Error(errorMessage(error), { cause: error });
+    }
+  }
+
+  async command(name: string, body: Record<string, unknown>): Promise<SessionResponse> {
+    if (this.session === null) {
+      throw new Error("no active session");
+    }
+    try {
+      return { session: await this.session.command(name, body) };
+    } catch (error) {
+      throw new Error(errorMessage(error), { cause: error });
+    }
+  }
+
+  close(): void {
+    this.session?.close();
+    this.session = null;
+  }
+}
+
+const debuggerState = new LocalDebugger();
+
+const sessionCommand = async (
+  path: string,
+  method: string,
+  payload: Record<string, unknown>
+): Promise<{ data: unknown } | null> => {
+  if (path === "/api/session" && method === "POST") {
+    return { data: await debuggerState.start(payload) };
+  }
+  if (path === "/api/session" && method === "DELETE") {
+    debuggerState.close();
+    return { data: { session: null } };
+  }
+  if (path === "/api/session/restore" && method === "POST") {
+    return { data: await debuggerState.restore(payload) };
+  }
+  if (path.startsWith("/api/session/") && method === "POST") {
+    const name = path.slice("/api/session/".length);
+    return { data: await debuggerState.command(name, payload) };
+  }
+  return null;
+};
+
+const route = async (path: string, method: string, payload: Record<string, unknown>): Promise<unknown> => {
+  if (path === "/api/bots" && method === "GET") {
+    return { bots: bots() };
+  }
+  const result = await sessionCommand(path, method, payload);
+  if (result === null) {
+    throw new Error(`not found: ${path}`);
+  }
+  return result.data;
+};
+
 export const api = async <T>(
   path: string,
   guard: (data: unknown) => data is T,
-  { method = "GET", body }: ApiOptions = {}
+  options: ApiOptions = {}
 ): Promise<T> => {
-  const hasBody = body !== undefined;
-  const response = await fetch(path, {
-    method,
-    headers: hasBody ? { "Content-Type": "application/json" } : {},
-    body: hasBody ? JSON.stringify(body) : undefined,
-  });
-  let data: unknown = {};
-  try {
-    data = await response.json();
-  } catch (error) {
-    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }), { cause: error });
-  }
-  if (!response.ok) {
-    const error = payloadError(data);
-    if (error !== null && error !== "") {
-      throw new Error(error);
-    }
-    throw new Error(translateCurrent("common.error.serverError", { status: response.status }));
-  }
+  const { method = "GET", body = {} } = options;
+  const payload = isRecord(body) ? body : {};
+  const data = await route(path, method, payload);
   if (!guard(data)) {
-    throw new Error(translateCurrent("common.error.badResponse", { status: response.status }));
+    throw new Error(translateCurrent("common.error.badResponse", { status: 400 }));
   }
   return data;
 };

@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n/use-t.ts";
 import { CardFace, cardName } from "../components/cards.tsx";
 import { countCards } from "./card-counts.ts";
 import type { Card, PromptBodyProps } from "./types.ts";
+import { PromptLead } from "./ui.tsx";
 
 const PickButton = ({ title, onPick, children }: { title: string; onPick: () => void; children: ReactNode }) => (
   <button
@@ -48,6 +49,7 @@ export const DrawPrompt = ({ session, handlers }: PromptBodyProps) => {
   return (
     <>
       <h2>{t("debugger.prompt.drawTitle")}</h2>
+      <PromptLead>{t("debugger.prompt.drawLead")}</PromptLead>
       <PoolPick
         counts={countCards(session.hands.human)}
         title={t("debugger.prompt.drawPool")}
@@ -88,12 +90,49 @@ const GroupPick = ({
         onPick(index);
       }}
     >
-      <span className="inline-flex gap-2">
+      <span className="inline-flex gap-1.5">
         {group.map((card, i) => (
           <CardFace key={i} card={card} size="xl" />
         ))}
       </span>
     </PickButton>
+  );
+};
+
+const GiftChoices = ({ cards, onPick }: { cards: (Card | null)[]; onPick: (i: number) => void }) => {
+  const t = useT();
+  return (
+    <div className="offer-row flex flex-wrap items-stretch gap-4">
+      {cards.map((card, index) => (
+        <PickCard
+          key={index}
+          card={card}
+          title={t("debugger.prompt.pickCard")}
+          onPick={() => {
+            onPick(index);
+          }}
+        />
+      ))}
+    </div>
+  );
+};
+
+const OfferChoices = ({
+  pending,
+  onPick,
+}: {
+  pending: NonNullable<PromptBodyProps["session"]["pending"]>;
+  onPick: (i: number) => void;
+}) => {
+  if (pending.kind === "gift") {
+    return <GiftChoices cards={pending.cards} onPick={onPick} />;
+  }
+  return (
+    <div className="offer-row flex flex-wrap items-stretch gap-x-12 gap-y-4">
+      {pending.groups.map((group, index) => (
+        <GroupPick key={index} group={group} index={index} onPick={onPick} />
+      ))}
+    </div>
   );
 };
 
@@ -107,20 +146,10 @@ export const OfferPrompt = ({ session, handlers }: PromptBodyProps) => {
   return (
     <>
       <h2>{pending.kind === "gift" ? t("debugger.prompt.giftTitle") : t("debugger.prompt.competitionTitle")}</h2>
-      <div className="offer-row flex flex-wrap items-stretch gap-4">
-        {pending.kind === "gift"
-          ? pending.cards.map((card, index) => (
-              <PickCard
-                key={index}
-                card={card}
-                title={t("debugger.prompt.pickCard")}
-                onPick={() => {
-                  onPick(index);
-                }}
-              />
-            ))
-          : pending.groups.map((group, index) => <GroupPick key={index} group={group} index={index} onPick={onPick} />)}
-      </div>
+      <PromptLead>
+        {pending.kind === "gift" ? t("debugger.prompt.giftLead") : t("debugger.prompt.competitionLead")}
+      </PromptLead>
+      <OfferChoices pending={pending} onPick={onPick} />
     </>
   );
 };

@@ -33,11 +33,12 @@ const technical = (bot: PickableBot, t: Translate): string[] => {
 const PersonaCard = ({ bot, checked, onPick }: { bot: PickableBot; checked: boolean; onPick: () => void }) => {
   const t = useT();
   const persona = personaFor(bot.name);
+  const tooltip = persona ? `${t(persona.titleKey)} — ${t(persona.bioKey)}` : bot.name;
   return (
     <button
       type="button"
       aria-pressed={checked}
-      title={bot.source}
+      title={tooltip}
       onClick={onPick}
       className={cn(
         "flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-surface p-2.5 text-left",
