@@ -30,7 +30,7 @@ const TABS: NavTab[] = [
           mobileHidden: true,
         },
       ]),
-  ...(import.meta.env.DEV
+  ...(import.meta.env.DEV && import.meta.env.VITE_PUBLIC !== "1"
     ? [
         {
           path: "/artwork" as const,
