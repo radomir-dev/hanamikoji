@@ -51,7 +51,7 @@ const HumanHandSlot = ({ slot, card, active, selectedIds, onToggle }: HandSlotIt
 };
 
 export const ReservedSlots = ({ owner }: { owner: "human" | "bot" }) => (
-  <div className={`flex shrink-0 items-center ${ROW_GAP}`}>
+  <div className="flex shrink-0 items-center gap-2 md:gap-3">
     <SlotBox id={`${owner}-secret`} className={LOGICAL_SLOT} />
     <SlotBox id={`${owner}-discard`} className={LOGICAL_SLOT} />
   </div>

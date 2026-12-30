@@ -16,17 +16,17 @@ const seatName = (t: Translate, snapshot: PlaySnapshot, seat: number): string =>
 };
 
 const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
-  <span className="inline-flex gap-1">
+  <span className="inline-flex shrink-0 gap-1">
     {cards.map((card, index) =>
       card === null ? (
         <span
           key={index}
-          className="grid h-7 w-5 place-items-center rounded border border-dashed border-line text-[10px] text-text-2"
+          className="grid h-[27px] w-[18px] place-items-center rounded-[3px] border border-dashed border-line text-[10px] text-text-2"
         >
           ?
         </span>
       ) : (
-        <CardFace key={index} card={card} size="sm" />
+        <CardFace key={index} card={card} size="sm" className="w-[18px] rounded-[3px]" />
       )
     )}
   </span>
@@ -35,7 +35,7 @@ const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
 const EntryCards = ({ entry }: { entry: PlayHistoryEntry }) => {
   if (entry.groups !== undefined) {
     return (
-      <span className="inline-flex flex-wrap gap-2">
+      <span className="inline-flex shrink-0 flex-nowrap gap-2">
         {entry.groups.map((group, index) => (
           <KnownCards key={index} cards={group} />
         ))}
@@ -85,13 +85,13 @@ const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   return (
     <div
       className={cn(
-        "flex max-w-[92%] min-w-[80%] flex-col gap-1 px-2.5 py-2 text-xs",
+        "flex max-w-[96%] min-w-0 items-center gap-2 px-2 py-1 text-[11px] leading-none",
         item.seat === 0
-          ? "self-start rounded-[12px_12px_12px_3px] bg-raised"
-          : "items-end self-end rounded-[12px_12px_3px_12px] bg-primary/15 text-right"
+          ? "self-start rounded-[10px_10px_10px_3px] bg-raised"
+          : "flex-row-reverse self-end rounded-[10px_10px_3px_10px] bg-primary/15 text-right"
       )}
     >
-      <span>
+      <span className="min-w-0 flex-1 truncate">
         <strong>{seatName(t, snapshot, item.seat)}</strong> · {item.label}
       </span>
       <EntryCards entry={item.cards} />
@@ -117,7 +117,7 @@ const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
       )}
     >
       <div className="min-h-0 overflow-hidden">
-        <div className="flex flex-col pb-2">
+        <div className="flex flex-col pb-1">
           <Bubble snapshot={snapshot} item={item} />
         </div>
       </div>
