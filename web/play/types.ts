@@ -62,6 +62,7 @@ export interface PlaySnapshot {
   active_player: 0 | 1 | null;
   turns_taken: number;
   marks: number[];
+  highlighted_geisha?: number | null;
   score: { human: number; bot: number };
   geishas: { human: number; bot: number };
   public: { human: number[]; bot: number[] };

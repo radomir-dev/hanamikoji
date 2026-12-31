@@ -32,7 +32,7 @@ const reviewUrlFor = async (raw: unknown): Promise<string> => {
 };
 
 export const buildLog = async (session: LocalPlaySession): Promise<void> => {
-  if (session.rawLog !== null || session.logId !== null) {
+  if (import.meta.env.VITE_PUBLIC === "1" || session.rawLog !== null || session.logId !== null) {
     return;
   }
   const opponent = session.mode === "bots" ? session.info(HUMAN) : null;

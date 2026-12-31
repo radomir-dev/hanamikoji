@@ -4,7 +4,9 @@ import { useT } from "@/lib/i18n/use-t.ts";
 import type { Translate } from "@/lib/i18n/use-t.ts";
 import { cn } from "@/lib/utils";
 
-import { CardFace, ACTIONS } from "../components/cards.tsx";
+import { ACTIONS } from "../components/cards.tsx";
+import { EntryCards } from "./play-log-cards.tsx";
+import { asideClass, LogHeader } from "./play-log-header.tsx";
 import { PlayLogSummary } from "./play-log-summary.tsx";
 import type { PlayHistoryEntry, PlayRoundHistory, PlaySnapshot } from "./types.ts";
 
@@ -13,36 +15,6 @@ const seatName = (t: Translate, snapshot: PlaySnapshot, seat: number): string =>
     return snapshot.bot.name;
   }
   return snapshot.mode === "bots" ? (snapshot.opponent?.name ?? t("common.bot")) : t("common.you");
-};
-
-const KnownCards = ({ cards }: { cards: readonly (number | null)[] }) => (
-  <span className="inline-flex gap-1">
-    {cards.map((card, index) =>
-      card === null ? (
-        <span
-          key={index}
-          className="grid h-7 w-5 place-items-center rounded border border-dashed border-line text-[10px] text-text-2"
-        >
-          ?
-        </span>
-      ) : (
-        <CardFace key={index} card={card} size="sm" />
-      )
-    )}
-  </span>
-);
-
-const EntryCards = ({ entry }: { entry: PlayHistoryEntry }) => {
-  if (entry.groups !== undefined) {
-    return (
-      <span className="inline-flex flex-wrap gap-2">
-        {entry.groups.map((group, index) => (
-          <KnownCards key={index} cards={group} />
-        ))}
-      </span>
-    );
-  }
-  return entry.cards === undefined ? null : <KnownCards cards={entry.cards} />;
 };
 
 interface LogItem {
@@ -85,13 +57,13 @@ const Bubble = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
   return (
     <div
       className={cn(
-        "flex max-w-[92%] min-w-[80%] flex-col gap-1 px-2.5 py-2 text-xs",
+        "flex max-w-[96%] min-w-0 items-center gap-2 px-2 py-1 text-xs leading-none",
         item.seat === 0
-          ? "self-start rounded-[12px_12px_12px_3px] bg-raised"
-          : "items-end self-end rounded-[12px_12px_3px_12px] bg-primary/15 text-right"
+          ? "self-start rounded-[10px_10px_10px_3px] bg-raised"
+          : "flex-row-reverse self-end rounded-[10px_10px_3px_10px] bg-primary/15 text-right"
       )}
     >
-      <span>
+      <span className="min-w-0 flex-1 truncate">
         <strong>{seatName(t, snapshot, item.seat)}</strong> · {item.label}
       </span>
       <EntryCards entry={item.cards} />
@@ -117,7 +89,7 @@ const LogRow = ({ snapshot, item }: { snapshot: PlaySnapshot; item: LogItem }) =
       )}
     >
       <div className="min-h-0 overflow-hidden">
-        <div className="flex flex-col pb-2">
+        <div className="flex flex-col pb-1">
           <Bubble snapshot={snapshot} item={item} />
         </div>
       </div>
@@ -129,7 +101,7 @@ const RoundLog = ({ snapshot, round }: { snapshot: PlaySnapshot; round: PlayRoun
   const t = useT();
   return (
     <section>
-      <h3 className="mt-3 mb-1.5 text-[11px] font-bold tracking-[0.08em] text-text-2 uppercase">
+      <h3 className="mt-3 mb-1.5 text-xs font-bold tracking-[0.08em] text-text-2 uppercase">
         {t("play.log.round", { round: round.round })}
       </h3>
       {round.entries.length === 0 ? (
@@ -153,6 +125,48 @@ const RoundLogs = ({ snapshot, rounds }: { snapshot: PlaySnapshot; rounds: PlayR
   return rounds.toReversed().map((round) => <RoundLog key={round.round} snapshot={snapshot} round={round} />);
 };
 
+const LogContent = ({
+  snapshot,
+  rounds,
+  variant,
+  open,
+}: {
+  snapshot: PlaySnapshot;
+  rounds: PlayRoundHistory[];
+  variant: "sidebar" | "inline";
+  open: boolean;
+}) => {
+  const showSummary = snapshot.mode === "bots" && (snapshot.phase === "game_over" || snapshot.phase === "error");
+  return (
+    <div
+      className={cn(
+        variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined,
+        !open && "max-md:hidden"
+      )}
+    >
+      {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
+      <RoundLogs snapshot={snapshot} rounds={rounds} />
+    </div>
+  );
+};
+
+const lastBotPreview = (
+  snapshot: PlaySnapshot,
+  rounds: PlayRoundHistory[],
+  t: Translate
+): { name: string; label: string; entry: PlayHistoryEntry } | undefined => {
+  const lastBot = rounds
+    .flatMap((round) => toItems(round.entries, t))
+    .toReversed()
+    .find((item) => item.seat === 0);
+  return lastBot === undefined
+    ? undefined
+    : { name: seatName(t, snapshot, lastBot.seat), label: lastBot.label, entry: lastBot.cards };
+};
+
+const logClass = (variant: "sidebar" | "inline", open: boolean): string =>
+  cn("rounded-2xl border border-line bg-surface p-4 shadow-card max-md:p-2 short:p-1.5", asideClass(variant, open));
+
 export const PlayLog = ({
   snapshot,
   revealed,
@@ -163,22 +177,20 @@ export const PlayLog = ({
   variant?: "sidebar" | "inline";
 }) => {
   const t = useT();
+  const [open, setOpen] = useState(false);
   const rounds = revealed && snapshot.spectator !== null ? snapshot.spectator.match_history : snapshot.match_history;
-  const showSummary = snapshot.mode === "bots" && (snapshot.phase === "game_over" || snapshot.phase === "error");
+  const preview = lastBotPreview(snapshot, rounds, t);
   return (
-    <aside
-      className={cn(
-        "rounded-2xl border border-line bg-surface p-4 shadow-card",
-        variant === "sidebar"
-          ? "max-h-[calc(100dvh-8rem)] overflow-y-auto max-md:hidden"
-          : "flex max-h-[min(55dvh,460px)] min-h-0 flex-1 flex-col max-md:max-h-none"
-      )}
-    >
-      <h2 className="mb-3 font-serif text-lg font-semibold">{t("play.log.match")}</h2>
-      <div className={variant === "inline" ? "min-h-0 flex-1 overflow-y-auto pr-0.5" : undefined}>
-        {showSummary ? <PlayLogSummary snapshot={snapshot} /> : null}
-        <RoundLogs snapshot={snapshot} rounds={rounds} />
-      </div>
+    <aside className={logClass(variant, open)}>
+      <LogHeader
+        title={t("play.log.match")}
+        open={open}
+        preview={preview}
+        onToggle={() => {
+          setOpen((value) => !value);
+        }}
+      />
+      <LogContent snapshot={snapshot} rounds={rounds} variant={variant} open={open} />
     </aside>
   );
 };

@@ -25,7 +25,7 @@ const carriedQuery = (themeParam: string | null, langParam: string | null): stri
 
 const shellClass = (fullHeight: boolean): string =>
   fullHeight
-    ? "flex flex-col min-h-screen max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden"
+    ? "flex flex-col min-h-screen max-md:h-dvh max-md:min-h-0 max-md:overflow-hidden short:h-dvh short:min-h-0 short:overflow-hidden"
     : "flex min-h-screen flex-col";
 
 const App = () => {
@@ -49,7 +49,7 @@ const App = () => {
   return (
     <div className={shellClass(fullHeight)}>
       <AppNav pathname={pathname} onNavigate={navigate} onToggleTheme={toggle} />
-      <div id="view" className={fullHeight ? "min-h-0 flex-1 max-md:overflow-hidden" : "flex-1"}>
+      <div id="view" className={fullHeight ? "min-h-0 flex-1 max-md:overflow-hidden short:overflow-hidden" : "flex-1"}>
         <Suspense fallback={null}>
           <Route />
         </Suspense>

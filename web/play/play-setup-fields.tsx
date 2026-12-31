@@ -80,6 +80,9 @@ const SegmentedField = ({
 
 export const ModeField = ({ mode, onChange }: { mode: PlayMode; onChange: (mode: PlayMode) => void }) => {
   const t = useT();
+  if (import.meta.env.VITE_PUBLIC === "1") {
+    return null;
+  }
   return (
     <SegmentedField
       name="play-mode"

@@ -1,4 +1,5 @@
 export const enPlay = {
+  "play.action.execute": "Play",
   "play.status.bot_turn": "Bot thinking",
   "play.status.human_action": "Your turn",
   "play.status.human_choice": "Respond to offer",
@@ -16,6 +17,7 @@ export const enPlay = {
   "play.action.count": "{count} / {needs} cards",
   "play.action.removeCard": "Remove card",
   "play.action.pickCard": "Select card",
+  "play.offer.confirm": "OK",
   "play.offer.pickCard": "Pick this card",
   "play.offer.pickGroup": "Take this group",
   "play.offer.pickGroupLabel": "Take group {n}",
@@ -35,6 +37,7 @@ export const enPlay = {
   "play.log.openReview": "Open in Reviewer",
   "play.log.saved": "Game log saved in your browser and ready for analysis.",
   "play.log.winSaved": "Winning game log saved in your browser and ready for analysis.",
+  "play.playAgain": "Play again",
   "play.gameover.title": "Game over — {winner}",
   "play.log.match": "Match log",
   "play.log.round": "Round {round}",

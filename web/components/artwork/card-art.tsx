@@ -15,8 +15,12 @@ const Art = ({ name, label, className }: { name: string; label: string; classNam
   />
 );
 
-export const GiftArt = ({ card, label }: { card: number; label: string }) => (
-  <Art name={`podarunek_${ART[card] ?? ART[0]}`} label={label} className="aspect-[2/3] rounded-[6%/4%]" />
+export const GiftArt = ({ card, label, square = false }: { card: number; label: string; square?: boolean }) => (
+  <Art
+    name={`podarunek_${ART[card] ?? ART[0]}`}
+    label={label}
+    className={cn("aspect-[2/3]", !square && "rounded-[6%/4%]")}
+  />
 );
 
 export const GeishaArt = ({ card, label }: { card: number; label: string }) => (
@@ -27,7 +31,7 @@ export const FavorTokenArt = ({ label }: { label: string }) => (
   <Art name="zeton_przychylnosci" label={label} className="aspect-square" />
 );
 
-const TILE_INDEX = { secret: 0, trade_off: 1, gift: 2, competition: 3 } as const;
+export const TILE_INDEX = { secret: 0, trade_off: 1, gift: 2, competition: 3 } as const;
 
 interface ActionTileArtProps {
   action: keyof typeof TILE_INDEX;

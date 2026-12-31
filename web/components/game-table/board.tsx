@@ -46,6 +46,7 @@ interface BoardProps {
   bottomSeat: number;
   topName: string;
   bottomName: string;
+  highlighted?: number | null;
 }
 
 interface OwnerInfo {
@@ -81,6 +82,7 @@ const GeishaColumn = ({ g, board }: { g: number; board: BoardProps }) => {
         favor={favor}
         label={t("game.table.cardLabel", { card: cardName(t, g), owner: label })}
         favorLabel={favorLabel}
+        highlighted={board.highlighted === g}
       />
       <div className="flex h-[21px] w-full items-start justify-center gap-[1px] py-0 md:h-[66px] md:gap-[3px] md:py-0.5">
         <Stack card={g} count={board.publicBottom[g] ?? 0} />

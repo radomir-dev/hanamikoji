@@ -47,7 +47,7 @@ const topPiles = (snapshot: PlaySnapshot, revealed: boolean): TableSeat["piles"]
   return hiddenPiles(snapshot, 0, snapshot.hand_counts.bot);
 };
 
-const topSeat = (snapshot: PlaySnapshot, revealed: boolean): TableSeat => ({
+export const topSeat = (snapshot: PlaySnapshot, revealed: boolean): TableSeat => ({
   seat: 0,
   starter: snapshot.match_first_player === 1,
   name: snapshot.bot.name,
@@ -95,6 +95,7 @@ export const PlayTable = ({ snapshot, revealed }: { snapshot: PlaySnapshot; reve
       marks={snapshot.marks}
       publicTop={snapshot.public.bot}
       publicBottom={snapshot.public.human}
+      highlighted={snapshot.highlighted_geisha}
     />
   );
 };

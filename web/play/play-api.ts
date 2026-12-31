@@ -1,5 +1,6 @@
 import { BOT_META } from "@/bots/registry.ts";
 import { translateCurrent } from "@/lib/i18n/use-t.ts";
+import { MEME_BOTS } from "@/personas.ts";
 
 import { startPlaySession } from "./local-session.ts";
 import type { LocalPlaySession } from "./local-session.ts";
@@ -17,7 +18,7 @@ const requireSession = (): LocalPlaySession => {
 };
 
 const botOptions = (): PlayBotOption[] =>
-  BOT_META.map((meta) => ({
+  BOT_META.filter((meta) => import.meta.env.VITE_PUBLIC !== "1" || !MEME_BOTS.includes(meta.name)).map((meta) => ({
     name: meta.name,
     language: meta.language,
     source: meta.source,
