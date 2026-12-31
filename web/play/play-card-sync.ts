@@ -65,6 +65,60 @@ const activateBotOffer = (
   return taken.cards;
 };
 
+const revealedSecretIds = (cards: CardPiece[], snapshot: PlaySnapshot): string[] => {
+  if (snapshot.revealed_secrets === null) {
+    return [];
+  }
+  return cards
+    .filter((card) => (card.zone === "human-played" || card.zone === "bot-played") && card.action === "secret")
+    .map((card) => card.id);
+};
+
+const revealedSecretValue = (card: CardPiece, snapshot: PlaySnapshot): number | null | undefined => {
+  if (snapshot.revealed_secrets === null) {
+    return null;
+  }
+  return card.zone === "human-played" ? snapshot.revealed_secrets[1] : snapshot.revealed_secrets[0];
+};
+
+const revealSecretCards = (cards: CardPiece[], snapshot: PlaySnapshot): CardPiece[] => {
+  const ids = new Set(revealedSecretIds(cards, snapshot));
+  if (ids.size === 0) {
+    return cards;
+  }
+  return cards.map((card) => {
+    if (!ids.has(card.id)) {
+      return card;
+    }
+    const value = revealedSecretValue(card, snapshot) ?? card.value;
+    return { ...card, faceUp: true, value };
+  });
+};
+
+const isPlayedSecret = (card: CardPiece): boolean =>
+  (card.zone === "human-played" || card.zone === "bot-played") && card.action === "secret";
+
+const placeSecretCards = (cards: CardPiece[], snapshot: PlaySnapshot): CardPiece[] => {
+  let next = cards;
+  for (const card of cards) {
+    if (!isPlayedSecret(card) || card.value === null || card.value === undefined) {
+      continue;
+    }
+    const geisha = card.value;
+    const side = card.zone === "human-played" ? "human" : "bot";
+    const zone: CardPiece["zone"] = side === "human" ? "public-bottom" : "public-top";
+    const wanted = snapshot.public[side][geisha] ?? 0;
+    const have = next.filter((item) => item.zone === zone && item.geisha === geisha).length;
+    if (wanted <= have) {
+      continue;
+    }
+    next = next.map((item) =>
+      item.id === card.id ? { ...item, zone, geisha, faceUp: true, action: undefined, slot: undefined } : item
+    );
+  }
+  return next;
+};
+
 const applyDelta = (cards: CardPiece[], prev: PlaySnapshot, snapshot: PlaySnapshot, refs: CardRefs): CardPiece[] => {
   let next = resolveChosenOffer(cards, snapshot, refs.humanOffer);
   next = resolveChosenOffer(next, snapshot, refs.activeOffer);
@@ -72,6 +126,8 @@ const applyDelta = (cards: CardPiece[], prev: PlaySnapshot, snapshot: PlaySnapsh
     next = botPlayedCards(next, snapshot, snapshot.history.slice(prev.history.length));
   }
   next = activateBotOffer(next, snapshot, refs.activeOffer);
+  next = revealSecretCards(next, snapshot);
+  next = placeSecretCards(next, snapshot);
   const keep = new Set(refs.humanOffer.current?.ids);
   return reconcilePublic(reconcileHands(next, snapshot, keep), snapshot);
 };

@@ -22,9 +22,9 @@ export const TopPanel = ({ snapshot, top }: { snapshot: PlaySnapshot; top: Table
       <BotIdentity top={top} />
       <BotHandStack />
     </div>
-    <div className="mt-1 flex items-center justify-between gap-2 short:mt-0 short:flex-col short:items-center short:gap-1.5">
-      <TileSlots owner="bot" snapshot={snapshot} active={false} selectedAction={null} />
+    <div className="mt-1 flex items-center justify-between gap-2 short:mt-0 short:flex-col-reverse short:items-center short:gap-1.5">
       <ReservedSlots owner="bot" />
+      <TileSlots owner="bot" snapshot={snapshot} active={false} selectedAction={null} />
     </div>
   </section>
 );

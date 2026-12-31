@@ -56,9 +56,9 @@ export const OfferHeading = ({ snapshot }: { snapshot: PlaySnapshot }) => {
   const kind = offer.kind === "gift" ? "gift" : "competition";
   const secondary = offerSecondary(kind, snapshot.phase === "human_choice", t);
   return (
-    <div className="flex items-baseline gap-1 text-[13px] leading-none">
-      <strong className="font-bold text-primary">{t(ACTIONS[kind].labelKey)}</strong>
-      <span className="text-text-2">— {secondary}</span>
+    <div className="flex min-w-0 items-baseline gap-1 text-[13px] leading-none">
+      <strong className="shrink-0 font-bold text-primary">{t(ACTIONS[kind].labelKey)}</strong>
+      <span className="truncate text-text-2">— {secondary}</span>
     </div>
   );
 };

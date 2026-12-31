@@ -20,7 +20,7 @@ const OfferChoiceButton = ({ ids, label, disabled, selected, className, onPick }
   <button
     type="button"
     className={cn(
-      "flex cursor-pointer items-center gap-1 rounded-md transition-shadow duration-200 disabled:cursor-default",
+      "flex shrink-0 cursor-pointer items-center gap-1 rounded-md transition-shadow duration-200 disabled:cursor-default",
       selected && "ring-2 ring-primary ring-offset-2 ring-offset-surface",
       className
     )}

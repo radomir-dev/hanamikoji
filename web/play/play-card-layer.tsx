@@ -4,6 +4,7 @@ import { TILE_INDEX } from "@/components/artwork/card-art.tsx";
 import { cn } from "@/lib/utils";
 
 import { CardFace } from "../components/cards.tsx";
+import { withOfferFallbacks } from "./play-card-factory.ts";
 import { cardRect, createRectContext, groupBadgesFor, tileRect } from "./play-card-rects.ts";
 import type { RectContext } from "./play-card-rects.ts";
 import type { CardPiece, TilePiece } from "./play-cards-model.ts";
@@ -197,8 +198,8 @@ export const PlayCardLayer = ({
 }: PlayCardLayerProps) => (
   <div className="pointer-events-none absolute inset-0 z-20 overflow-visible">
     <CardItems
-      pieces={pieces}
-      ctx={createRectContext(pieces, rects, snapshot)}
+      pieces={withOfferFallbacks(pieces, snapshot)}
+      ctx={createRectContext(withOfferFallbacks(pieces, snapshot), rects, snapshot)}
       selected={new Set(selectedIds)}
       badges={groupBadgesFor(selectedAction, selectedIds)}
       simplified={simplified}

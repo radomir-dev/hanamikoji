@@ -7,20 +7,35 @@ const HIGHLIGHT_MS = 1000;
 const MOVE_MS = 500;
 const TAIL_HOLD_MS = 1000;
 const GEISHA_COUNT = 7;
+const SECRET_PAUSE_MS = 500;
+const SECRET_REVEAL_MS = 700;
+const SECRET_PLACE_MS = 700;
+
+type SecretStage = "hidden" | "revealed" | "placed";
+type SetPresent = Dispatch<SetStateAction<PresentState | null>>;
+type Timer = ReturnType<typeof setTimeout>;
 
 interface PresentState {
   round: number;
   marks: number[];
   highlighted: number | null;
+  secretStage: SecretStage;
 }
-
-type SetPresent = Dispatch<SetStateAction<PresentState | null>>;
 
 const changedCount = (oldMarks: number[], newMarks: number[]): number =>
   oldMarks.reduce((count, mark, index) => count + (mark === newMarks[index] ? 0 : 1), 0);
 
-const presentationDelay = (oldMarks: number[], newMarks: number[]): number =>
-  GEISHA_COUNT * HIGHLIGHT_MS + changedCount(oldMarks, newMarks) * MOVE_MS + TAIL_HOLD_MS;
+const hasSecrets = (snapshot: PlaySnapshot): boolean =>
+  snapshot.revealed_secrets?.some((card) => card !== null && card !== undefined) ?? false;
+
+const secretBaseMs = (presenting: boolean): number =>
+  presenting ? SECRET_PAUSE_MS + SECRET_REVEAL_MS + SECRET_PLACE_MS : 0;
+
+const tokenElapsedMs = (oldMarks: number[], newMarks: number[]): number =>
+  GEISHA_COUNT * HIGHLIGHT_MS + changedCount(oldMarks, newMarks) * MOVE_MS;
+
+const presentationDelay = (oldMarks: number[], newMarks: number[], presenting: boolean): number =>
+  secretBaseMs(presenting) + tokenElapsedMs(oldMarks, newMarks) + TAIL_HOLD_MS;
 
 const setHighlighted = (setPresent: SetPresent, round: number, geisha: number): void => {
   setPresent((prev) => (prev?.round === round ? { ...prev, highlighted: geisha } : prev));
@@ -37,17 +52,42 @@ const setMark = (setPresent: SetPresent, round: number, geisha: number, mark: nu
   });
 };
 
-const buildTimeline = (round: number, oldMarks: number[], newMarks: number[], setPresent: SetPresent) => {
-  const timers: ReturnType<typeof setTimeout>[] = [];
-  let elapsed = 0;
+const setSecretStage = (setPresent: SetPresent, round: number, stage: SecretStage): void => {
+  setPresent((prev) => (prev?.round === round ? { ...prev, secretStage: stage } : prev));
+};
+
+const buildSecretTimeline = (round: number, presenting: boolean, setPresent: SetPresent): Timer[] => {
+  if (!presenting) {
+    return [];
+  }
+  return [
+    setTimeout(() => {
+      setSecretStage(setPresent, round, "revealed");
+    }, SECRET_PAUSE_MS),
+    setTimeout(() => {
+      setSecretStage(setPresent, round, "placed");
+    }, SECRET_PAUSE_MS + SECRET_REVEAL_MS),
+  ];
+};
+
+interface TimelineOptions {
+  round: number;
+  oldMarks: number[];
+  newMarks: number[];
+  baseDelay: number;
+  setPresent: SetPresent;
+}
+
+const buildTimeline = (options: TimelineOptions): Timer[] => {
+  const { round, oldMarks, newMarks, baseDelay, setPresent } = options;
+  const timers: Timer[] = [];
+  let elapsed = baseDelay;
   for (let geisha = 0; geisha < GEISHA_COUNT; geisha += 1) {
-    if (geisha > 0) {
-      timers.push(
-        setTimeout(() => {
-          setHighlighted(setPresent, round, geisha);
-        }, elapsed)
-      );
-    }
+    timers.push(
+      setTimeout(() => {
+        setHighlighted(setPresent, round, geisha);
+      }, elapsed)
+    );
     elapsed += HIGHLIGHT_MS;
     const mark = newMarks[geisha] ?? -1;
     if (mark !== (oldMarks[geisha] ?? -1)) {
@@ -59,21 +99,29 @@ const buildTimeline = (round: number, oldMarks: number[], newMarks: number[], se
       elapsed += MOVE_MS;
     }
   }
-  return { timers, totalMs: elapsed };
+  return timers;
 };
+
+const activePresentation = (present: PresentState | null, round: number): PresentState | null =>
+  present !== null && present.round === round ? present : null;
 
 const displaySnapshot = (
   snapshot: PlaySnapshot,
   previous: PlaySnapshot,
   present: PresentState | null
 ): PlaySnapshot => {
-  const active = present?.round === snapshot.round ? present : null;
+  const active = activePresentation(present, snapshot.round);
+  const stage = active?.secretStage ?? "placed";
+  const publicCounts = stage === "placed" ? snapshot.public : previous.public;
+  const revealed = stage === "hidden" ? null : snapshot.revealed_secrets;
   return {
     ...snapshot,
+    public: publicCounts,
+    revealed_secrets: revealed,
     marks: active?.marks ?? previous.marks,
     score: previous.score,
     geishas: previous.geishas,
-    highlighted_geisha: active?.highlighted ?? 0,
+    highlighted_geisha: active?.highlighted ?? null,
   };
 };
 
@@ -82,10 +130,16 @@ const startPresentation = (
   previous: PlaySnapshot,
   setPresent: SetPresent,
   setPresentedRound: Dispatch<SetStateAction<number | null>>
-): ReturnType<typeof setTimeout>[] => {
+): Timer[] => {
   const { round } = snapshot;
-  setPresent({ round, marks: [...previous.marks], highlighted: 0 });
-  const { timers, totalMs } = buildTimeline(round, previous.marks, snapshot.marks, setPresent);
+  const presenting = hasSecrets(snapshot);
+  setPresent({ round, marks: [...previous.marks], highlighted: null, secretStage: presenting ? "hidden" : "placed" });
+  const baseDelay = secretBaseMs(presenting);
+  const timers = [
+    ...buildSecretTimeline(round, presenting, setPresent),
+    ...buildTimeline({ round, oldMarks: previous.marks, newMarks: snapshot.marks, baseDelay, setPresent }),
+  ];
+  const totalMs = baseDelay + tokenElapsedMs(previous.marks, snapshot.marks);
   timers.push(
     setTimeout(() => {
       setPresentedRound(round);
@@ -97,7 +151,7 @@ const startPresentation = (
 const usePreviousSnapshot = (snapshot: PlaySnapshot | null): PlaySnapshot | null => {
   const [previous, setPrevious] = useState<PlaySnapshot | null>(null);
   useEffect(() => {
-    if (snapshot !== null && snapshot.phase !== "round_end") {
+    if (snapshot !== null && snapshot.phase !== "round_end" && snapshot.phase !== "game_over") {
       setPrevious(snapshot);
     }
   }, [snapshot]);
@@ -120,7 +174,7 @@ const usePresentationTimers = ({
   setPresentedRound,
 }: TimelineHook): void => {
   useEffect(() => {
-    let timers: ReturnType<typeof setTimeout>[] = [];
+    let timers: Timer[] = [];
     if (canPresent && snapshot !== null && previous !== null) {
       timers = startPresentation(snapshot, previous, setPresent, setPresentedRound);
     }
@@ -132,8 +186,13 @@ const usePresentationTimers = ({
   }, [canPresent, snapshot, previous, setPresent, setPresentedRound]);
 };
 
-const pauseFor = (isRoundEnd: boolean, snapshot: PlaySnapshot | null, previous: PlaySnapshot | null): number =>
-  isRoundEnd && snapshot !== null && previous !== null ? presentationDelay(previous.marks, snapshot.marks) : 0;
+const isEndPhase = (snapshot: PlaySnapshot | null): boolean =>
+  snapshot !== null && (snapshot.phase === "round_end" || snapshot.phase === "game_over");
+
+const pauseFor = (snapshot: PlaySnapshot | null, previous: PlaySnapshot | null): number =>
+  isEndPhase(snapshot) && snapshot !== null && previous !== null && snapshot.round === previous.round
+    ? presentationDelay(previous.marks, snapshot.marks, hasSecrets(snapshot))
+    : 0;
 
 export const useRoundPresentation = (
   snapshot: PlaySnapshot | null
@@ -141,10 +200,21 @@ export const useRoundPresentation = (
   const [presentedRound, setPresentedRound] = useState<number | null>(null);
   const [present, setPresent] = useState<PresentState | null>(null);
   const previous = usePreviousSnapshot(snapshot);
-  const isRoundEnd = snapshot !== null && snapshot.phase === "round_end";
-  const canPresent = isRoundEnd && snapshot !== null && previous !== null && snapshot.round !== presentedRound;
+  const ending = isEndPhase(snapshot);
+  const canPresent =
+    ending &&
+    snapshot !== null &&
+    previous !== null &&
+    snapshot.round === previous.round &&
+    snapshot.round !== presentedRound;
+  useEffect(() => {
+    if (!ending) {
+      setPresentedRound(null);
+      setPresent(null);
+    }
+  }, [ending]);
   usePresentationTimers({ canPresent, snapshot, previous, setPresent, setPresentedRound });
-  const pauseMs = pauseFor(isRoundEnd, snapshot, previous);
+  const pauseMs = pauseFor(snapshot, previous);
   if (!canPresent || snapshot === null || previous === null) {
     return { snapshot, pauseMs };
   }

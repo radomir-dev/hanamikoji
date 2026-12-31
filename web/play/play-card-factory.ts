@@ -1,4 +1,5 @@
 import type { CardPiece } from "./play-cards-model.ts";
+import type { PlaySnapshot } from "./types.ts";
 
 let nextCardId = 1;
 
@@ -41,4 +42,18 @@ export const reindexStacks = (cards: CardPiece[]): CardPiece[] => {
     counts.set(key, index + 1);
     return { ...card, stackIndex: index };
   });
+};
+
+export const withOfferFallbacks = (pieces: CardPiece[], snapshot: PlaySnapshot): CardPiece[] => {
+  const { pending } = snapshot;
+  if (pending === null) {
+    return pieces;
+  }
+  const values = pending.kind === "gift" ? pending.cards : pending.groups.flat();
+  const missing = values.flatMap((value, slot) =>
+    pieces.some((card) => card.zone === "offer" && card.slot === slot)
+      ? []
+      : [{ id: `offer-fallback-${slot}`, kind: "card" as const, value, faceUp: true, zone: "offer" as const, slot }]
+  );
+  return missing.length === 0 ? pieces : [...pieces, ...missing];
 };

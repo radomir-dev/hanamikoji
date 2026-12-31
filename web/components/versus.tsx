@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 const FighterBox = ({ starts, children }: { starts: boolean; children: ReactNode }) => (
   <div
     className={cn(
-      "flex min-w-0 flex-col rounded-2xl border-2 bg-raised transition-[border-color,box-shadow] duration-500 ease-out max-md:flex-1 short:min-h-0 short:flex-1 short:justify-center",
+      "flex min-w-0 flex-col rounded-2xl border-2 bg-raised transition-[border-color,box-shadow] duration-500 ease-out max-md:flex-1 md:min-h-0 md:flex-1 md:justify-center short:min-h-0 short:flex-1 short:justify-center",
       starts
         ? "border-primary shadow-[0_0_24px_-3px_var(--color-primary)] ring-2 ring-primary/30"
         : "border-line shadow-none"
@@ -66,7 +66,7 @@ const StarterTrack = ({ topStarts, topLabel, bottomLabel, onTopStartsChange }: S
 const StarterChoice = (props: StarterProps) => {
   const t = useT();
   return (
-    <div className="flex shrink-0 flex-col items-center justify-center gap-1 short:justify-center">
+    <div className="flex shrink-0 flex-col items-center justify-center gap-1 md:justify-center short:justify-center">
       <span className="text-[10px] font-bold tracking-[0.14em] text-text-2 uppercase">
         {t("game.versus.whoStarts")}
       </span>
@@ -85,7 +85,7 @@ interface VersusProps {
 }
 
 export const Versus = ({ top, bottom, topLabel, bottomLabel, topStarts, onTopStartsChange }: VersusProps) => (
-  <div className="mb-4 flex flex-col items-stretch gap-2 max-md:mb-0 max-md:flex-1 short:mb-0 short:min-h-0 short:flex-1 short:flex-row short:gap-2">
+  <div className="mb-4 flex flex-col items-stretch gap-2 max-md:mb-0 max-md:flex-1 md:mb-0 md:min-h-0 md:flex-1 md:flex-row md:gap-3 short:mb-0 short:min-h-0 short:flex-1 short:flex-row short:gap-2">
     <FighterBox starts={topStarts}>{top}</FighterBox>
     <StarterChoice
       topStarts={topStarts}

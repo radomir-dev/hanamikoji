@@ -1,4 +1,5 @@
 import { FavorTokenArt, GeishaArt } from "@/components/artwork/card-art.tsx";
+import { BRUSH_DIGITS, GEISHA_DIGIT_COLORS } from "@/components/artwork/geisha-digits.ts";
 import { GEISHA_STYLES } from "@/components/artwork/geisha-palette.ts";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,8 @@ const FavorToken = ({ favor, highlighted, favorLabel }: { favor: Favor; highligh
 
 const GeishaValue = ({ card }: { card: number }) => {
   const style = GEISHA_STYLES[card];
-  if (style === undefined) {
+  const digit = style === undefined ? undefined : BRUSH_DIGITS[style.value];
+  if (style === undefined || digit === undefined) {
     return null;
   }
   return (
@@ -32,7 +34,9 @@ const GeishaValue = ({ card }: { card: number }) => {
         style.moon === "left" ? "left-[13%]" : "right-[9.5%]"
       )}
     >
-      <span className="font-digit text-[18cqw] leading-none text-[#2b1b14]/80">{style.value}</span>
+      <svg viewBox={digit.viewBox} className="block h-[64%] w-auto" aria-hidden="true">
+        <path d={digit.path} fill={GEISHA_DIGIT_COLORS[card] ?? "#2b1b14"} />
+      </svg>
     </span>
   );
 };
